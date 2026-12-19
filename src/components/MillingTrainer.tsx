@@ -17,9 +17,9 @@ G00 Z15
 M30
 %`
 
-function MillingScene({ point, path }: {
+function MillingScene({ point, segments }: {
   point: [number, number, number]
-  path: [number, number, number][]
+  segments: { from: [number, number, number]; to: [number, number, number]; motion: string }[]
 }) {
   return (
     <>
@@ -82,8 +82,8 @@ function MillingScene({ point, path }: {
         <mesh position={[0, -0.28, 0]} castShadow><coneGeometry args={[0.09, 0.16, 24]} /><meshStandardMaterial color="#e2d2a9" metalness={0.7} roughness={0.22} /></mesh>
       </group>
       {/* Rendered toolpath with distinct rapid and feed sections */}
-      {path.length > 1 && <Line points={path} color="#f0a14f" lineWidth={2.4} />}
-      {path.length > 0 && <mesh position={path[path.length - 1]}><sphereGeometry args={[0.055, 16, 16]} /><meshStandardMaterial color="#7de4ae" emissive="#276747" emissiveIntensity={0.8} /></mesh>}
+      {segments.map((segment, index) => <Line key={index} points={[segment.from, segment.to]} color={segment.motion === 'G00' ? '#69a9c2' : '#f0a14f'} lineWidth={segment.motion === 'G00' ? 1.4 : 2.5} />)}
+      {segments.length > 0 && <mesh position={segments[segments.length - 1].to}><sphereGeometry args={[0.055, 16, 16]} /><meshStandardMaterial color="#7de4ae" emissive="#276747" emissiveIntensity={0.8} /></mesh>}
       {/* Front access door frame */}
       {[-2.48, 2.48].map((x) => <mesh key={x} position={[x, 1.05, 2.08]}><boxGeometry args={[0.1, 3.45, 0.1]} /><meshStandardMaterial color="#d39a4e" metalness={0.5} roughness={0.34} /></mesh>)}
       <mesh position={[0, 2.78, 2.08]}><boxGeometry args={[5.05, 0.1, 0.1]} /><meshStandardMaterial color="#d39a4e" metalness={0.5} roughness={0.34} /></mesh>
@@ -127,10 +127,21 @@ export default function MillingTrainer() {
   }
   const toPoint = (x: number, y: number, z: number): [number, number, number] =>
     [x * 0.055, z * 0.055 - 0.12, y * 0.055]
-  const path = useMemo(() => result.steps.slice(0, safeCurrent + 1)
-    .filter(item => item.movement)
-    .map(item => toPoint(item.state.x, item.state.y, item.state.z)),
-  [result.steps, safeCurrent])
+  const segments = useMemo(() => {
+    let previous = { x: 0, y: 0, z: 0 }
+    const output: { from: [number, number, number]; to: [number, number, number]; motion: string }[] = []
+    for (const item of result.steps.slice(0, safeCurrent + 1)) {
+      if (item.movement) {
+        output.push({
+          from: toPoint(previous.x, previous.y, previous.z),
+          to: toPoint(item.state.x, item.state.y, item.state.z),
+          motion: item.state.motion,
+        })
+        previous = { x: item.state.x, y: item.state.y, z: item.state.z }
+      }
+    }
+    return output
+  }, [result.steps, safeCurrent])
   const point = toPoint(state.x, state.y, state.z)
 
   useEffect(() => {
@@ -191,7 +202,7 @@ export default function MillingTrainer() {
         </div>
         <div className="milling-viewport">
           <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
-            <MillingScene point={point} path={path} />
+            <MillingScene point={point} segments={segments} />
           </Canvas>
           <div className="milling-hint">Поворот: перетаскивание · Масштаб: жест двумя пальцами</div>
         </div>
