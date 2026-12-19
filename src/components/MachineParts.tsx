@@ -13,13 +13,21 @@ const parts = [
   { id: 'guard', name: 'Защитное ограждение', short: 'Защита рабочей зоны', detail: 'Ограждение отделяет рабочую зону от оператора и является частью общей системы безопасности. В реальном оборудовании могут применяться блокировки и другие защитные устройства.', why: 'Защита — функциональная часть станка. Её нельзя считать декоративной деталью или обходить.', check: 'Можно ли считать защитный экран необязательным декором?', answer: 'Нет. Он относится к системе безопасности.' },
 ] as const
 
-export default function MachineParts() {
-  const [active, setActive] = useState<(typeof parts)[number]['id']>('bed')
+export default function MachineParts({ active: controlledActive, onSelect }: {
+  active?: (typeof parts)[number]['id']
+  onSelect?: (id: (typeof parts)[number]['id']) => void
+} = {}) {
+  const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
+  const active = controlledActive ?? internalActive
+  const selectPart = (id: (typeof parts)[number]['id']) => {
+    setInternalActive(id)
+    onSelect?.(id)
+  }
   const part = parts.find(item => item.id === active) ?? parts[0]
   return <section className="machine-parts">
     <div className="machine-parts-heading"><span className="eyebrow">ИНТЕРАКТИВНЫЙ СПРАВОЧНИК</span><h3>Изучи узлы токарного станка</h3><p>Выбирай узел — разбирай его назначение, отличие от соседних элементов и проверяй себя.</p></div>
     <div className="machine-parts-grid">
-      {parts.map(item => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => setActive(item.id)} aria-pressed={active === item.id}>
+      {parts.map(item => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => selectPart(item.id)} aria-pressed={active === item.id}>
         <strong>{item.name}</strong><small>{item.short}</small>
       </button>)}
     </div>
