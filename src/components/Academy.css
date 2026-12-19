@@ -98,3 +98,8 @@
 .motion-visual:before{content:"";position:absolute;inset:auto 12% 9px;height:14px;border-radius:50%;background:#0007;filter:blur(10px);z-index:-1}
 .motion-document,.motion-panel,.motion-machine,.motion-axis,.motion-tool,.motion-check{will-change:transform}
 @media(max-width:360px){.motion-visual{height:154px}.motion-stage-copy p{font-size:9px}.motion-step strong{font-size:7px}}
+
+/* Lazy-loaded interactive 3D lesson viewport */
+.motion-visual{height:220px;min-height:220px;position:relative;overflow:hidden;border-radius:14px;isolation:isolate}
+.motion-visual-caption{z-index:2;padding:4px 6px;border-radius:4px;background:#101a1fc9}
+@media(max-width:380px){.motion-visual{height:190px;min-height:190px}}
