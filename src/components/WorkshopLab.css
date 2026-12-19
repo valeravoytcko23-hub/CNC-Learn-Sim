@@ -89,3 +89,14 @@
 .lab-selected-part{line-height:1.5}
 @media(max-width:420px){.lab-view-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lab-view-toolbar>span{grid-column:1/-1}.lab-view-toolbar button{width:100%;min-width:0;padding-inline:5px;font-size:10px}.lab-view-toolbar button:last-child{grid-column:1/-1;margin:0}}
 @media(prefers-reduced-motion:reduce){.lab-view-toolbar button{transition:none}}
+
+
+/* Thumb-first camera controls: wrap cleanly on narrow Android screens. */
+.lab-zoom-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.lab-zoom-controls button{min-width:42px;min-height:42px;padding:0 11px;border:1px solid #465a63;border-radius:10px;background:#1a282e;color:#e3edf0;font-size:15px;font-weight:800;touch-action:manipulation}
+.lab-zoom-controls button:last-child{font-size:10px;letter-spacing:.2px}
+.lab-zoom-controls button:active{background:#344a51;transform:scale(.97)}
+.lab-zoom-controls span{min-width:42px;color:#c9d7dc;font-size:10px;font-variant-numeric:tabular-nums;text-align:center}
+.lab-zoom-controls button:focus-visible{outline:2px solid #ffd09b;outline-offset:2px}
+@media(max-width:520px){.lab-zoom-controls{width:100%;margin-left:0}.lab-zoom-controls button:last-child{flex:1}}
+@media(prefers-reduced-motion:reduce){.lab-zoom-controls button:active{transform:none}}
