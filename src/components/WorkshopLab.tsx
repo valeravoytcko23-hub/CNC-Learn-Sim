@@ -213,7 +213,7 @@ export default function WorkshopLab() {
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">ВЫБРАНО НА 3D-МОДЕЛИ</span><strong>{machinePartLabels[selectedPart]}</strong><span>Коснись другого элемента, чтобы переключить подсветку.</span></div>
-      <MachineParts />
+      <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
         <button className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')}>Резцы и заготовки</button>
