@@ -37,16 +37,43 @@ const courseCatalog:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[
 const courses = [courseCatalog[8],courseCatalog[1],courseCatalog[0],courseCatalog[2],courseCatalog[3],courseCatalog[4],courseCatalog[5],courseCatalog[6],courseCatalog[7],courseCatalog[9]]
 export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
 function LessonMotion({courseIndex}:{courseIndex:number}) {
- const labels = courseIndex===0
-  ? ['Документация','Система ЧПУ','Виртуальная модель','Контроль']
+ const [active,setActive]=useState(0)
+ const scenes = courseIndex===0
+  ? [
+    {label:'Документы',title:'Изучение задания',detail:'Виртуальная карточка показывает, какую информацию специалист изучает до начала учебного сценария.',kind:'docs'},
+    {label:'Система ЧПУ',title:'Знакомство с управлением',detail:'Разберись, где на условной панели находятся экран, область статуса и информационные разделы.',kind:'control'},
+    {label:'Модель',title:'Виртуальная проверка',detail:'Изучи условную 3D-модель и взаимное расположение её основных узлов.',kind:'model'},
+    {label:'Контроль',title:'Оценка результата',detail:'Сопоставь итог учебной симуляции с исходным заданием и отметь обнаруженные несоответствия.',kind:'check'}
+   ]
   : courseIndex===1
-   ? ['Узлы станка','Координаты','Инструмент','Понимание']
-   : ['Понятие','Визуальная схема','Проверка','Вывод']
- return <div className="lesson-motion" aria-label="Анимированная учебная схема">
-  <div className="lesson-motion-top"><span className="eyebrow">ВИЗУАЛЬНОЕ ОБЪЯСНЕНИЕ</span><span className="motion-live"><i/>АНИМАЦИЯ</span></div>
-  <div className="motion-track">{labels.map((label,i)=><div className="motion-step" key={label}><span className="motion-node">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong></div>)}</div>
-  <div className="motion-scan" aria-hidden="true"/>
- </div>
+   ? [
+    {label:'Узлы',title:'Устройство станка',detail:'Рассмотри основные группы компонентов на условной схеме.',kind:'model'},
+    {label:'Оси',title:'Координатная идея',detail:'Познакомься с условными направлениями осей на учебной иллюстрации.',kind:'axis'},
+    {label:'Инструмент',title:'Группы инструмента',detail:'Сравни назначение элементов на безопасной справочной схеме.',kind:'tool'},
+    {label:'Итог',title:'Проверка понимания',detail:'Закрепи терминологию и взаимосвязи компонентов.',kind:'check'}
+   ]
+   : [
+    {label:'Понятие',title:'Главная идея темы',detail:'Выдели ключевое понятие и его назначение.',kind:'docs'},
+    {label:'Схема',title:'Визуальная модель',detail:'Рассмотри условные элементы и их взаимосвязи.',kind:'model'},
+    {label:'Проверка',title:'Разбор примера',detail:'Проверь, как изученное понятие применяется в учебной ситуации.',kind:'control'},
+    {label:'Вывод',title:'Закрепление',detail:'Сформулируй главное и переходи к контрольному вопросу.',kind:'check'}
+   ]
+ const scene=scenes[active]
+ return <section className="lesson-motion" aria-label="Интерактивная учебная сцена">
+  <div className="lesson-motion-top"><span className="eyebrow">ИНТЕРАКТИВНАЯ СЦЕНА</span><span className="motion-live"><i/>УЧЕБНЫЙ РЕЖИМ</span></div>
+  <div className={`motion-visual motion-${scene.kind}`} aria-hidden="true">
+   <div className="motion-visual-grid"/>
+   {scene.kind==='docs'&&<div className="motion-document"><span/><span/><span/><b>ТЕХНИЧЕСКОЕ ЗАДАНИЕ</b><i/></div>}
+   {scene.kind==='control'&&<div className="motion-panel"><div className="motion-panel-screen"><i/><i/><i/></div><div className="motion-panel-keys"><i/><i/><i/><i/><i/><i/></div><span className="motion-panel-light"/></div>}
+   {scene.kind==='model'&&<div className="motion-machine"><div className="motion-machine-top"/><div className="motion-machine-window"><i/><b/></div><div className="motion-machine-base"/><span className="motion-machine-glow"/></div>}
+   {scene.kind==='axis'&&<div className="motion-axis"><i className="axis-x">X</i><i className="axis-z">Z</i><b/></div>}
+   {scene.kind==='tool'&&<div className="motion-tool"><i/><b/><span/></div>}
+   {scene.kind==='check'&&<div className="motion-check"><i>✓</i><b>ПРОВЕРЕНО</b><span>Учебная модель</span></div>}
+   <span className="motion-visual-caption">CNC LEARN SIM · CONCEPT VIEW</span>
+  </div>
+  <div className="motion-stage-copy"><span className="eyebrow">ЭТАП {String(active+1).padStart(2,'0')} / 04</span><strong>{scene.title}</strong><p>{scene.detail}</p></div>
+  <div className="motion-track">{scenes.map((item,i)=><button type="button" className={`motion-step ${active===i?'active':''} ${i<active?'passed':''}`} key={item.label} onClick={()=>setActive(i)} aria-pressed={active===i}><span className="motion-node">{i<active?'✓':String(i+1).padStart(2,'0')}</span><strong>{item.label}</strong></button>)}</div>
+ </section>
 }
 export default function Academy({completed,onComplete,onOpenTrainer}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void}) {
  const [courseIndex,setCourseIndex]=useState<number|null>(null)
