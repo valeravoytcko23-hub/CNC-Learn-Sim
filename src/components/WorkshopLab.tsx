@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Grid, Html, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
@@ -72,6 +72,16 @@ const stockInfo: Record<Stock, { name: string; color: string; note: string }> = 
   stainless: { name: 'Нержавеющая сталь', color: '#9aa9b2', note: 'Материал с особыми требованиями к геометрии и тепловому режиму.' },
   brass: { name: 'Латунь', color: '#c89c48', note: 'Цветной сплав; полезен для сравнения поведения разных групп материалов.' },
   plastic: { name: 'Инженерный пластик', color: '#d4d9df', note: 'Полимерная заготовка; учитывай, что свойства пластика отличаются от металлов.' },
+}
+
+function CameraZoom({ zoom }: { zoom: number }) {
+  const { camera, invalidate } = useThree()
+  useEffect(() => {
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    invalidate()
+  }, [camera, zoom, invalidate])
+  return null
 }
 
 function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers }: {
@@ -288,15 +298,16 @@ export default function WorkshopLab() {
         <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
         <div className="lab-zoom-controls" aria-label="Масштаб модели">
-          <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Приблизить модель">−</button>
+          <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Отдалить модель">−</button>
           <span>{Math.round(cameraZoom * 100)}%</span>
-          <button type="button" onClick={() => setCameraZoom(value => Math.min(1.36, Math.round((value + 0.12) * 100) / 100))} aria-label="Отдалить модель">+</button>
+          <button type="button" onClick={() => setCameraZoom(value => Math.min(1.36, Math.round((value + 0.12) * 100) / 100))} aria-label="Приблизить модель">+</button>
           <button type="button" onClick={() => { setCameraZoom(1); setView('iso'); setSelectedPart('bed') }}>Общий вид</button>
         </div>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={`${view}-${selectedPart}-${cameraZoom}`} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2 * cameraZoom, selectedTarget[2] + 9 * cameraZoom] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9 * cameraZoom, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2 * cameraZoom, selectedTarget[1] + 4.6 * cameraZoom, selectedTarget[2] + 7.8 * cameraZoom], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
+        <Canvas key={`${view}-${selectedPart}`} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
+          <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
