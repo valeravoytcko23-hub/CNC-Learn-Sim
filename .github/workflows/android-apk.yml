@@ -51,9 +51,23 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-      - name: Build debug APK
+      - name: Build debug APK (retry transient repository errors)
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace --console=plain assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt ${attempt}/3"
+            if ./gradlew --no-daemon --stacktrace --console=plain assembleDebug; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "Build failed; waiting ${delay}s before retry"
+              sleep "${delay}"
+            fi
+          done
+          echo "Gradle build failed after 3 attempts"
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
