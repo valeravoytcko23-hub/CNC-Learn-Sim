@@ -24,7 +24,7 @@ export function getLearningStats(lessonIds: string[], practiceIds: string[]) {
   const completedLessons = normalizeIds(lessonIds, VALID_LESSON_IDS)
   const completedPractice = normalizeIds(practiceIds, VALID_PRACTICE_IDS)
   const xp = completedLessons.length * 10 + completedPractice.length * 15
-  const levelIndex = LEVELS.findLastIndex(level => xp >= level.minXp)
+  const levelIndex = LEVELS.reduce((index, level, current) => xp >= level.minXp ? current : index, 0)
   const level = LEVELS[Math.max(0, levelIndex)]
   const nextLevel = LEVELS[levelIndex + 1]
   const levelProgress = nextLevel
