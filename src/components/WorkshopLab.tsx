@@ -68,45 +68,113 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
     if (shape === 'diamond80') geo.rotateY(Math.PI / 8)
     return geo
   }, [shape])
-  const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 64), [radius, length])
-  const chuckGeometry = useMemo(() => new CylinderGeometry(radius * 1.45, radius * 1.45, 0.48, 48), [radius])
+  const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 96), [radius, length])
+  const chuckGeometry = useMemo(() => new CylinderGeometry(radius * 1.42, radius * 1.42, 0.42, 64), [radius])
   const stockMaterial = stockInfo[stock]
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
-  const mat = (part: MachinePartId, color: string, metalness = 0.5, roughness = 0.4) => <meshStandardMaterial color={selectedPart === part ? '#f3a34f' : color} emissive={selectedPart === part ? '#8a4314' : '#000000'} emissiveIntensity={selectedPart === part ? 0.45 : 0} metalness={metalness} roughness={roughness} />
+  const material = (part: MachinePartId, color: string, metalness = 0.55, roughness = 0.38) => (
+    <meshStandardMaterial color={selectedPart === part ? '#ffb35f' : color}
+      emissive={selectedPart === part ? '#9a4d16' : '#000000'}
+      emissiveIntensity={selectedPart === part ? 0.32 : 0}
+      metalness={metalness} roughness={roughness} />
+  )
 
   return (
     <>
-      <color attach="background" args={['#101719']} />
-      <ambientLight intensity={1.25} />
-      <directionalLight position={[4, 8, 6]} intensity={2.2} />
-      <pointLight position={[-4, 2, -3]} intensity={0.8} color="#ffad65" />
-      <Grid position={[0, -1.25, 0]} args={[16, 12]} cellSize={0.5} cellColor="#34444a" sectionSize={2} sectionColor="#53656b" fadeDistance={18} infiniteGrid />
-      <mesh {...pick("bed")} position={[0, -0.78, 0]}><boxGeometry args={dimensions as [number, number, number]} />{mat("bed", "#39434b", 0.65, 0.42)}</mesh>
-      <mesh {...pick("head")} position={[-2.15, -0.12, -0.2]}><boxGeometry args={[1.35, 1.05, 1.3]} />{mat("head", "#59636b", 0.6, 0.4)}</mesh>
-      <mesh {...pick("chuck")} geometry={chuckGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -length / 2 - 0.35]}>{mat("chuck", "#626d75", 0.82, 0.28)}</mesh>
+      <color attach="background" args={['#0b1216']} />
+      <fog attach="fog" args={['#0b1216', 12, 24]} />
+      <ambientLight intensity={0.85} />
+      <hemisphereLight args={['#d9e7ef', '#253039', 1.05]} />
+      <directionalLight position={[5, 9, 6]} intensity={2.25} />
+      <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
+      <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
+      <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
+
+      {/* Lower cabinet and chip tray */}
+      <mesh position={[0, -0.92, 0]} castShadow receiveShadow>
+        <boxGeometry args={[dimensions[0], 0.55, dimensions[2]]} />
+        {material('bed', '#202b31', 0.72, 0.42)}
+      </mesh>
+      <mesh position={[0, -0.59, 0]} castShadow>
+        <boxGeometry args={[dimensions[0] * 0.94, 0.12, dimensions[2] * 0.88]} />
+        <meshStandardMaterial color="#46545b" metalness={0.7} roughness={0.42} />
+      </mesh>
+      <mesh position={[0, -0.37, 0]} castShadow>
+        <boxGeometry args={[dimensions[0] * 0.88, 0.28, dimensions[2] * 0.76]} />
+        {material('bed', '#35434a', 0.75, 0.36)}
+      </mesh>
+      {/* Bed ways and precision rails */}
+      {[-0.34, 0.34].map((x) => <group key={x}>
+        <mesh position={[x, -0.18, 0]} castShadow><boxGeometry args={[0.16, 0.18, length + 1.1]} /><meshStandardMaterial color="#9aa8ad" metalness={0.88} roughness={0.23} /></mesh>
+        <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
+      </group>)}
+      {/* Headstock casting */}
+      <group position={[-2.15, 0.08, -0.12]} {...pick('head')}>
+        <mesh castShadow><boxGeometry args={[1.28, 1.2, 1.45]} />{material('head', '#59676e', 0.78, 0.3)}</mesh>
+        <mesh position={[0, 0.63, 0.02]}><boxGeometry args={[1.05, 0.08, 1.16]} /><meshStandardMaterial color="#87949a" metalness={0.8} roughness={0.3} /></mesh>
+        <mesh position={[0.67, 0.12, 0.12]}><boxGeometry args={[0.06, 0.64, 0.84]} /><meshStandardMaterial color="#253239" metalness={0.5} roughness={0.35} /></mesh>
+        <mesh position={[-0.2, 0.1, -0.74]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 0.12, 48]} /><meshStandardMaterial color="#9ca9ad" metalness={0.9} roughness={0.2} /></mesh>
+      </group>
+      {/* Spindle nose, chuck body and stepped jaws */}
+      <group position={[-2.15, 0.08, -0.94]} {...pick('chuck')}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[radius * 1.52, radius * 1.52, 0.18, 64]} /><meshStandardMaterial color="#a6b0b4" metalness={0.92} roughness={0.2} /></mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.13]} castShadow><cylinderGeometry args={[radius * 1.38, radius * 1.38, 0.2, 64]} /><meshStandardMaterial color="#45535a" metalness={0.86} roughness={0.27} /></mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.245]}><cylinderGeometry args={[radius * 0.98, radius * 0.98, 0.055, 64]} /><meshStandardMaterial color="#c0c8c8" metalness={0.9} roughness={0.2} /></mesh>
+      </group>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
-        return <mesh key={i} {...pick("jaws")} position={[Math.cos(angle) * radius * 0.9, Math.sin(angle) * radius * 0.9, -length / 2 - 0.63]} rotation={[0, 0, angle]}>
-          <boxGeometry args={[0.15, 0.22, 0.62]} />{mat("jaws", "#aab3b8", 0.75)}
-        </mesh>
+        return <group key={i} position={[-2.15 + Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78, -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
+          <mesh castShadow><boxGeometry args={[0.17, 0.23, 0.48]} />{material('jaws', '#aeb9bc', 0.9, 0.25)}</mesh>
+          <mesh position={[0, 0, -0.19]}><boxGeometry args={[0.13, 0.16, 0.14]} /><meshStandardMaterial color="#56636a" metalness={0.8} /></mesh>
+        </group>
       })}
-      <mesh {...pick("stock")} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>{mat("stock", stockMaterial.color, stock === 'plastic' ? 0.08 : 0.72, stock === 'plastic' ? 0.52 : 0.3)}</mesh>
-      {tailstock && <group position={[0, 0, length / 2 + 0.55]} onClick={event => { event.stopPropagation(); onSelectPart("tail") }}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
-        <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
-      </group>}
-      <mesh {...pick("carriage")} position={[toolX + 0.25, -0.38, 0.15]}><boxGeometry args={[1.25, 0.28, 1.05]} />{mat("carriage", "#59636b", 0.68, 0.4)}</mesh>
-      <group position={[toolX, radius + 0.16, 0.15]} onClick={event => { event.stopPropagation(); onSelectPart("tool") }}>
-        <mesh position={[0.48, 0, 0]}><boxGeometry args={[1.05, 0.25, 0.42]} />{mat("tool", "#59656d", 0.72, 0.32)}</mesh>
-        <mesh position={[0, -0.08, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.55, 0.22, 0.36]} />{mat("tool", "#d18a42", 0.72)}</mesh>
-        <mesh geometry={insertGeometry} position={[-0.26, -0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>{mat("tool", "#e5d4a6", 0.8, 0.22)}</mesh>
+      {/* Workpiece axis runs along Z */}
+      <mesh {...pick('stock')} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[-2.15, 0.08, 0.95]} castShadow receiveShadow>
+        {material('stock', stockMaterial.color, stock === 'plastic' ? 0.08 : 0.78, stock === 'plastic' ? 0.48 : 0.24)}
+      </mesh>
+      {/* Carriage, cross slide and tool post */}
+      <group position={[toolX + 0.25, -0.02, 0.28]} {...pick('carriage')}>
+        <mesh castShadow><boxGeometry args={[1.45, 0.32, 1.12]} />{material('carriage', '#68757b', 0.8, 0.32)}</mesh>
+        <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.96, 0.14, 0.8]} /><meshStandardMaterial color="#9aa6a9" metalness={0.85} roughness={0.25} /></mesh>
+        <mesh position={[0, 0.34, 0]}><boxGeometry args={[0.64, 0.18, 0.62]} /><meshStandardMaterial color="#3e4a50" metalness={0.78} /></mesh>
       </group>
-      {guard && <group position={[0, 0.95, 0]} onClick={event => { event.stopPropagation(); onSelectPart("guard") }}>
-        <mesh position={[0, 0, 0]}><boxGeometry args={[5.4, 0.08, 1.8]} /><meshStandardMaterial color={selectedPart === "guard" ? "#ffc06b" : "#e6a64d"} transparent opacity={selectedPart === "guard" ? 0.48 : 0.2} metalness={0.25} roughness={0.2} /></mesh>
-        <mesh position={[-2.65, -0.45, 0]}><boxGeometry args={[0.08, 0.9, 1.8]} /><meshStandardMaterial color="#e6a64d" transparent opacity={0.18} /></mesh>
+      <group position={[toolX, 0.55, 0.28]} {...pick('tool')}>
+        <mesh position={[0.35, 0, 0]} castShadow><boxGeometry args={[0.92, 0.2, 0.3]} />{material('tool', '#d18b43', 0.82, 0.24)}</mesh>
+        <mesh position={[-0.08, -0.08, 0]} rotation={[0, 0, -0.48]} castShadow><boxGeometry args={[0.48, 0.2, 0.36]} /><meshStandardMaterial color="#8d989c" metalness={0.88} roughness={0.24} /></mesh>
+        <mesh geometry={insertGeometry} position={[-0.32, -0.19, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><meshStandardMaterial color="#e6d5a9" metalness={0.72} roughness={0.2} /></mesh>
+        <mesh position={[-0.32, -0.31, 0]}><cylinderGeometry args={[0.035, 0.035, 0.09, 12]} /><meshStandardMaterial color="#414b50" metalness={0.8} /></mesh>
+      </group>
+      {/* Tailstock body and quill */}
+      {tailstock && <group position={[-2.15, 0.08, length / 2 + 0.72]} {...pick('tail')}>
+        <mesh castShadow><boxGeometry args={[1.05, 0.94, 1.05]} /><meshStandardMaterial color="#596970" metalness={0.75} roughness={0.32} /></mesh>
+        <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.88, 0.08, 0.88]} /><meshStandardMaterial color="#a0abad" metalness={0.8} /></mesh>
+        <mesh position={[0, 0.02, -0.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 0.45, 32]} /><meshStandardMaterial color="#b6c0c2" metalness={0.9} roughness={0.22} /></mesh>
+        <mesh position={[0, 0.02, -0.86]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.13, 0.3, 24]} /><meshStandardMaterial color="#d0d6d5" metalness={0.88} /></mesh>
       </group>}
-      <OrbitControls makeDefault enablePan minDistance={4} maxDistance={14} minPolarAngle={0.2} maxPolarAngle={Math.PI * 0.88} />
+      {/* Rear splash guard and safety enclosure */}
+      <mesh position={[0, 0.95, -0.98]} castShadow>
+        <boxGeometry args={[5.5, 1.55, 0.1]} /><meshStandardMaterial color="#27353a" metalness={0.42} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 1.03, -0.91]}>
+        <boxGeometry args={[4.8, 1.18, 0.025]} /><meshStandardMaterial color="#7e9aa2" transparent opacity={0.12} roughness={0.18} />
+      </mesh>
+      {guard && <group position={[0, 0.92, 0.05]} {...pick('guard')}>
+        <mesh position={[0, 0.12, 0.9]}><boxGeometry args={[5.3, 1.55, 0.07]} /><meshStandardMaterial color="#8aa7ad" transparent opacity={selectedPart === 'guard' ? 0.32 : 0.15} metalness={0.18} roughness={0.2} /></mesh>
+        <mesh position={[-2.62, 0.12, 0.38]}><boxGeometry args={[0.07, 1.55, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.5} roughness={0.3} /></mesh>
+        <mesh position={[2.62, 0.12, 0.38]}><boxGeometry args={[0.07, 1.55, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.5} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.91, 0.38]}><boxGeometry args={[5.3, 0.08, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.55} roughness={0.3} /></mesh>
+      </group>}
+      {/* Operator pendant */}
+      <group position={[2.9, 0.22, -0.35]}>
+        <mesh castShadow><boxGeometry args={[0.18, 1.05, 0.72]} /><meshStandardMaterial color="#263238" metalness={0.58} roughness={0.35} /></mesh>
+        <mesh position={[0.1, 0.16, 0]}><boxGeometry args={[0.035, 0.36, 0.5]} /><meshStandardMaterial color="#11191d" /></mesh>
+        <mesh position={[0.13, 0.18, 0.02]}><boxGeometry args={[0.018, 0.26, 0.38]} /><meshStandardMaterial color="#7eaa9c" emissive="#183c31" emissiveIntensity={0.5} /></mesh>
+        {[-0.24, -0.06, 0.12].map((z, i) => <mesh key={i} position={[0.12, -0.25, z]}><cylinderGeometry args={[0.045, 0.045, 0.06, 20]} /><meshStandardMaterial color={i === 0 ? '#d85b4b' : '#d69a4c'} metalness={0.25} /></mesh>)}
+      </group>
+      <OrbitControls makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
+        enablePan minDistance={5.2} maxDistance={13.5} minPolarAngle={0.32} maxPolarAngle={Math.PI * 0.78}
+        target={[0, 0.1, 0]} />
     </>
   )
 }
