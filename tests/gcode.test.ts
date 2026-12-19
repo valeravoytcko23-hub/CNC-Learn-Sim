@@ -60,3 +60,12 @@ test('rejects unclosed comments and non-positive feed', () => {
   const feed = parseGCode('G01 X2 F0')
   assert.match(feed.errors[0], /подача должна быть больше нуля/)
 })
+
+test('applies modal units and distance mode before coordinates regardless of word order', () => {
+  const result = parseGCode('X1 F2 G20 G91\\nX1 F2')
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.steps[0].state.x, 25.4)
+  assert.equal(result.steps[0].state.feed, 50.8)
+  assert.equal(result.steps[1].state.x, 50.8)
+  assert.equal(result.steps[1].state.feed, 50.8)
+})
