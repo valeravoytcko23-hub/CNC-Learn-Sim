@@ -70,7 +70,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
         <meshStandardMaterial color={stockMaterial.color} metalness={stock === 'plastic' ? 0.08 : 0.72} roughness={stock === 'plastic' ? 0.52 : 0.3} />
       </mesh>
       {tailstock && <group position={[0, 0, length / 2 + 0.55]}>
-        <mesh><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} rotation={[Math.PI / 2, 0, 0]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
         <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
       </group>}
       <group position={[toolX, radius + 0.16, 0.15]}>
