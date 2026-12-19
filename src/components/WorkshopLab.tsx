@@ -25,6 +25,18 @@ const machinePartStudy: Record<MachinePartId, { purpose: string; lookFor: string
   guard: { purpose: 'Защитное ограждение отделяет рабочую зону и относится к системе безопасности станка.', lookFor: 'Определи, какую часть рабочей зоны закрывает условная панель.' },
   control: { purpose: 'Система управления отображает состояние станка и обеспечивает интерфейс взаимодействия оператора с ним.', lookFor: 'Отличай пульт от приводов и механических узлов, которыми управляет система.' },
 }
+const recognitionQuiz: { prompt: string; answer: MachinePartId; options: MachinePartId[] }[] = [
+  { prompt: 'Как называется несущая основа, на которой располагаются основные узлы?', answer: 'bed', options: ['bed', 'carriage', 'tail'] },
+  { prompt: 'Какой узел содержит систему главного вращения?', answer: 'head', options: ['head', 'control', 'chuck'] },
+  { prompt: 'Как называется зажимное устройство, связанное со шпинделем?', answer: 'chuck', options: ['jaws', 'chuck', 'tool'] },
+  { prompt: 'Какие элементы непосредственно относятся к зажимному механизму патрона?', answer: 'jaws', options: ['jaws', 'stock', 'guard'] },
+  { prompt: 'Как называется исходный материал, из которого получают деталь?', answer: 'stock', options: ['stock', 'bed', 'carriage'] },
+  { prompt: 'Какой узел несёт инструментальную систему и перемещается относительно станины?', answer: 'carriage', options: ['carriage', 'head', 'control'] },
+  { prompt: 'Как называется узел, связывающий режущий элемент с суппортом?', answer: 'tool', options: ['tool', 'chuck', 'tail'] },
+  { prompt: 'Как называется узел, расположенный напротив шпиндельной бабки и способный поддерживать заготовку?', answer: 'tail', options: ['tail', 'guard', 'bed'] },
+  { prompt: 'Какой компонент отделяет рабочую зону и относится к системе безопасности?', answer: 'guard', options: ['guard', 'control', 'stock'] },
+  { prompt: 'Как называется интерфейс взаимодействия оператора с системой станка?', answer: 'control', options: ['control', 'head', 'carriage'] },
+]
 const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   bed: ['head', 'carriage', 'tail'], head: ['chuck', 'bed', 'control'], chuck: ['head', 'jaws', 'stock'],
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
@@ -303,6 +315,10 @@ export default function WorkshopLab() {
   const [assemblyStep, setAssemblyStep] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
+  const [quizIndex, setQuizIndex] = useState(0)
+  const [quizAnswer, setQuizAnswer] = useState<MachinePartId | null>(null)
+  const [quizScore, setQuizScore] = useState(0)
+  const [quizAnsweredCount, setQuizAnsweredCount] = useState(0)
 
   const selectedTarget = getFocusTarget(selectedPart, kind, size)
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -345,6 +361,14 @@ export default function WorkshopLab() {
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
+      <section className="lab-recognition-quiz" aria-labelledby="lab-recognition-title">
+        <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА ПАМЯТИ</span><h3 id="lab-recognition-title">Узнай узел по назначению</h3></div><span className="lab-recognition-score">Верно: {quizScore} / {quizAnsweredCount}</span></div>
+        <p className="lab-recognition-progress">Вопрос {quizIndex + 1} из {recognitionQuiz.length}</p>
+        <strong className="lab-recognition-question">{recognitionQuiz[quizIndex].prompt}</strong>
+        <div className="lab-recognition-options">{recognitionQuiz[quizIndex].options.map(id => <button key={id} type="button" disabled={quizAnswer !== null} className={quizAnswer === id ? (id === recognitionQuiz[quizIndex].answer ? 'correct' : 'incorrect') : quizAnswer !== null && id === recognitionQuiz[quizIndex].answer ? 'correct' : ''} onClick={() => { setQuizAnswer(id); setQuizAnsweredCount(count => count + 1); if (id === recognitionQuiz[quizIndex].answer) setQuizScore(score => score + 1) }}>{machinePartLabels[id]}</button>)}</div>
+        {quizAnswer !== null && <div className={quizAnswer === recognitionQuiz[quizIndex].answer ? 'lab-recognition-feedback correct' : 'lab-recognition-feedback incorrect'} role="status">{quizAnswer === recognitionQuiz[quizIndex].answer ? 'Верно! Ты правильно определил узел.' : `Правильный ответ: ${machinePartLabels[recognitionQuiz[quizIndex].answer]}. Запомни его назначение и связь с соседними компонентами.`}</div>}
+        <div className="lab-recognition-actions"><button type="button" onClick={() => { setQuizIndex(index => (index + 1) % recognitionQuiz.length); setQuizAnswer(null) }} disabled={quizAnswer === null}>{quizIndex === recognitionQuiz.length - 1 ? 'К первому вопросу' : 'Следующий вопрос'} →</button><button type="button" className="secondary" onClick={() => { setQuizIndex(0); setQuizAnswer(null); setQuizScore(0); setQuizAnsweredCount(0) }}>Сбросить результат</button></div>
+      </section>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
