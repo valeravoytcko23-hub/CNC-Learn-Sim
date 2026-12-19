@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, OrbitControls } from '@react-three/drei'
-import { Color, LatheGeometry, Vector2 } from 'three'
+import { LatheGeometry, Vector2 } from 'three'
 import { parseGCode } from '../cnc/gcode'
 import './LatheTrainer.css'
 
@@ -101,7 +101,7 @@ export default function LatheTrainer() {
   const total = result.steps.length
   const safeCurrent = Math.min(current, Math.max(0, total - 1))
   const step = result.steps[safeCurrent]
-  const state = step?.state ?? { x: 30, z: 5, motion: 'G00' as const }
+  const state = step?.state ?? { x: 30, z: 5, motion: 'G00' as const, feed: 0, units: 'mm' as const, absolute: true }
 
   useEffect(() => {
     try {
