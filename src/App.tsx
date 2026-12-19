@@ -6,6 +6,7 @@ import LatheTrainer from './components/LatheTrainer'
 import MillingTrainer from './components/MillingTrainer'
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 import Reference from './components/Reference'
+import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
@@ -20,6 +21,12 @@ const courses = [
 ]
 
 function App() {
+  const [completedPractice, setCompletedPractice] = useState<string[]>(() => {
+    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-practice') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
+  })
+  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-practice', JSON.stringify(completedPractice)) } catch { /* Storage may be unavailable. */ } }, [completedPractice])
+  const completePractice = (id: string) => setCompletedPractice(items => items.includes(id) ? items : [...items, id])
+  const practicePoints = completedPractice.length * 15
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
   })
@@ -209,6 +216,7 @@ function App() {
       {tab === 'academy' && (
         <section className="section-block page-content">
           <Academy completed={completedLessons} onComplete={completeLesson} />
+          <Practice completed={completedPractice} onComplete={completePractice} />
         </section>
       )}
 
@@ -239,7 +247,14 @@ function App() {
           <div className="stats-grid profile-stats">
             <div className="stat-card"><strong>{completedLessons.length}</strong><span>Уроков</span></div>
             <div className="stat-card"><strong>{progressPercent}%</strong><span>Прогресс</span></div>
-            <div className="stat-card"><strong>{completedLessons.length * 10}</strong><span>Баллов</span></div>
+            <div className="stat-card"><strong>{completedLessons.length * 10 + practicePoints}</strong><span>Баллов</span></div>
+            <div className="stat-card"><strong>{completedPractice.length}/{PRACTICE_TOTAL_TASKS}</strong><span>Практика</span></div>
+          </div>
+          <div className="profile-achievements">
+            <div className={completedLessons.length >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
+            <div className={completedLessons.length >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
+            <div className={completedPractice.length >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🧩</span><span><strong>Первая практика</strong><small>Реши задание</small></span></div>
+            <div className={completedPractice.length >= PRACTICE_TOTAL_TASKS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🏆</span><span><strong>Практик</strong><small>Выполни все задания</small></span></div>
           </div>
           <div className="notice-card">
             <span>✦</span>
