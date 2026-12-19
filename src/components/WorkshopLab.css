@@ -69,3 +69,13 @@
 .lab-viewport.expanded,.lathe-viewport.expanded,.milling-viewport.expanded{position:fixed;inset:0;z-index:300;width:100vw;height:100dvh;min-height:100dvh;max-height:none;border:0;border-radius:0;background:#0b1216;overscroll-behavior:contain}
 .lab-viewport.expanded .lab-viewport-note{bottom:calc(12px + env(safe-area-inset-bottom))}
 
+
+
+/* Compact, high-contrast labels anchored to selectable 3D machine zones. */
+.workshop-part-marker{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 9px;border:1px solid #60747d;border-radius:999px;background:rgba(9,18,23,.92);color:#e1e9ec;font:700 10px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:manipulation;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.workshop-part-marker span{width:6px;height:6px;border-radius:50%;background:#9fb4bc;flex:none}
+.workshop-part-marker.active{border-color:#ffc078;background:#4a301c;color:#ffe0ba;transform:scale(1.05)}
+.workshop-part-marker.active span{background:#ffc078;box-shadow:0 0 8px #ffc078}
+.workshop-part-marker:focus-visible{outline:2px solid #ffe0ba;outline-offset:3px}
+@media(max-width:420px){.workshop-part-marker{min-height:28px;padding:0 7px;font-size:9px;gap:4px}.workshop-part-marker span{width:5px;height:5px}}
+@media(prefers-reduced-motion:reduce){.workshop-part-marker{transition:none}}
