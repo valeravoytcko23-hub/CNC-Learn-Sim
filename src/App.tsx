@@ -3,8 +3,10 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
+import MillingTrainer from './components/MillingTrainer'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
+type Machine = 'lathe' | 'mill'
 
 const courses = [
   { icon: '🏭', title: 'Введение в ЧПУ', subtitle: 'Устройство станков и основы профессии', lessons: '8 уроков' },
@@ -43,6 +45,23 @@ function App() {
       // Storage may be unavailable in restricted WebView contexts.
     }
   }, [tab])
+
+  const [machine, setMachine] = useState<Machine>(() => {
+    try {
+      return localStorage.getItem('cnc-learn-sim:machine') === 'mill' ? 'mill' : 'lathe'
+    } catch {
+      return 'lathe'
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cnc-learn-sim:machine', machine)
+    } catch {
+      // Keep navigation usable when storage is unavailable.
+    }
+  }, [machine])
+
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
@@ -146,14 +165,14 @@ function App() {
               <span className="soon-tag">ТРЕНАЖЁР ДОСТУПЕН</span>
             </div>
             <div className="workshop-grid">
-              <button className="workshop-card lathe" onClick={() => setTab('workshop')}>
+              <button className="workshop-card lathe" onClick={() => { setMachine('lathe'); setTab('workshop') }}>
                 <span className="workshop-icon">◉</span>
                 <span className="workshop-type">ПЕРВЫЙ ПРИОРИТЕТ</span>
                 <strong>Токарный станок</strong>
                 <span className="workshop-description">Оси X / Z · Токарный инструмент</span>
                 <span className="card-arrow">↗</span>
               </button>
-              <button className="workshop-card mill" onClick={() => setTab('workshop')}>
+              <button className="workshop-card mill" onClick={() => { setMachine('mill'); setTab('workshop') }}>
                 <span className="workshop-icon">✥</span>
                 <span className="workshop-type">ВТОРОЕ НАПРАВЛЕНИЕ</span>
                 <strong>Фрезерный станок</strong>
@@ -214,7 +233,11 @@ function App() {
 
       {tab === 'workshop' && (
         <section className="section-block page-content">
-          <LatheTrainer />
+          <div className="machine-switcher" role="group" aria-label="Выбор типа станка">
+            <button className={machine === 'lathe' ? 'active' : ''} onClick={() => setMachine('lathe')}>Токарный</button>
+            <button className={machine === 'mill' ? 'active' : ''} onClick={() => setMachine('mill')}>Фрезерный</button>
+          </div>
+          {machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
         </section>
       )}
 
