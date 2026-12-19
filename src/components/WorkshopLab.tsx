@@ -10,6 +10,8 @@ type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
+type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'tool' | 'tail' | 'guard'
+const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение' }
 
 function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -52,8 +54,9 @@ const stockInfo: Record<Stock, { name: string; color: string; note: string }> = 
   plastic: { name: 'Инженерный пластик', color: '#d4d9df', note: 'Полимерная заготовка; учитывай, что свойства пластика отличаются от металлов.' },
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
+  selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void
 }) {
   const dimensions = size === 'compact' ? [5.8, 1.25, 1.7] : size === 'large' ? [8.4, 1.8, 2.3] : [7, 1.5, 2]
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
@@ -69,6 +72,8 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
   const chuckGeometry = useMemo(() => new CylinderGeometry(radius * 1.45, radius * 1.45, 0.48, 48), [radius])
   const stockMaterial = stockInfo[stock]
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
+  const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
+  const mat = (part: MachinePartId, color: string, metalness = 0.5, roughness = 0.4) => <meshStandardMaterial color={selectedPart === part ? '#f3a34f' : color} emissive={selectedPart === part ? '#8a4314' : '#000000'} emissiveIntensity={selectedPart === part ? 0.45 : 0} metalness={metalness} roughness={roughness} />
 
   return (
     <>
@@ -77,20 +82,16 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
       <directionalLight position={[4, 8, 6]} intensity={2.2} />
       <pointLight position={[-4, 2, -3]} intensity={0.8} color="#ffad65" />
       <Grid position={[0, -1.25, 0]} args={[16, 12]} cellSize={0.5} cellColor="#34444a" sectionSize={2} sectionColor="#53656b" fadeDistance={18} infiniteGrid />
-      <mesh position={[0, -0.78, 0]}><boxGeometry args={dimensions as [number, number, number]} /><meshStandardMaterial color="#39434b" metalness={0.65} roughness={0.42} /></mesh>
-      <mesh position={[0, -0.12, -0.2]}><boxGeometry args={[3.5, 0.32, 1.3]} /><meshStandardMaterial color="#59636b" metalness={0.6} roughness={0.4} /></mesh>
-      <mesh geometry={chuckGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -length / 2 - 0.35]}>
-        <meshStandardMaterial color="#626d75" metalness={0.82} roughness={0.28} />
-      </mesh>
+      <mesh {...pick("bed")} position={[0, -0.78, 0]}><boxGeometry args={dimensions as [number, number, number]} />{mat("bed", "#39434b", 0.65, 0.42)}</mesh>
+      <mesh {...pick("head")} position={[-2.15, -0.12, -0.2]}><boxGeometry args={[1.35, 1.05, 1.3]} />{mat("head", "#59636b", 0.6, 0.4)}</mesh>
+      <mesh {...pick("chuck")} geometry={chuckGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -length / 2 - 0.35]}>{mat("chuck", "#626d75", 0.82, 0.28)}</mesh>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
-        return <mesh key={i} position={[Math.cos(angle) * radius * 0.9, Math.sin(angle) * radius * 0.9, -length / 2 - 0.63]} rotation={[0, 0, angle]}>
-          <boxGeometry args={[0.15, 0.22, 0.62]} /><meshStandardMaterial color="#aab3b8" metalness={0.75} />
+        return <mesh key={i} {...pick("jaws")} position={[Math.cos(angle) * radius * 0.9, Math.sin(angle) * radius * 0.9, -length / 2 - 0.63]} rotation={[0, 0, angle]}>
+          <boxGeometry args={[0.15, 0.22, 0.62]} />{mat("jaws", "#aab3b8", 0.75)}
         </mesh>
       })}
-      <mesh geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <meshStandardMaterial color={stockMaterial.color} metalness={stock === 'plastic' ? 0.08 : 0.72} roughness={stock === 'plastic' ? 0.52 : 0.3} />
-      </mesh>
+      <mesh {...pick("stock")} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>{mat("stock", stockMaterial.color, stock === 'plastic' ? 0.08 : 0.72, stock === 'plastic' ? 0.52 : 0.3)}</mesh>
       {tailstock && <group position={[0, 0, length / 2 + 0.55]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
         <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
@@ -120,6 +121,7 @@ export default function WorkshopLab() {
   const [tailstock, setTailstock] = useState(() => readBoolean('tailstock', true))
   const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') === '3' ? 3 : 4)
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
+  const [selectedPart, setSelectedPart] = useState<MachinePartId>('bed')
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
 
@@ -132,10 +134,11 @@ export default function WorkshopLab() {
       <p className="lab-lead">Собирай учебную конфигурацию, вращай модель, сравнивай геометрию и запоминай назначение каждой детали. Настройки сохраняются на телефоне.</p>
       <div className="lab-viewport">
         <Canvas camera={{ position: [7.2, 4.6, 7.8], fov: 42 }} dpr={[1, 1.5]}>
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} />
         </Canvas>
-        <span className="lab-viewport-note">Поверни модель пальцем · Масштабируй двумя пальцами</span>
+        <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
       </div>
+      <div className="lab-selected-part"><span className="eyebrow">ВЫБРАНО НА 3D-МОДЕЛИ</span><strong>{machinePartLabels[selectedPart]}</strong><span>Коснись другого элемента, чтобы переключить подсветку.</span></div>
       <MachineParts />
       <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
