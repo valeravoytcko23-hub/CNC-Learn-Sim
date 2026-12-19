@@ -116,6 +116,7 @@ export default function MillingTrainer() {
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
+  const [view, setView] = useState<'iso' | 'front' | 'top'>('iso')
   const result = useMemo(() => parseMillingGCode(program), [program])
   const total = result.steps.length
   const safeCurrent = Math.min(current, Math.max(0, total - 1))
@@ -183,8 +184,13 @@ export default function MillingTrainer() {
 
       <div className="milling-machine">
         <div className="milling-label">УЧЕБНАЯ ТРАЕКТОРИЯ · ОСИ X / Y / Z</div>
+        <div className="milling-view-toolbar" aria-label="Ракурс модели">
+          <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
+          <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
+          <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        </div>
         <div className="milling-viewport">
-          <Canvas camera={{ position: [5, 4, 6], fov: 42 }} shadows dpr={[1, 1.7]}>
+          <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
             <MillingScene point={point} path={path} />
           </Canvas>
           <div className="milling-hint">Поворот: перетаскивание · Масштаб: жест двумя пальцами</div>
