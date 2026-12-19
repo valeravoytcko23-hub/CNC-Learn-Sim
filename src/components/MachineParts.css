@@ -28,3 +28,26 @@
 .machine-part strong{font-size:11px;line-height:1.35}
 .machine-part small{font-size:9px;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.machine-tour-progress i{transition:none}}
+
+
+/* Animated component map: the selected item is highlighted in a compact side-view diagram. */
+.machine-diagram{padding:12px;border:1px solid #34464e;border-radius:13px;background:radial-gradient(ellipse at 50% 40%,#203139,#111a1f 78%);overflow:hidden}
+.machine-diagram-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9eafb6;font-size:9px;font-weight:800;letter-spacing:.9px}
+.machine-diagram-heading strong{color:#ffd09b;font-size:11px;letter-spacing:0;text-align:right}
+.machine-diagram svg{display:block;width:100%;height:auto;margin:5px 0 0;overflow:visible}
+.diagram-node{fill:#52636b;stroke:#9babb1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.68;transition:fill .2s ease,stroke .2s ease,opacity .2s ease,filter .2s ease}
+.diagram-node path,.diagram-node rect,.diagram-node circle{vector-effect:non-scaling-stroke}
+.diagram-node.diagram-guard{fill:none;stroke-dasharray:5 4;opacity:.45}
+.diagram-node.diagram-tool,.diagram-node.diagram-jaws{fill:#c18b55}
+.machine-diagram[class*="focus-"] .diagram-node{opacity:.42}
+.machine-diagram.focus-bed .diagram-bed,.machine-diagram.focus-head .diagram-head,.machine-diagram.focus-chuck .diagram-chuck,.machine-diagram.focus-jaws .diagram-jaws,.machine-diagram.focus-stock .diagram-stock,.machine-diagram.focus-carriage .diagram-carriage,.machine-diagram.focus-tool .diagram-tool,.machine-diagram.focus-tail .diagram-tail,.machine-diagram.focus-guard .diagram-guard,.machine-diagram.focus-control .diagram-control{opacity:1;fill:#e6a45f;stroke:#ffe0b7;filter:drop-shadow(0 0 5px #df9655)}
+.machine-diagram-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c5d0d4;font-size:9px}
+.machine-diagram-legend span{display:flex;align-items:center;gap:6px}
+.machine-diagram-legend i{width:8px;height:8px;border-radius:50%;background:#ffc078;box-shadow:0 0 8px #ffc078}
+.machine-diagram-legend small{color:#82939a;font-size:8px}
+.machine-part:focus-visible,.machine-tour-controls button:focus-visible,.machine-part-check summary:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.machine-part{touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){.machine-diagram[class*="focus-"] .diagram-node:not(.diagram-guard){animation:node-focus-pulse 1.8s ease-in-out infinite alternate}}
+@keyframes node-focus-pulse{from{filter:drop-shadow(0 0 2px #df9655)}to{filter:drop-shadow(0 0 8px #df9655)}}
+@media(prefers-reduced-motion:reduce){.diagram-node{transition:none}.machine-diagram .diagram-node{animation:none!important}}
+@media(max-width:380px){.machine-diagram{padding:10px}.machine-diagram-legend{font-size:8px}.machine-diagram-legend small{font-size:7px}}
