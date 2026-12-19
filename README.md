@@ -45,7 +45,8 @@ Workflow запускается при push в ветки `feat/**` или вр�
 - `src/App.tsx` — навигация и экраны приложения.
 - `src/cnc/gcode.ts` — учебный парсер поддерживаемого подмножества G-code.
 - `src/components/LatheTrainer.tsx` — токарный 3D-тренажёр.
-- `src/components/MillingTrainer.tsx` — фрезерный 3D-тренажёр.\n- `src/components/WorkshopLab.tsx` — интерактивная 3D-лаборатория инструмента, заготовок и токарного станка.
+- `src/components/MillingTrainer.tsx` — фрезерный 3D-тренажёр.
+- `src/components/WorkshopLab.tsx` — интерактивная 3D-лаборатория инструмента, заготовок и токарного станка.
 - `capacitor.config.json` — настройки Android-приложения.
 - `.github/workflows/` — проверки качества и сборка APK.
 
