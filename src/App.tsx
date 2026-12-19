@@ -3,14 +3,14 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
-import MillingTrainer from './components/MillingTrainer'
+import MillingTrainer from './components/MillingTrainer'\nimport WorkshopLab from './components/WorkshopLab'
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 import Reference from './components/Reference'
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 import { getLearningStats } from './learning/stats'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
-type Machine = 'lathe' | 'mill'
+type Machine = 'lathe' | 'mill'\ntype WorkshopView = 'trainer' | 'lab'
 
 const courses = [
   { icon: '🏭', title: 'Введение в ЧПУ', subtitle: 'Устройство станков и основы профессии', lessons: '8 уроков' },
@@ -53,7 +53,7 @@ function App() {
     }
   }, [tab])
 
-  const [machine, setMachine] = useState<Machine>(() => {
+  const [workshopView, setWorkshopView] = useState<WorkshopView>('trainer')\n  const [machine, setMachine] = useState<Machine>(() => {
     try {
       return localStorage.getItem('cnc-learn-sim:machine') === 'mill' ? 'mill' : 'lathe'
     } catch {
@@ -223,11 +223,12 @@ function App() {
 
       {tab === 'workshop' && (
         <section className="section-block page-content">
-          <div className="machine-switcher" role="group" aria-label="Выбор типа станка">
-            <button className={machine === 'lathe' ? 'active' : ''} onClick={() => setMachine('lathe')}>Токарный</button>
-            <button className={machine === 'mill' ? 'active' : ''} onClick={() => setMachine('mill')}>Фрезерный</button>
+          <div className="workshop-mode-switcher" role="group" aria-label="Раздел мастерской">
+            <button className={workshopView === 'trainer' && machine === 'lathe' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('lathe') }}>Токарный тренажёр</button>
+            <button className={workshopView === 'trainer' && machine === 'mill' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('mill') }}>Фрезерный</button>
+            <button className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
           </div>
-          {machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
+          {workshopView === 'lab' ? <WorkshopLab /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
         </section>
       )}
 
