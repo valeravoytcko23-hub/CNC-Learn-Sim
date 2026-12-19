@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import './Academy.css'
+const LessonScene3D = lazy(() => import('./LessonScene3D'))
 
 type Lesson = { id:string; title:string; text:string[]; question:string; options:string[]; correct:number; why:string }
 const courseCatalog:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
@@ -66,14 +67,10 @@ function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string
  const scene=scenes[active]
  return <section className="lesson-motion" aria-label="Интерактивная учебная сцена">
   <div className="lesson-motion-top"><span className="eyebrow">ИНТЕРАКТИВНАЯ СЦЕНА</span><span className="motion-live"><i/>УЧЕБНЫЙ РЕЖИМ</span></div>
-  <div className={`motion-visual motion-${scene.kind}`} aria-hidden="true">
-   <div className="motion-visual-grid"/>
-   {scene.kind==='docs'&&<div className="motion-document"><span/><span/><span/><b>ТЕХНИЧЕСКОЕ ЗАДАНИЕ</b><i/></div>}
-   {scene.kind==='control'&&<div className="motion-panel"><div className="motion-panel-screen"><i/><i/><i/></div><div className="motion-panel-keys"><i/><i/><i/><i/><i/><i/></div><span className="motion-panel-light"/></div>}
-   {scene.kind==='model'&&<div className="motion-machine"><div className="motion-machine-top"/><div className="motion-machine-window"><i/><b/></div><div className="motion-machine-base"/><span className="motion-machine-glow"/></div>}
-   {scene.kind==='axis'&&<div className="motion-axis"><i className="axis-x">X</i><i className="axis-z">Z</i><b/></div>}
-   {scene.kind==='tool'&&<div className="motion-tool"><i/><b/><span/></div>}
-   {scene.kind==='check'&&<div className="motion-check"><i>✓</i><b>ПРОВЕРЕНО</b><span>Учебная модель</span></div>}
+  <div className={`motion-visual motion-${scene.kind}`}>
+   <Suspense fallback={<div className="motion-scene-loading">Подготовка 3D-сцены…</div>}>
+    <LessonScene3D kind={scene.kind} step={active}/>
+   </Suspense>
    <span className="motion-visual-caption">CNC LEARN SIM · CONCEPT VIEW</span>
   </div>
   <div className="motion-stage-copy"><span className="eyebrow">ЭТАП {String(active+1).padStart(2,'0')} / 04</span><strong>{scene.title}</strong><p>{scene.detail}</p></div>
