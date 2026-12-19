@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { Grid, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
+import MachineParts from './MachineParts'
 
 type InsertShape = 'triangle' | 'square' | 'diamond' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
