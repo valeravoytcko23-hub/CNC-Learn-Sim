@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import './Academy.css'
 
 type Lesson = { id:string; title:string; text:string[]; question:string; options:string[]; correct:number; why:string }
-const courses:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
+const courseCatalog:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
 {icon:'🏭',title:'Введение в ЧПУ',subtitle:'Устройство станков и основы профессии',lessons:[
 {id:'intro-1',title:'Что такое ЧПУ',text:['ЧПУ — числовое программное управление. Контроллер читает управляющую программу и преобразует команды в перемещения осей и другие действия станка.','Оператор подготавливает процесс, проверяет программу и контролирует выполнение операций.'],question:'Что означает сокращение ЧПУ?',options:['Числовое программное управление','Центральный привод устройства','Частотная подача узла'],correct:0,why:'ЧПУ расшифровывается как числовое программное управление.'},
 {id:'intro-2',title:'Основные узлы станка',text:['У типового станка есть станина, рабочие узлы, система управления, приводы и ограждения.','Конструкция зависит от модели. Для реальной работы изучают руководство и правила предприятия.'],question:'Для чего нужна система управления?',options:['Для хранения стружки','Для обработки команд и управления станком','Для охлаждения помещения'],correct:1,why:'Система управления интерпретирует программу и управляет узлами станка.'}]},
@@ -27,14 +27,27 @@ const courses:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
 {icon:'🗜️',title:'Заготовки и оснастка',subtitle:'Патроны, центры, тиски и назначение крепления',lessons:[
 {id:'fixture-1',title:'Зачем нужна оснастка',text:['Оснастка удерживает заготовку или инструмент в заданном положении. От правильного выбора и состояния крепления зависят точность, повторяемость и безопасность.','Тип оснастки выбирают по форме детали, операции, станку и технологической документации. Внешне похожие крепления не обязательно взаимозаменяемы.'],question:'Для чего предназначена оснастка?',options:['Для удержания и позиционирования заготовки или инструмента','Для изменения цвета детали','Для хранения управляющей программы'],correct:0,why:'Оснастка обеспечивает нужное положение и удержание объекта обработки.'},
 {id:'fixture-2',title:'Базирование и закрепление',text:['Базирование определяет положение детали относительно выбранной системы координат. Закрепление удерживает её в этом положении.','Ошибки базирования могут привести к смещению размеров и нарушению взаимного расположения поверхностей. Конкретную схему определяют по чертежу и техпроцессу.'],question:'Чем базирование отличается от закрепления?',options:['Это одно и то же','Базирование задаёт положение, закрепление удерживает его','Закрепление задаёт размер на чертеже'],correct:1,why:'Базирование задаёт положение детали, а закрепление удерживает это положение.'}]},
-{icon:'🎛️',title:'Подготовка и наладка',subtitle:'Документация, нули, коррекции и проверка программы',lessons:[
+{icon:'🎛️',title:'Оператор-наладчик ЧПУ',subtitle:'Роль специалиста, документация и логика подготовки',lessons:[
 {id:'setup-1',title:'Что проверяет наладчик',text:['Наладчик сопоставляет чертёж, технологический процесс, инструмент, оснастку и данные программы. Он проверяет, что все элементы относятся к одному заданию и версии документации.','Нули, коррекции и привязки — связанные, но разные понятия. Их назначение изучают по руководству конкретной системы ЧПУ и на учебном стенде под контролем преподавателя.'],question:'Почему нельзя брать коррекции из чужого задания?',options:['Они могут не соответствовать станку, инструменту и установке','Коррекции всегда одинаковые','Они нужны только для оформления'],correct:0,why:'Коррекции зависят от конкретной конфигурации и не должны переноситься вслепую.'},
 {id:'setup-2',title:'Проверка управляющей программы',text:['Перед применением программы проверяют её соответствие чертежу, версии техпроцесса, системе ЧПУ и установленной оснастке. Симуляция помогает заметить часть логических ошибок, но не доказывает безопасность реальной обработки.','В учебном приложении можно изучать структуру блоков, координаты и модальные состояния. Оно не выполняет проверку реального станка или столкновений.'],question:'Что доказывает успешное прохождение учебной симуляции?',options:['Что программа гарантированно безопасна на любом станке','Только то, что поддерживаемая учебная модель смогла разобрать и показать команды','Что можно пропустить проверку преподавателя'],correct:1,why:'Симулятор проверяет только собственную ограниченную модель. Реальную программу проверяют по правилам мастерской.'}]},
 {icon:'📏',title:'Контроль качества',subtitle:'Измерения, допуски, дефекты и анализ причин',lessons:[
 {id:'quality-1',title:'Контроль размера',text:['Измеренный размер сравнивают с номиналом и предельными отклонениями на чертеже. Важно учитывать диапазон измерения, состояние и пригодность измерительного инструмента.','Одно измерение не всегда описывает всю деталь: метод и точки контроля задаются чертежом и планом контроля.'],question:'С чем сравнивают измеренный размер?',options:['С номиналом и допустимыми отклонениями на чертеже','С размером похожей детали на глаз','Только с показанием предыдущей смены'],correct:0,why:'Результат контроля оценивают по требованиям чертежа и документации.'},
 {id:'quality-2',title:'Если размер вне допуска',text:['Если результат измерения не соответствует требованиям, деталь не считают годной автоматически. Результат фиксируют и сообщают ответственному специалисту по правилам мастерской.','Причину ищут системно: проверяют достоверность измерения, соответствие документации и состояние процесса. Не исправляй параметры станка наугад.'],question:'Как правильно поступить при результате вне допуска?',options:['Скрыть результат и продолжить','Зафиксировать отклонение и сообщить ответственному','Самостоятельно изменить все коррекции'],correct:1,why:'Отклонение нужно зафиксировать и передать ответственному для контролируемого разбора.'}]}
 ]
+const courses = [courseCatalog[8],courseCatalog[1],courseCatalog[0],courseCatalog[2],courseCatalog[3],courseCatalog[4],courseCatalog[5],courseCatalog[6],courseCatalog[7],courseCatalog[9]]
 export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
+function LessonMotion({courseIndex}:{courseIndex:number}) {
+ const labels = courseIndex===0
+  ? ['Документация','Система ЧПУ','Виртуальная модель','Контроль']
+  : courseIndex===1
+   ? ['Узлы станка','Координаты','Инструмент','Понимание']
+   : ['Понятие','Визуальная схема','Проверка','Вывод']
+ return <div className="lesson-motion" aria-label="Анимированная учебная схема">
+  <div className="lesson-motion-top"><span className="eyebrow">ВИЗУАЛЬНОЕ ОБЪЯСНЕНИЕ</span><span className="motion-live"><i/>АНИМАЦИЯ</span></div>
+  <div className="motion-track">{labels.map((label,i)=><div className="motion-step" key={label}><span className="motion-node">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong></div>)}</div>
+  <div className="motion-scan" aria-hidden="true"/>
+ </div>
+}
 export default function Academy({completed,onComplete,onOpenTrainer}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void}) {
  const [courseIndex,setCourseIndex]=useState<number|null>(null)
  const [lessonIndex,setLessonIndex]=useState(0)
@@ -47,15 +60,15 @@ export default function Academy({completed,onComplete,onOpenTrainer}:{completed:
  if(course&&lesson) return <div className="academy-view">
   <button className="academy-back" onClick={()=>{setCourseIndex(null);resetAnswer()}}>← Все курсы</button>
   <div className="academy-lesson-head"><span className="eyebrow">МОДУЛЬ {String(courseIndex!+1).padStart(2,'0')} · УРОК {lessonIndex+1}</span><h2>{lesson.title}</h2><p>{course.title}</p></div>
-  <div className="academy-lesson-copy">{lesson.text.map((p,i)=><p key={i}>{p}</p>)}</div>
+  <LessonMotion courseIndex={courseIndex!}/><div className="academy-lesson-copy">{lesson.text.map((p,i)=><p key={i}>{p}</p>)}</div>
   <div className="academy-quiz"><span className="eyebrow">ПРОВЕРЬ СЕБЯ</span><h3>{lesson.question}</h3>
    <div className="academy-answers">{lesson.options.map((option,i)=><button key={option} disabled={checked} className={`academy-answer ${answer===i?'selected':''} ${checked&&i===lesson.correct?'correct':''} ${checked&&answer===i&&answer!==lesson.correct?'wrong':''}`} onClick={()=>setAnswer(i)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
    {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
    <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer!==lesson.correct){resetAnswer();return}if(!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{setCourseIndex(null);resetAnswer()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
   </div>
-  {(courseIndex===1||courseIndex===3||courseIndex===4)&&<div className="academy-practice-link">
-   <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===4?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
-   <button className="academy-primary" onClick={()=>onOpenTrainer(courseIndex===4?'mill':'lathe')}>Открыть тренажёр →</button>
+  {(courseIndex===1||courseIndex===4||courseIndex===5)&&<div className="academy-practice-link">
+   <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===5?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
+   <button className="academy-primary" onClick={()=>onOpenTrainer(courseIndex===5?'mill':'lathe')}>Открыть тренажёр →</button>
   </div>}
   <div className="academy-lesson-footer"><span>Урок {lessonIndex+1} из {course.lessons.length}</span><span>{done.has(lesson.id)?'Урок пройден':'Прогресс сохраняется на устройстве'}</span></div>
  </div>
