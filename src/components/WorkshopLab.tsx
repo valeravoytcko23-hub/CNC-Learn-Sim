@@ -11,8 +11,8 @@ type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
 type MachineView = 'iso' | 'front' | 'top'
-type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard'
-const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение' }
+type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
+const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
 
 function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -93,7 +93,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
 
       {/* Lower cabinet and chip tray */}
-      <mesh position={[0, -0.92, 0]} castShadow receiveShadow>
+      <mesh position={[0, -0.92, 0]} castShadow receiveShadow {...pick('bed')}>
         <boxGeometry args={[dimensions[0], 0.55, dimensions[2]]} />
         {material('bed', '#202b31', 0.72, 0.42)}
       </mesh>
@@ -101,7 +101,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <boxGeometry args={[dimensions[0] * 0.94, 0.12, dimensions[2] * 0.88]} />
         <meshStandardMaterial color="#46545b" metalness={0.7} roughness={0.42} />
       </mesh>
-      <mesh position={[0, -0.37, 0]} castShadow>
+      <mesh position={[0, -0.37, 0]} castShadow {...pick('bed')}>
         <boxGeometry args={[dimensions[0] * 0.88, 0.28, dimensions[2] * 0.76]} />
         {material('bed', '#35434a', 0.75, 0.36)}
       </mesh>
@@ -188,7 +188,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[0, 0.91, 0.38]}><boxGeometry args={[5.3, 0.08, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.55} roughness={0.3} /></mesh>
       </group>}
       {/* Operator pendant: screen, status lamps and clearly separated control groups */}
-      <group position={[2.9, 0.22, -0.35]}>
+      <group position={[2.9, 0.22, -0.35]} {...pick('control')}>
         <mesh castShadow><boxGeometry args={[0.18, 1.05, 0.72]} /><meshStandardMaterial color="#263238" metalness={0.58} roughness={0.35} /></mesh>
         <mesh position={[0.1, 0.16, 0]}><boxGeometry args={[0.035, 0.39, 0.54]} /><meshStandardMaterial color="#11191d" metalness={0.25} roughness={0.3} /></mesh>
         <mesh position={[0.122, 0.17, 0]}><boxGeometry args={[0.014, 0.29, 0.43]} /><meshStandardMaterial color="#7eaa9c" emissive="#183c31" emissiveIntensity={0.45} roughness={0.28} /></mesh>
