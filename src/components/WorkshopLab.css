@@ -79,3 +79,13 @@
 .workshop-part-marker:focus-visible{outline:2px solid #ffe0ba;outline-offset:3px}
 @media(max-width:420px){.workshop-part-marker{min-height:28px;padding:0 7px;font-size:9px;gap:4px}.workshop-part-marker span{width:5px;height:5px}}
 @media(prefers-reduced-motion:reduce){.workshop-part-marker{transition:none}}
+
+
+/* Selected-component focus controls for compact Android screens. */
+.lab-view-toolbar{gap:6px}
+.lab-view-toolbar button{flex:0 1 auto;min-height:42px;padding-inline:11px}
+.lab-view-toolbar button:last-child{margin-left:auto;border-style:dashed}
+.lab-view-toolbar button:focus-visible,.lab-expand:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.lab-selected-part{line-height:1.5}
+@media(max-width:420px){.lab-view-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lab-view-toolbar>span{grid-column:1/-1}.lab-view-toolbar button{width:100%;min-width:0;padding-inline:5px;font-size:10px}.lab-view-toolbar button:last-child{grid-column:1/-1;margin:0}}
+@media(prefers-reduced-motion:reduce){.lab-view-toolbar button{transition:none}}
