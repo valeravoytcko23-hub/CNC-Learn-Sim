@@ -29,6 +29,7 @@ export default function ToolGuide() {
   const question = questions[questionIndex]
   const selected = answers[questionIndex]
   const done = Object.keys(answers).length === questions.length
+  const correctCount = Object.entries(answers).filter(([index, answer]) => answer === questions[Number(index)].correct).length
 
   return <section className="tool-guide">
     <header className="tool-guide-heading"><span className="eyebrow">МИНИ-КУРС · ИНСТРУМЕНТАЛЬНАЯ СИСТЕМА</span><h3>Разберись, из чего состоит резец</h3><p>Не смешивай три разных элемента: они выполняют разные функции и выбираются не по одному признаку.</p></header>
@@ -47,11 +48,11 @@ export default function ToolGuide() {
     <div className="tool-guide-divider" />
     <div className="tool-guide-subhead"><span className="eyebrow">ЗАКРЕПЛЕНИЕ</span><h3>Проверь, что запомнил</h3><p>Три коротких вопроса по инструментальной системе.</p></div>
     <div className="tool-quiz">
-      <div className="tool-quiz-progress"><span>Вопрос {questionIndex + 1} из {questions.length}</span><span>{Object.keys(answers).length}/{questions.length} верно</span></div>
+      <div className="tool-quiz-progress"><span>Вопрос {questionIndex + 1} из {questions.length}</span><span>{correctCount}/{questions.length} верно</span></div>
       <div className="tool-quiz-track"><span style={{ width: `${(Object.keys(answers).length / questions.length) * 100}%` }} /></div>
       <h4>{question.question}</h4>
       <div className="tool-quiz-options">{question.options.map((option, index) => <button key={option} disabled={selected !== undefined} className={selected === index ? (index === question.correct ? 'correct' : 'incorrect') : selected !== undefined && index === question.correct ? 'correct' : ''} onClick={() => setAnswers(current => ({ ...current, [questionIndex]: index }))}>{option}</button>)}</div>
-      {selected !== undefined && <div className="tool-quiz-feedback"><b>{selected === question.correct ? 'Верно' : 'Разберём ошибку'}</b><p>{question.explanation}</p><button onClick={() => setQuestionIndex(index => index === questions.length - 1 ? 0 : index + 1)}>{questionIndex === questions.length - 1 ? 'Повторить сначала' : 'Следующий вопрос'}</button></div>}
+      {selected !== undefined && <div className="tool-quiz-feedback"><b>{selected === question.correct ? 'Верно' : 'Разберём ошибку'}</b><p>{question.explanation}</p><button onClick={() => { if (questionIndex === questions.length - 1) { setAnswers({}); setQuestionIndex(0) } else { setQuestionIndex(index => index + 1) } }}>{questionIndex === questions.length - 1 ? 'Повторить сначала' : 'Следующий вопрос'}</button></div>}
       {done && <div className="tool-quiz-complete">Все три вопроса пройдены. Можно повторить их ещё раз для закрепления.</div>}
     </div>
     <p className="tool-guide-footnote">Это справочник для обучения терминологии. Он не подбирает реальный инструмент и не заменяет каталоги изготовителей, техническую документацию и обучение под руководством специалиста.</p>
