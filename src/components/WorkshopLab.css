@@ -65,7 +65,7 @@
 
 
 
-.lab-expand,.lathe-expand,.milling-expand{position:absolute;z-index:5;top:10px;right:10px;min-height:42px;padding:0 13px;border:1px solid #66777d;border-radius:11px;background:#0b1419eF;color:#f2c18d;font-size:11px;font-weight:750;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lab-expand,.lathe-expand,.milling-expand{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;min-height:42px;padding:0 13px;border:1px solid #66777d;border-radius:11px;background:#0b1419eF;color:#f2c18d;font-size:11px;font-weight:750;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .lab-viewport.expanded,.lathe-viewport.expanded,.milling-viewport.expanded{position:fixed;inset:0;z-index:300;width:100vw;height:100dvh;min-height:100dvh;max-height:none;border:0;border-radius:0;background:#0b1216;overscroll-behavior:contain}
 .lab-viewport.expanded .lab-viewport-note{bottom:calc(12px + env(safe-area-inset-bottom))}
 
