@@ -3,7 +3,7 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
-import MillingTrainer from './components/MillingTrainer'
+import MillingTrainer from './components/MillingTrainer'\nimport Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
@@ -26,7 +26,7 @@ const references = [
   { icon: '📋', title: 'Термины', description: 'Словарь оператора ЧПУ' },
 ]
 
-function App() {
+function App() {\n  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {\n    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }\n  })\n  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-lessons', JSON.stringify(completedLessons)) } catch { /* Storage may be unavailable. */ } }, [completedLessons])\n  const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])\n  const progressPercent = Math.round(completedLessons.length / ACADEMY_TOTAL_LESSONS * 100)
   const [tab, setTab] = useState<Tab>(() => {
     try {
       const saved = localStorage.getItem('cnc-learn-sim:tab')
@@ -209,25 +209,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <div className="intro-card">
-            <span className="eyebrow">ОТ НУЛЯ ДО ПРОДВИНУТОГО УРОВНЯ</span>
-            <h2>Твоя программа подготовки</h2>
-            <p>Изучай теорию, выполняй задания и закрепляй знания практикой.</p>
-          </div>
-          <div className="course-list">
-            {courses.map((course, index) => (
-              <article className="academy-course" key={course.title}>
-                <span className="course-icon large">{course.icon}</span>
-                <div className="academy-course-info">
-                  <span className="eyebrow">МОДУЛЬ {String(index + 1).padStart(2, '0')}</span>
-                  <h3>{course.title}</h3>
-                  <p>{course.subtitle}</p>
-                  <div className="course-meta">{course.lessons} · Пока не начат</div>
-                </div>
-                <span className="locked-arrow">→</span>
-              </article>
-            ))}
-          </div>
+          <Academy completed={completedLessons} onComplete={completeLesson} />
         </section>
       )}
 
@@ -273,9 +255,9 @@ function App() {
             <p>Начало профессионального пути.</p>
           </div>
           <div className="stats-grid profile-stats">
-            <div className="stat-card"><strong>0</strong><span>Уроков</span></div>
-            <div className="stat-card"><strong>0%</strong><span>Прогресс</span></div>
-            <div className="stat-card"><strong>0</strong><span>Баллов</span></div>
+            <div className="stat-card"><strong>{completedLessons.length}</strong><span>Уроков</span></div>
+            <div className="stat-card"><strong>{progressPercent}%</strong><span>Прогресс</span></div>
+            <div className="stat-card"><strong>{completedLessons.length * 10}</strong><span>Баллов</span></div>
           </div>
           <div className="notice-card">
             <span>✦</span>
