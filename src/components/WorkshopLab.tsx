@@ -117,7 +117,7 @@ export default function WorkshopLab() {
   const [size, setSize] = useState<MachineSize>(() => readChoice('size', ['compact', 'standard', 'large'], 'standard'))
   const [guard, setGuard] = useState(() => readBoolean('guard', true))
   const [tailstock, setTailstock] = useState(() => readBoolean('tailstock', true))
-  const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') as '3' | '4' === '3' ? 3 : 4)
+  const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') === '3' ? 3 : 4)
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
