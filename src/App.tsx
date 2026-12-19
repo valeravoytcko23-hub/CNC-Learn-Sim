@@ -7,6 +7,7 @@ import MillingTrainer from './components/MillingTrainer'
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 import Reference from './components/Reference'
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
+import { getLearningStats } from './learning/stats'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
@@ -26,13 +27,13 @@ function App() {
   })
   useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-practice', JSON.stringify(completedPractice)) } catch { /* Storage may be unavailable. */ } }, [completedPractice])
   const completePractice = (id: string) => setCompletedPractice(items => items.includes(id) ? items : [...items, id])
-  const practicePoints = completedPractice.length * 15
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
   })
   useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-lessons', JSON.stringify(completedLessons)) } catch { /* Storage may be unavailable. */ } }, [completedLessons])
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
-  const progressPercent = Math.round(completedLessons.length / ACADEMY_TOTAL_LESSONS * 100)
+  const learningStats = getLearningStats(completedLessons, completedPractice)
+  const progressPercent = learningStats.progressPercent
   const [tab, setTab] = useState<Tab>(() => {
     try {
       const saved = localStorage.getItem('cnc-learn-sim:tab')
@@ -149,15 +150,15 @@ function App() {
 
           <section className="stats-grid">
             <div className="stat-card">
-              <strong>{completedLessons.length}</strong>
-              <span>Уроков пройдено</span>
+              <strong>{learningStats.completedItems}/{learningStats.totalItems}</strong>
+              <span>Учебных этапов</span>
             </div>
             <div className="stat-card">
               <strong>{progressPercent}%</strong>
               <span>Общий прогресс</span>
             </div>
             <div className="stat-card">
-              <strong>{Math.floor(completedLessons.length / 3)}</strong>
+              <strong>{learningStats.achievements}/4</strong>
               <span>Достижений</span>
             </div>
           </section>
@@ -215,8 +216,8 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={completedLessons} onComplete={completeLesson} />
-          <Practice completed={completedPractice} onComplete={completePractice} />
+          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} />
+          <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
 
@@ -245,16 +246,21 @@ function App() {
             <p>Начало профессионального пути.</p>
           </div>
           <div className="stats-grid profile-stats">
-            <div className="stat-card"><strong>{completedLessons.length}</strong><span>Уроков</span></div>
-            <div className="stat-card"><strong>{progressPercent}%</strong><span>Прогресс</span></div>
-            <div className="stat-card"><strong>{completedLessons.length * 10 + practicePoints}</strong><span>Баллов</span></div>
-            <div className="stat-card"><strong>{completedPractice.length}/{PRACTICE_TOTAL_TASKS}</strong><span>Практика</span></div>
+            <div className="stat-card"><strong>{learningStats.lessonCount}/{ACADEMY_TOTAL_LESSONS}</strong><span>Уроки</span></div>
+            <div className="stat-card"><strong>{learningStats.practiceCount}/{PRACTICE_TOTAL_TASKS}</strong><span>Практика</span></div>
+            <div className="stat-card"><strong>{progressPercent}%</strong><span>Общий прогресс</span></div>
+            <div className="stat-card"><strong>{learningStats.xp}</strong><span>Всего XP</span></div>
+          </div>
+          <div className="level-card">
+            <div className="level-card-top"><div><span className="eyebrow">ТВОЙ УРОВЕНЬ</span><h3>{learningStats.level}</h3></div><strong>{learningStats.xp} XP</strong></div>
+            <div className="level-progress"><span style={{ width: `${learningStats.levelProgress}%` }} /></div>
+            <div className="level-caption">{learningStats.nextLevel ? `${learningStats.xpToNextLevel} XP до уровня «${learningStats.nextLevel}»` : 'Максимальный уровень достигнут'}</div>
           </div>
           <div className="profile-achievements">
-            <div className={completedLessons.length >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
-            <div className={completedLessons.length >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
-            <div className={completedPractice.length >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🧩</span><span><strong>Первая практика</strong><small>Реши задание</small></span></div>
-            <div className={completedPractice.length >= PRACTICE_TOTAL_TASKS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🏆</span><span><strong>Практик</strong><small>Выполни все задания</small></span></div>
+            <div className={learningStats.lessonCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
+            <div className={learningStats.lessonCount >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
+            <div className={learningStats.practiceCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🧩</span><span><strong>Первая практика</strong><small>Реши задание</small></span></div>
+            <div className={learningStats.practiceCount >= PRACTICE_TOTAL_TASKS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🏆</span><span><strong>Практик</strong><small>Выполни все задания</small></span></div>
           </div>
           <div className="notice-card">
             <span>✦</span>
