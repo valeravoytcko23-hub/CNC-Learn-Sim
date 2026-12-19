@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Grid, OrbitControls } from '@react-three/drei'
+import { Grid, Html, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
 import MachineParts from './MachineParts'
@@ -81,6 +81,20 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       metalness={metalness} roughness={roughness} />
   )
 
+  const marker = (part: MachinePartId, label: string, position: [number, number, number]) => (
+    <Html key={part} position={position} center distanceFactor={10} zIndexRange={[20, 0]}>
+      <button
+        type="button"
+        className={selectedPart === part ? 'workshop-part-marker active' : 'workshop-part-marker'}
+        aria-label={`Выбрать узел: ${machinePartLabels[part]}`}
+        aria-pressed={selectedPart === part}
+        onClick={(event) => { event.stopPropagation(); onSelectPart(part) }}
+      >
+        <span />{label}
+      </button>
+    </Html>
+  )
+
   return (
     <>
       <color attach="background" args={['#0b1216']} />
@@ -91,6 +105,14 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
+      {/* Floating touch labels make important machine zones discoverable */}
+      {marker('bed', 'Станина', [0, -0.08, 1.35])}
+      {marker('head', 'Бабка', [0, 1.02, -2.05])}
+      {marker('chuck', 'Патрон', [0, 0.92, -0.78])}
+      {marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
+      {tailstock && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
+      {guard && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
+      {marker('control', 'Пульт', [3.18, 0.92, -0.35])}
 
       {/* Lower cabinet and chip tray */}
       <mesh position={[0, -0.92, 0]} castShadow receiveShadow {...pick('bed')}>
@@ -240,7 +262,7 @@ export default function WorkshopLab() {
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
+        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
