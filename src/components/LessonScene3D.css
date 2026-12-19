@@ -11,3 +11,14 @@
 .lesson-scene-reset:focus-visible{outline:2px solid #e6a15f;outline-offset:2px}
 .lesson-scene-hint{max-width:calc(100% - 82px);font-size:8px;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.lesson-scene-reset{transition:none}}
+
+
+/* Compact camera preset bar for one-handed phone use. */
+.lesson-scene-toolbar{position:absolute;top:8px;left:8px;right:8px;z-index:4;display:flex;align-items:center;gap:5px;pointer-events:none}
+.lesson-scene-toolbar button{pointer-events:auto;min-width:38px;min-height:36px;padding:0 9px;border:1px solid #718a8770;border-radius:9px;background:#17262bdc;color:#c5d2ce;font:700 10px/1 system-ui;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:manipulation}
+.lesson-scene-toolbar button.active{border-color:#8d6845;background:#34271d;color:#ffd09b}
+.lesson-scene-toolbar .lesson-scene-reset{margin-left:auto;min-width:38px;padding:0;font-size:17px}
+.lesson-scene-toolbar button:focus-visible{outline:2px solid #e6a15f;outline-offset:2px}
+.lesson-scene-hint{max-width:calc(100% - 16px);font-size:9px}
+@media(max-width:360px){.lesson-scene-toolbar{gap:4px}.lesson-scene-toolbar button{min-width:34px;min-height:34px;padding:0 7px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.lesson-scene-toolbar button{transition:none}}
