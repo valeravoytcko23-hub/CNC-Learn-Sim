@@ -157,3 +157,13 @@
 .lab-relation-map>b{width:100%;padding:9px 10px;border:1px solid #66533d;border-radius:9px;background:#29251f;color:#f1d0a8;text-align:center;font-size:12px}
 .lab-relation-map .lab-relation-line{color:#c59b6b;font-size:18px;line-height:1}
 .lab-relation-map small{color:#9da9a8;font-size:9px;line-height:1.45;text-align:center}
+
+
+.lab-audit-quiz{border-color:#6b5140;background:linear-gradient(145deg,#24201c,#141d21)}
+.lab-audit-claim{display:grid;gap:7px;padding:13px;border:1px solid #76583d;border-radius:12px;background:linear-gradient(135deg,#30251d,#1c2426)}
+.lab-audit-claim>span,.lab-audit-result>span{color:#d6a977;font-size:9px;font-weight:850;letter-spacing:1.1px}
+.lab-audit-claim strong{color:#f4dfc8;font-size:13px;line-height:1.5}
+.lab-audit-claim small,.lab-audit-result small{color:#aab7b9;font-size:10px;line-height:1.5}
+.lab-audit-result{display:grid;gap:5px;padding:12px;border:1px solid #3d514c;border-radius:11px;background:#172722}
+.lab-audit-result strong{color:#c5e9d7;font-size:14px}
+@media(max-width:390px){.lab-audit-claim{padding:11px}.lab-audit-claim strong{font-size:12px}}
