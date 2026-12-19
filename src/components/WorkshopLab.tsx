@@ -110,11 +110,23 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[x, -0.18, 0]} castShadow><boxGeometry args={[0.16, 0.18, length + 1.1]} /><meshStandardMaterial color="#9aa8ad" metalness={0.88} roughness={0.23} /></mesh>
         <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
       </group>)}
+      {/* Cabinet doors, ventilation and service-panel details */}
+      <group position={[0, -0.91, dimensions[2] / 2 + 0.012]}>
+        <mesh position={[-dimensions[0] * 0.23, 0, 0]}><boxGeometry args={[dimensions[0] * 0.36, 0.34, 0.035]} /><meshStandardMaterial color="#29383e" metalness={0.48} roughness={0.55} /></mesh>
+        <mesh position={[dimensions[0] * 0.23, 0, 0]}><boxGeometry args={[dimensions[0] * 0.36, 0.34, 0.035]} /><meshStandardMaterial color="#29383e" metalness={0.48} roughness={0.55} /></mesh>
+        {[-1, 1].map(side => <group key={side} position={[side * dimensions[0] * 0.23, 0, 0.035]}>
+          <mesh position={[side * dimensions[0] * 0.12, 0, 0]}><boxGeometry args={[0.035, 0.12, 0.035]} /><meshStandardMaterial color="#aab7b9" metalness={0.85} roughness={0.25} /></mesh>
+          {[-0.09, -0.045, 0, 0.045, 0.09].map(y => <mesh key={y} position={[-side * dimensions[0] * 0.07, y, 0]}><boxGeometry args={[0.18, 0.012, 0.012]} /><meshStandardMaterial color="#718087" metalness={0.72} /></mesh>)}
+        </group>)}
+      </group>
+
       {/* Headstock casting */}
       <group position={[0, 0.08, -2.15]} {...pick('head')}>
         <mesh castShadow><boxGeometry args={[1.28, 1.2, 1.45]} />{material('head', '#59676e', 0.78, 0.3)}</mesh>
         <mesh position={[0, 0.63, 0.02]}><boxGeometry args={[1.05, 0.08, 1.16]} /><meshStandardMaterial color="#87949a" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0.67, 0.12, 0.12]}><boxGeometry args={[0.06, 0.64, 0.84]} /><meshStandardMaterial color="#253239" metalness={0.5} roughness={0.35} /></mesh>
+        {[-0.42, -0.2, 0.02, 0.24, 0.46].map((z) => <mesh key={z} position={[-0.66, 0.12, z]}><boxGeometry args={[0.035, 0.72, 0.12]} /><meshStandardMaterial color="#849398" metalness={0.82} roughness={0.3} /></mesh>)}
+        <mesh position={[0, -0.55, 0.2]}><boxGeometry args={[0.82, 0.035, 0.72]} /><meshStandardMaterial color="#3b4b52" metalness={0.68} roughness={0.38} /></mesh>
         <mesh position={[-0.2, 0.1, -0.74]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 0.12, 48]} /><meshStandardMaterial color="#9ca9ad" metalness={0.9} roughness={0.2} /></mesh>
       </group>
       {/* Spindle nose, chuck body and stepped jaws */}
@@ -122,6 +134,13 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[radius * 1.52, radius * 1.52, 0.18, 64]} /><meshStandardMaterial color="#a6b0b4" metalness={0.92} roughness={0.2} /></mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.13]} castShadow><cylinderGeometry args={[radius * 1.38, radius * 1.38, 0.2, 64]} /><meshStandardMaterial color="#45535a" metalness={0.86} roughness={0.27} /></mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.245]}><cylinderGeometry args={[radius * 0.98, radius * 0.98, 0.055, 64]} /><meshStandardMaterial color="#c0c8c8" metalness={0.9} roughness={0.2} /></mesh>
+        {Array.from({ length: 8 }, (_, i) => {
+          const angle = (i / 8) * Math.PI * 2
+          return <group key={i} position={[Math.cos(angle) * radius * 1.18, Math.sin(angle) * radius * 1.18, -0.29]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.035, 12]} /><meshStandardMaterial color="#34434a" metalness={0.88} roughness={0.22} /></mesh>
+            <mesh position={[0, 0, -0.024]}><sphereGeometry args={[0.018, 8, 8]} /><meshStandardMaterial color="#d0d8d8" metalness={0.9} /></mesh>
+          </group>
+        })}
       </group>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
@@ -150,6 +169,8 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       {tailstock && <group position={[0, 0.08, length / 2 + 0.72]} {...pick('tail')}>
         <mesh castShadow><boxGeometry args={[1.05, 0.94, 1.05]} /><meshStandardMaterial color="#596970" metalness={0.75} roughness={0.32} /></mesh>
         <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.88, 0.08, 0.88]} /><meshStandardMaterial color="#a0abad" metalness={0.8} /></mesh>
+        <mesh position={[0, 0.61, 0.08]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.28, 0.035, 8, 32]} /><meshStandardMaterial color="#aeb9bc" metalness={0.85} roughness={0.24} /></mesh>
+        <mesh position={[0, 0.61, 0.08]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.045, 0.045, 0.12, 16]} /><meshStandardMaterial color="#64747a" metalness={0.8} /></mesh>
         <mesh position={[0, 0.02, -0.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 0.45, 32]} /><meshStandardMaterial color="#b6c0c2" metalness={0.9} roughness={0.22} /></mesh>
         <mesh position={[0, 0.02, -0.86]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.13, 0.3, 24]} /><meshStandardMaterial color="#d0d6d5" metalness={0.88} /></mesh>
       </group>}
