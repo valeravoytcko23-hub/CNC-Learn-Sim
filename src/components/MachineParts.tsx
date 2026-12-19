@@ -106,7 +106,7 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
       </div>
       <div className="machine-part-distinction"><b>Не перепутай</b><span>{partConnections[part.id].distinction}</span></div>
       <div className="machine-part-note"><b>Что важно запомнить</b><span>{part.why}</span></div>
-      <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><div className="machine-part-quiz" role="group" aria-label={`Варианты ответа: ${part.check}`}>{quizOptions[part.id].map(option => <button type="button" key={option} className={quizChoice === option ? (option === part.answer ? 'correct' : 'incorrect') : ''} aria-pressed={quizChoice === option} onClick={() => setQuizChoice(option)}>{option}</button>)}</div>{quizChoice && <p className={quizChoice === part.answer ? 'quiz-feedback correct' : 'quiz-feedback incorrect'} role="status">{quizChoice === part.answer ? 'Верно. Отлично запомнил назначение узла.' : 'Не совсем. Попробуй другой вариант.'}</p>}</div>
+      <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><div className="machine-part-quiz" role="group" aria-label={`Варианты ответа: ${part.check}`}>{quizOptions[part.id].map(option => <button type="button" key={option} className={quizChoice === option ? (option === quizOptions[part.id][0] ? 'correct' : 'incorrect') : ''} aria-pressed={quizChoice === option} onClick={() => setQuizChoice(option)}>{option}</button>)}</div>{quizChoice && <p className={quizChoice === quizOptions[part.id][0] ? 'quiz-feedback correct' : 'quiz-feedback incorrect'} role="status">{quizChoice === quizOptions[part.id][0] ? 'Верно. Отлично запомнил назначение узла.' : 'Не совсем. Попробуй другой вариант.'}</p>}</div>
     </article>
   </section>
 }
