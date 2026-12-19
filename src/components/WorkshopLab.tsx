@@ -13,6 +13,18 @@ type MachineSize = 'compact' | 'standard' | 'large'
 type MachineView = 'iso' | 'front' | 'top'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
+const machinePartStudy: Record<MachinePartId, { purpose: string; lookFor: string }> = {
+  bed: { purpose: 'Несущая основа: объединяет основные узлы и задаёт базу для их взаимного расположения.', lookFor: 'Найди направляющие и проследи, какие узлы расположены на станине.' },
+  head: { purpose: 'Шпиндельная бабка содержит узел главного вращения; к её передней части относится шпиндельный носок.', lookFor: 'Сравни положение бабки, шпинделя и установленного на нём патрона.' },
+  chuck: { purpose: 'Патрон — зажимное устройство, связанное со шпинделем и удерживающее заготовку.', lookFor: 'Отдели корпус патрона от отдельных кулачков и самой заготовки.' },
+  jaws: { purpose: 'Кулачки — контактные элементы зажимного механизма; они относятся к патрону.', lookFor: 'Найди отдельные выступающие элементы внутри условной модели патрона.' },
+  stock: { purpose: 'Заготовка — исходный материал, из которого в учебном процессе рассматривают получение детали.', lookFor: 'Проследи её ось относительно патрона и режущего инструмента.' },
+  carriage: { purpose: 'Суппортная группа несёт инструментальную систему и перемещается относительно станины.', lookFor: 'Найди основание суппорта и расположенный над ним инструментальный узел.' },
+  tool: { purpose: 'Инструментальная сборка связывает державку и режущий элемент с суппортом.', lookFor: 'Различай держатель, державку и сменную пластину — это не одно и то же.' },
+  tail: { purpose: 'Задняя бабка может поддерживать длинную заготовку или нести оснастку — в зависимости от конструкции.', lookFor: 'Сравни её расположение со шпиндельной бабкой на противоположной стороне.' },
+  guard: { purpose: 'Защитное ограждение отделяет рабочую зону и относится к системе безопасности станка.', lookFor: 'Определи, какую часть рабочей зоны закрывает условная панель.' },
+  control: { purpose: 'Система управления отображает состояние станка и обеспечивает интерфейс взаимодействия оператора с ним.', lookFor: 'Отличай пульт от приводов и механических узлов, которыми управляет система.' },
+}
 const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   bed: ['head', 'carriage', 'tail'], head: ['chuck', 'bed', 'control'], chuck: ['head', 'jaws', 'stock'],
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
@@ -27,7 +39,7 @@ function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize):
     head: [0, 0.15, -2.05],
     chuck: [0, 0.12, -0.94],
     jaws: [0, 0.1, -1.18],
-    stock: [-2.15, 0.08, 0.95],
+    stock: [0, 0.08, 0.95],
     carriage: [toolX + 0.25, 0.05, 0.28],
     tool: [toolX, 0.45, 0.28],
     tail: [0, 0.1, length / 2 + 0.72],
@@ -148,7 +160,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         {isPartVisible('head') && marker('head', 'Бабка', [0, 1.02, -2.05])}
         {isPartVisible('chuck') && marker('chuck', 'Патрон', [0, 0.92, -0.78])}
         {isPartVisible('jaws') && marker('jaws', 'Кулачки', [0, 0.72, -1.18])}
-        {isPartVisible('stock') && marker('stock', 'Заготовка', [-1.85, 0.78, 0.95])}
+        {isPartVisible('stock') && marker('stock', 'Заготовка', [0.55, 0.78, 0.95])}
         {isPartVisible('carriage') && marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
         {isPartVisible('tool') && marker('tool', 'Резцедержатель', [toolX, 1.02, 0.28])}
         {tailstock && isPartVisible('tail') && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
@@ -214,7 +226,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         </group>
       })}
       {/* Workpiece axis runs along Z */}
-      <mesh visible={isPartVisible('stock')} {...pick('stock')} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={partPosition('stock', [-2.15, 0.08, 0.95])} castShadow receiveShadow>
+      <mesh visible={isPartVisible('stock')} {...pick('stock')} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={partPosition('stock', [0, 0.08, 0.95])} castShadow receiveShadow>
         {material('stock', stockMaterial.color, stock === 'plastic' ? 0.08 : 0.78, stock === 'plastic' ? 0.48 : 0.24)}
       </mesh>
       {/* Carriage, cross slide and tool post */}
@@ -329,7 +341,7 @@ export default function WorkshopLab() {
       <div className="lab-assembly-tour">
         <div className="lab-assembly-tour-head"><span className="eyebrow">ПОСЛЕДОВАТЕЛЬНОЕ ИЗУЧЕНИЕ</span><strong>Устройство станка по узлам</strong><span>Этап {assemblyStep + 1} из {assemblySteps.length}</span></div>
         <div className="lab-assembly-progress" role="progressbar" aria-valuemin={1} aria-valuemax={assemblySteps.length} aria-valuenow={assemblyStep + 1}><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
-        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</span></div>
+        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small></div>
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
