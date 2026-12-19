@@ -37,6 +37,14 @@ const recognitionQuiz: { prompt: string; answer: MachinePartId; options: Machine
   { prompt: 'Какой компонент отделяет рабочую зону и относится к системе безопасности?', answer: 'guard', options: ['guard', 'control', 'stock'] },
   { prompt: 'Как называется интерфейс взаимодействия оператора с системой станка?', answer: 'control', options: ['control', 'head', 'carriage'] },
 ]
+const relationQuiz: { source: MachinePartId; prompt: string; answer: MachinePartId; options: MachinePartId[]; why: string }[] = [
+  { source: 'bed', prompt: 'Какой узел в учебной схеме напрямую связан со станиной?', answer: 'carriage', options: ['carriage', 'chuck', 'guard'], why: 'Суппортная группа и задняя бабка располагаются относительно станины; здесь показана связь со суппортом.' },
+  { source: 'head', prompt: 'С каким узлом непосредственно связана шпиндельная бабка в схеме?', answer: 'chuck', options: ['chuck', 'tool', 'guard'], why: 'Патрон устанавливается на шпиндельный узел. Это условная схема взаимосвязей, а не сборочный чертёж.' },
+  { source: 'chuck', prompt: 'Какие элементы относятся к зажимному узлу патрона?', answer: 'jaws', options: ['jaws', 'carriage', 'control'], why: 'Кулачки — элементы зажимного механизма патрона.' },
+  { source: 'stock', prompt: 'Какой узел в модели связан с заготовкой и инструментальной сборкой?', answer: 'tool', options: ['tool', 'tail', 'control'], why: 'Заготовка и инструмент показаны как связанные элементы учебной рабочей зоны.' },
+  { source: 'carriage', prompt: 'Какой компонент несёт инструментальную сборку?', answer: 'tool', options: ['tool', 'chuck', 'guard'], why: 'Инструментальная сборка размещена на суппортной группе.' },
+  { source: 'control', prompt: 'Какой механический узел связан с системой управления в учебной схеме?', answer: 'head', options: ['head', 'jaws', 'stock'], why: 'Система управления взаимодействует с узлами станка; конкретная архитектура зависит от модели оборудования.' },
+]
 const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   bed: ['head', 'carriage', 'tail'], head: ['chuck', 'bed', 'control'], chuck: ['head', 'jaws', 'stock'],
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
@@ -319,6 +327,10 @@ export default function WorkshopLab() {
   const [quizAnswer, setQuizAnswer] = useState<MachinePartId | null>(null)
   const [quizScore, setQuizScore] = useState(0)
   const [quizAnsweredCount, setQuizAnsweredCount] = useState(0)
+  const [relationIndex, setRelationIndex] = useState(0)
+  const [relationAnswer, setRelationAnswer] = useState<MachinePartId | null>(null)
+  const [relationScore, setRelationScore] = useState(0)
+  const [relationAnsweredCount, setRelationAnsweredCount] = useState(0)
 
   const selectedTarget = getFocusTarget(selectedPart, kind, size)
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -365,9 +377,18 @@ export default function WorkshopLab() {
         <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА ПАМЯТИ</span><h3 id="lab-recognition-title">Узнай узел по назначению</h3></div><span className="lab-recognition-score">Верно: {quizScore} / {quizAnsweredCount}</span></div>
         <p className="lab-recognition-progress">Вопрос {quizIndex + 1} из {recognitionQuiz.length}</p>
         <strong className="lab-recognition-question">{recognitionQuiz[quizIndex].prompt}</strong>
-        <div className="lab-recognition-options">{recognitionQuiz[quizIndex].options.map(id => <button key={id} type="button" disabled={quizAnswer !== null} className={quizAnswer === id ? (id === recognitionQuiz[quizIndex].answer ? 'correct' : 'incorrect') : quizAnswer !== null && id === recognitionQuiz[quizIndex].answer ? 'correct' : ''} onClick={() => { setQuizAnswer(id); setQuizAnsweredCount(count => count + 1); if (id === recognitionQuiz[quizIndex].answer) setQuizScore(score => score + 1) }}>{machinePartLabels[id]}</button>)}</div>
+        <div className="lab-recognition-options">{recognitionQuiz[quizIndex].options.map(id => <button key={id} type="button" disabled={quizAnswer !== null} className={quizAnswer === id ? (id === recognitionQuiz[quizIndex].answer ? 'correct' : 'incorrect') : quizAnswer !== null && id === recognitionQuiz[quizIndex].answer ? 'correct' : ''} onClick={() => { setQuizAnswer(id); setSelectedPart(id); setExplodedMode(false); setIsolateMode(false); setQuizAnsweredCount(count => count + 1); if (id === recognitionQuiz[quizIndex].answer) setQuizScore(score => score + 1) }}>{machinePartLabels[id]}</button>)}</div>
         {quizAnswer !== null && <div className={quizAnswer === recognitionQuiz[quizIndex].answer ? 'lab-recognition-feedback correct' : 'lab-recognition-feedback incorrect'} role="status">{quizAnswer === recognitionQuiz[quizIndex].answer ? 'Верно! Ты правильно определил узел.' : `Правильный ответ: ${machinePartLabels[recognitionQuiz[quizIndex].answer]}. Запомни его назначение и связь с соседними компонентами.`}</div>}
         <div className="lab-recognition-actions"><button type="button" onClick={() => { setQuizIndex(index => (index + 1) % recognitionQuiz.length); setQuizAnswer(null) }} disabled={quizAnswer === null}>{quizIndex === recognitionQuiz.length - 1 ? 'К первому вопросу' : 'Следующий вопрос'} →</button><button type="button" className="secondary" onClick={() => { setQuizIndex(0); setQuizAnswer(null); setQuizScore(0); setQuizAnsweredCount(0) }}>Сбросить результат</button></div>
+      </section>
+      <section className="lab-recognition-quiz lab-relation-quiz" aria-labelledby="lab-relation-title">
+        <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА СВЯЗЕЙ</span><h3 id="lab-relation-title">Пойми, как связаны узлы</h3></div><span className="lab-recognition-score">Верно: {relationScore} / {relationAnsweredCount}</span></div>
+        <p className="lab-recognition-progress">Ситуация {relationIndex + 1} из {relationQuiz.length} · исходный узел: {machinePartLabels[relationQuiz[relationIndex].source]}</p>
+        <strong className="lab-recognition-question">{relationQuiz[relationIndex].prompt}</strong>
+        <div className="lab-recognition-options">{relationQuiz[relationIndex].options.map(id => <button key={id} type="button" disabled={relationAnswer !== null} className={relationAnswer === id ? (id === relationQuiz[relationIndex].answer ? 'correct' : 'incorrect') : relationAnswer !== null && id === relationQuiz[relationIndex].answer ? 'correct' : ''} onClick={() => { setRelationAnswer(id); setSelectedPart(id); setExplodedMode(false); setIsolateMode(false); setRelationAnsweredCount(count => count + 1); if (id === relationQuiz[relationIndex].answer) setRelationScore(score => score + 1) }}>{machinePartLabels[id]}</button>)}</div>
+        {relationAnswer !== null && <div className={relationAnswer === relationQuiz[relationIndex].answer ? 'lab-recognition-feedback correct' : 'lab-recognition-feedback incorrect'} role="status"><b>{relationAnswer === relationQuiz[relationIndex].answer ? 'Связь определена верно.' : `Правильный ответ: ${machinePartLabels[relationQuiz[relationIndex].answer]}.`}</b><br/>{relationQuiz[relationIndex].why}</div>}
+        <div className="lab-relation-map"><span>Связь в модели</span><b>{machinePartLabels[relationQuiz[relationIndex].source]}</b><span className="lab-relation-line">↕</span><b>{machinePartLabels[relationQuiz[relationIndex].answer]}</b><small>Условная учебная взаимосвязь; конструкция реального станка может отличаться.</small></div>
+        <div className="lab-recognition-actions"><button type="button" onClick={() => { setRelationIndex(index => (index + 1) % relationQuiz.length); setRelationAnswer(null) }} disabled={relationAnswer === null}>{relationIndex === relationQuiz.length - 1 ? 'К первой ситуации' : 'Следующая ситуация'} →</button><button type="button" className="secondary" onClick={() => { setRelationIndex(0); setRelationAnswer(null); setRelationScore(0); setRelationAnsweredCount(0) }}>Сбросить результат</button></div>
       </section>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
