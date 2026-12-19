@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
 
@@ -23,7 +23,24 @@ const references = [
 ]
 
 function App() {
-  const [tab, setTab] = useState<Tab>('home')
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      const saved = localStorage.getItem('cnc-learn-sim:tab')
+      return saved && ['home', 'academy', 'workshop', 'reference', 'profile'].includes(saved)
+        ? saved as Tab
+        : 'home'
+    } catch {
+      return 'home'
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cnc-learn-sim:tab', tab)
+    } catch {
+      // Storage may be unavailable in restricted WebView contexts.
+    }
+  }, [tab])
 
   const titles: Record<Tab, string> = {
     home: 'Главная',
