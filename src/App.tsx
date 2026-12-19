@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { App as CapacitorApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
 
@@ -39,6 +41,32 @@ function App() {
       localStorage.setItem('cnc-learn-sim:tab', tab)
     } catch {
       // Storage may be unavailable in restricted WebView contexts.
+    }
+  }, [tab])
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+
+    let active = true
+    let removeListener: (() => void) | undefined
+
+    void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (tab !== 'home') {
+        setTab('home')
+      } else if (!canGoBack) {
+        void CapacitorApp.exitApp()
+      }
+    }).then(listener => {
+      if (active) {
+        removeListener = () => { void listener.remove() }
+      } else {
+        void listener.remove()
+      }
+    })
+
+    return () => {
+      active = false
+      removeListener?.()
     }
   }, [tab])
 
@@ -115,7 +143,7 @@ function App() {
                 <span className="eyebrow">ПРАКТИКА</span>
                 <h2>Виртуальная мастерская</h2>
               </div>
-              <span className="soon-tag">В РАЗРАБОТКЕ</span>
+              <span className="soon-tag">ТРЕНАЖЁР ДОСТУПЕН</span>
             </div>
             <div className="workshop-grid">
               <button className="workshop-card lathe" onClick={() => setTab('workshop')}>
@@ -228,14 +256,14 @@ function App() {
           </div>
           <div className="notice-card">
             <span>✦</span>
-            <p>В следующих этапах добавим локальное сохранение прогресса на телефоне.</p>
+            <p>Выбранная вкладка и программа тренажёра сохраняются на устройстве автоматически.</p>
           </div>
         </section>
       )}
 
       <footer className="app-footer">
         <span>CNC LEARN SIM</span>
-        <span>ОБУЧАЮЩИЙ СИМУЛЯТОР · VERSION 0.1</span>
+        <span>ОБУЧАЮЩИЙ СИМУЛЯТОР · VERSION 0.2</span>
       </footer>
 
       <nav className="bottom-nav">
