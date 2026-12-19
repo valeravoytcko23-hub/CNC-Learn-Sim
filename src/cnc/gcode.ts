@@ -69,11 +69,29 @@ export function parseGCode(program: string): ParseResult {
     }))
 
     const letters = words.map(word => word.letter)
-    const unique = new Set(letters)
+    const nonModalLetters = letters.filter(letter => letter !== 'G')
+    const uniqueNonModal = new Set(nonModalLetters)
 
-    if (unique.size !== letters.length) {
+    if (uniqueNonModal.size !== nonModalLetters.length) {
       errors.push(`Строка ${index + 1}: повторяющиеся параметры`)
       return
+    }
+
+    const gGroups = new Set<string>()
+    for (const word of words.filter(item => item.letter === 'G')) {
+      const group = word.value === 0 || word.value === 1
+        ? 'motion'
+        : word.value === 90 || word.value === 91
+          ? 'distance'
+          : word.value === 20 || word.value === 21
+            ? 'units'
+            : `unsupported-${word.value}`
+
+      if (gGroups.has(group)) {
+        errors.push(`Строка ${index + 1}: конфликтующие G-коды одной группы`)
+        return
+      }
+      gGroups.add(group)
     }
 
     const next = { ...state }
