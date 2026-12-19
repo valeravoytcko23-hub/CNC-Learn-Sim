@@ -15,6 +15,19 @@ const parts = [
 ] as const
 
 type PartId = (typeof parts)[number]['id']
+const quizOptions: Record<PartId, [string, string, string]> = {
+  bed: ['Несущая основа и база для размещения узлов.', 'Зажимная оснастка для заготовки.', 'Интерфейс оператора.'],
+  head: ['Шпиндель.', 'Патрон.', 'Сменная режущая пластина.'],
+  chuck: ['Оснастка.', 'Несущий корпус станка.', 'Исходный материал детали.'],
+  jaws: ['Кулачки.', 'Направляющие станины.', 'Режущая пластина.'],
+  stock: ['Заготовка.', 'Готовый инструмент.', 'Защитное ограждение.'],
+  carriage: ['Суппорт.', 'Шпиндельная бабка.', 'Пульт управления.'],
+  tool: ['Нет. Пластина — режущий элемент, резцедержатель удерживает сборку.', 'Да, это один и тот же элемент.', 'Резцедержатель — часть станины.'],
+  tail: ['Нет, это зависит от конструкции и задачи.', 'Да, она обязательна на каждом станке.', 'Это название патрона.'],
+  guard: ['Нет. Он относится к системе безопасности.', 'Да, это декоративная крышка.', 'Это часть режущей пластины.'],
+  control: ['Информацию о состоянии и выбранном режиме системы.', 'Только геометрию заготовки.', 'Только температуру помещения.'],
+}
+
 const partConnections: Record<PartId, { relation: string; related: PartId[]; distinction: string }> = {
   bed: { relation: 'Станина служит общей базой: на ней расположены бабка, направляющие и подвижные узлы.', related: ['head', 'carriage', 'tail'], distinction: 'Станина — несущая основа, а направляющие — её функциональные поверхности или отдельные элементы конструкции.' },
   head: { relation: 'Шпиндельная бабка содержит шпиндельный узел; с его передней частью соединяется оснастка.', related: ['chuck', 'bed', 'control'], distinction: 'Шпиндель — часть станка. Патрон — отдельная оснастка, установленная на шпиндельный интерфейс.' },
@@ -33,11 +46,13 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
   onSelect?: (id: (typeof parts)[number]['id']) => void
 } = {}) {
   const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
+  const [quizChoice, setQuizChoice] = useState<string | null>(null)
   const active = controlledActive ?? internalActive
   const activeIndex = Math.max(0, parts.findIndex(item => item.id === active))
   const part = parts[activeIndex]
   const selectPart = (id: (typeof parts)[number]['id']) => {
     setInternalActive(id)
+    setQuizChoice(null)
     onSelect?.(id)
   }
   const movePart = (direction: -1 | 1) => {
@@ -91,7 +106,7 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
       </div>
       <div className="machine-part-distinction"><b>Не перепутай</b><span>{partConnections[part.id].distinction}</span></div>
       <div className="machine-part-note"><b>Что важно запомнить</b><span>{part.why}</span></div>
-      <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><details><summary>Показать ответ</summary><p>{part.answer}</p></details></div>
+      <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><div className="machine-part-quiz" role="group" aria-label={`Варианты ответа: ${part.check}`}>{quizOptions[part.id].map(option => <button type="button" key={option} className={quizChoice === option ? (option === part.answer ? 'correct' : 'incorrect') : ''} aria-pressed={quizChoice === option} onClick={() => setQuizChoice(option)}>{option}</button>)}</div>{quizChoice && <p className={quizChoice === part.answer ? 'quiz-feedback correct' : 'quiz-feedback incorrect'} role="status">{quizChoice === part.answer ? 'Верно. Отлично запомнил назначение узла.' : 'Не совсем. Попробуй другой вариант.'}</p>}</div>
     </article>
   </section>
 }
