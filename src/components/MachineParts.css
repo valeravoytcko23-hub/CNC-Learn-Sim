@@ -60,3 +60,17 @@
 @media(hover:hover){
   .diagram-node:hover{opacity:1;filter:drop-shadow(0 0 4px #e6a45f)}
 }
+
+
+/* Relationship mode: selected component and its direct connections are distinct. */
+.diagram-node.selected{opacity:1!important;fill:#f2ad68!important;stroke:#fff0d9!important;stroke-width:2.8;filter:drop-shadow(0 0 7px #e6a45f)!important}
+.diagram-node.related{opacity:.95!important;fill:#6c9b9a!important;stroke:#b8e0d6!important;stroke-width:2.4;filter:drop-shadow(0 0 4px #69b5a5)!important}
+.machine-diagram-legend .diagram-related-key{color:#a9d7ce}
+.machine-diagram-legend .diagram-related-key i{background:#78bdb0;box-shadow:0 0 7px #78bdb0}
+.machine-part-links-hint{margin:5px 0 8px;color:#9eaaaf;font-size:10px;line-height:1.5}
+.machine-part-links>div{display:flex;flex-wrap:wrap;gap:7px}
+.machine-part-links button{min-height:42px;padding:8px 11px;border:1px solid #4b665f;border-radius:10px;background:#1b302d;color:#c6e7dc;font-size:11px;font-weight:700;touch-action:manipulation}
+.machine-part-links button span{color:#ffc078;margin-left:4px}
+.machine-part-links button:focus-visible{outline:2px solid #ffe0b7;outline-offset:3px}
+@media(max-width:380px){.machine-part-links button{flex:1 1 calc(50% - 7px);text-align:left}}
+@media(prefers-reduced-motion:reduce){.diagram-node.selected,.diagram-node.related{animation:none!important;transition:none!important}}
