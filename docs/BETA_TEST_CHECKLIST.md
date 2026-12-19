@@ -29,7 +29,8 @@ This is a pre-release learning build. It is not production CNC software and must
 ## G-code trainers
 
 - [ ] Open the lathe trainer and the milling trainer.
-- [ ] Load the sample program, inspect diagnostics and step forward/back.
+- [ ] Switch camera presets and test full-screen inspection in both trainers.
+- [ ] Load the built-in sample, inspect the displayed path and step forward/back; confirm rapid and feed segments use different visual styles in the milling view.
 - [ ] Test play, pause, reset and speed controls.
 - [ ] Enter a deliberately unsupported or malformed sample and confirm the diagnostic message is visible.
 - [ ] Confirm the app remains responsive when switching between trainers.
@@ -39,8 +40,11 @@ Only use the built-in educational examples. Do not send generated code to real e
 ## 3D workshop
 
 - [ ] Open the 3D constructor and wait for the model to appear.
-- [ ] Rotate and zoom the model using touch gestures.
-- [ ] Tap the bed, spindle head, chuck, jaws, stock, carriage, tool assembly, tailstock and guard; check the selected-part label and highlight.
+- [ ] Rotate and zoom the model using touch gestures; verify gestures do not scroll the page while interacting with the model.
+- [ ] Switch between 3D, front and top camera presets; verify each view frames the machine clearly.
+- [ ] Open full-screen 3D mode, rotate/zoom, then close it; verify Android safe areas and navigation are not obstructed.
+- [ ] Tap the bed, spindle head, chuck, jaws, stock, carriage, tool assembly, tailstock and guard; check the selected-part highlight and that the matching learning card updates.
+- [ ] Select a component in the learning guide; verify the same component becomes highlighted in the 3D model.
 - [ ] Change insert shape, tool category and stock material.
 - [ ] Switch to machine settings; change model size, chuck jaw count, tailstock and guard.
 - [ ] Leave and reopen the constructor; confirm choices persist.
@@ -58,6 +62,7 @@ Only use the built-in educational examples. Do not send generated code to real e
 ## Known limitations
 
 - The 3D machine is an educational visual model, not a dimensionally accurate machine replica.
+- Camera presets and full-screen mode are intended for visual inspection; they do not add machine-control functionality.
 - The lathe and milling scenes do not calculate real cutting forces, collision envelopes, tool wear or validated process parameters.
 - The G-code parsers support only a documented educational subset; they are not complete Fanuc/Siemens controllers.
 - The debug APK is a test build, not a signed store release.
