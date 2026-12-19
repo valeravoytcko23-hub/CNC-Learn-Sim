@@ -54,3 +54,12 @@
 .lab-summary{padding:15px;border-radius:13px}.lab-summary strong{font-size:14px}.lab-summary>span:last-child{font-size:11px;line-height:1.55}
 @media(max-width:380px){.insert-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.insert-grid button{min-height:68px;padding:7px 2px}.insert-grid strong{font-size:8px}.lab-choice-grid button{padding:10px}.lab-viewport{min-height:245px}}
 
+
+
+.lab-view-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lab-view-toolbar>span{margin-right:auto;color:#84949b;font-size:9px;font-weight:800;letter-spacing:1px}
+.lab-view-toolbar button{min-height:38px;min-width:58px;padding:0 12px;border:1px solid #34434a;border-radius:10px;background:#152027;color:#aab7bd;font-size:11px;font-weight:700}
+.lab-view-toolbar button.active{border-color:#8a6038;background:#30241a;color:#ffd09b}
+.lab-viewport{height:min(55vh,460px);min-height:290px;touch-action:none}
+@media(max-width:380px){.lab-view-toolbar button{min-height:40px;min-width:54px;padding:0 9px;font-size:10px}}
+
