@@ -139,6 +139,7 @@ export default function LatheTrainer() {
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
+  const [view, setView] = useState<'iso' | 'front' | 'top'>('iso')
 
   const result = useMemo(() => parseGCode(program), [program])
   const total = result.steps.length
@@ -269,8 +270,13 @@ export default function LatheTrainer() {
 
       <div className="trainer-machine">
         <div className="machine-label">3D-ЗАГОТОВКА · УЧЕБНАЯ МОДЕЛЬ СНЯТИЯ МАТЕРИАЛА</div>
+        <div className="lathe-view-toolbar" aria-label="Ракурс модели">
+          <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
+          <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
+          <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        </div>
         <div className="lathe-viewport">
-          <Canvas camera={{ position: [5.2, 3.4, 6.2], fov: 42 }} shadows dpr={[1, 1.7]}>
+          <Canvas key={view} camera={{ position: view === 'front' ? [0, 1.5, 9] : view === 'top' ? [0, 9, 0.02] : [5.2, 3.4, 6.2], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
             <LatheScene
               step={{ x: state.x, z: state.z, motion: state.motion }}
               profile={profile}
