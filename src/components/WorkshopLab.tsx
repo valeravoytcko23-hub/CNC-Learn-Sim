@@ -10,6 +10,7 @@ type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
+type MachineView = 'iso' | 'front' | 'top'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение' }
 
@@ -189,6 +190,7 @@ export default function WorkshopLab() {
   const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') === '3' ? 3 : 4)
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
   const [selectedPart, setSelectedPart] = useState<MachinePartId>('bed')
+  const [view, setView] = useState<MachineView>('iso')
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
 
@@ -199,8 +201,14 @@ export default function WorkshopLab() {
         <span className="lab-live">● LIVE 3D</span>
       </div>
       <p className="lab-lead">Собирай учебную конфигурацию, вращай модель, сравнивай геометрию и запоминай назначение каждой детали. Настройки сохраняются на телефоне.</p>
+      <div className="lab-view-toolbar" aria-label="Ракурс 3D-модели">
+        <span>РАКУРС</span>
+        <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
+        <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
+        <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+      </div>
       <div className="lab-viewport">
-        <Canvas camera={{ position: [7.2, 4.6, 7.8], fov: 42 }} dpr={[1, 1.5]}>
+        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
