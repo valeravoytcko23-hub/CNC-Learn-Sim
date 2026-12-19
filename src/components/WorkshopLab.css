@@ -100,3 +100,23 @@
 .lab-zoom-controls button:focus-visible{outline:2px solid #ffd09b;outline-offset:2px}
 @media(max-width:520px){.lab-zoom-controls{width:100%;margin-left:0}.lab-zoom-controls button:last-child{flex:1}}
 @media(prefers-reduced-motion:reduce){.lab-zoom-controls button:active{transform:none}}
+
+
+/* Guided exploded-view study panel: compact, touch-first Android layout. */
+.lab-assembly-tour{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid #35464e;border-radius:14px;background:linear-gradient(145deg,#17232a,#111a1f)}
+.lab-assembly-tour-head{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.lab-assembly-tour-head .eyebrow{grid-column:1/-1}
+.lab-assembly-tour-head strong{color:#f0f4f5;font-size:14px}
+.lab-assembly-tour-head>span:last-child{color:#aebdc2;font-size:11px;font-variant-numeric:tabular-nums}
+.lab-assembly-progress{height:5px;overflow:hidden;border-radius:9px;background:#2d3b41}
+.lab-assembly-progress span{display:block;height:100%;border-radius:9px;background:#d99b5c;transition:width .2s ease}
+.lab-assembly-current{display:grid;gap:4px}
+.lab-assembly-current b{color:#ffd09b;font-size:13px}
+.lab-assembly-current span{color:#aebdc2;font-size:11px;line-height:1.5}
+.lab-assembly-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+.lab-assembly-actions button{min-height:44px;padding:0 12px;border:1px solid #465961;border-radius:10px;background:#202f36;color:#dce5e8;font-size:12px;font-weight:700;touch-action:manipulation}
+.lab-assembly-actions button:last-child{border-color:#8b633e;background:#38291d;color:#ffd09b}
+.lab-assembly-actions button:disabled{opacity:.4}
+.lab-assembly-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+@media(max-width:380px){.lab-assembly-tour{padding:11px}.lab-assembly-actions{grid-template-columns:1fr 1.25fr}}
+@media(prefers-reduced-motion:reduce){.lab-assembly-progress span{transition:none}}
