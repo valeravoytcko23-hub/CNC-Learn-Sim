@@ -77,9 +77,9 @@ function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string
   <div className="motion-track">{scenes.map((item,i)=><button type="button" className={`motion-step ${active===i?'active':''} ${i<active?'passed':''}`} key={item.label} onClick={()=>setActive(i)} aria-pressed={active===i}><span className="motion-node">{i<active?'✓':String(i+1).padStart(2,'0')}</span><strong>{item.label}</strong></button>)}</div>
  </section>
 }
-export default function Academy({completed,onComplete,onOpenTrainer}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void}) {
- const [courseIndex,setCourseIndex]=useState<number|null>(null)
- const [lessonIndex,setLessonIndex]=useState(0)
+export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string}) {
+ const [courseIndex,setCourseIndex]=useState<number|null>(()=>focusLessonId ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) >= 0 ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) : null : null)
+ const [lessonIndex,setLessonIndex]=useState(()=>focusLessonId ? Math.max(0,courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))>=0 ? courses[courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))].lessons.findIndex(lesson=>lesson.id===focusLessonId) : 0) : 0)
  const [answer,setAnswer]=useState<number|null>(null)
  const [checked,setChecked]=useState(false)
  const done=useMemo(()=>new Set(completed),[completed])
