@@ -35,7 +35,7 @@ function Workpiece({ profile }: { profile: Vector2[] }) {
 
 function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) {
   const toolY = Math.max(-2.7, Math.min(1.1, step.z * 0.12))
-  const toolRadius = Math.max(0.2, Math.min(2.2, step.x * 0.06))
+  const toolRadius = Math.max(0.12, Math.min(2.2, step.x * 0.03))
 
   return (
     <>
@@ -125,25 +125,71 @@ export default function LatheTrainer() {
   }, [playing, safeCurrent, total, speed])
 
   const profile = useMemo(() => {
-    const points = result.steps
-      .slice(0, safeCurrent + 1)
-      .filter(item => item.movement && item.state.motion === 'G01')
-      .map(item => new Vector2(
-        Math.max(0.18, item.state.x * 0.06),
-        item.state.z * 0.12,
-      ))
-      .sort((a, b) => a.y - b.y)
+    const executed = result.steps.slice(0, safeCurrent + 1)
+    const segments: {
+      from: { x: number; z: number }
+      to: { x: number; z: number }
+    }[] = []
+    let previous = { x: 0, z: 0 }
+    let stockDiameter = 30
+    let minZ = 0
+    let maxZ = 0
 
-    const merged: Vector2[] = [new Vector2(1.8, -2.8)]
-    for (const point of points) {
-      if (Math.abs(point.y - merged[merged.length - 1].y) < 0.0001) {
-        merged[merged.length - 1] = point
-      } else {
-        merged.push(point)
+    for (const item of executed) {
+      stockDiameter = Math.max(stockDiameter, item.state.x)
+      if (item.movement) {
+        minZ = Math.min(minZ, previous.z, item.state.z)
+        maxZ = Math.max(maxZ, previous.z, item.state.z)
+        if (item.state.motion === 'G01') {
+          segments.push({
+            from: { ...previous },
+            to: { x: item.state.x, z: item.state.z },
+          })
+        }
       }
+      previous = { x: item.state.x, z: item.state.z }
     }
-    merged.push(new Vector2(1.8, 0.8))
-    return merged
+
+    const startZ = (minZ - 3) * 0.12
+    const endZ = (maxZ + 3) * 0.12
+    const stockRadius = Math.max(0.45, stockDiameter * 0.03)
+    const sampleCount = 100
+    const surface: Vector2[] = []
+
+    for (let index = 0; index <= sampleCount; index += 1) {
+      const z = startZ + ((endZ - startZ) * index) / sampleCount
+      let radius = stockRadius
+
+      for (const segment of segments) {
+        const fromZ = segment.from.z * 0.12
+        const toZ = segment.to.z * 0.12
+        const fromRadius = Math.max(0.12, segment.from.x * 0.03)
+        const toRadius = Math.max(0.12, segment.to.x * 0.03)
+
+        if (Math.abs(toZ - fromZ) < 0.0001) {
+          if (Math.abs(z - fromZ) <= 0.09 && toRadius < fromRadius) {
+            radius = Math.min(radius, toRadius)
+          }
+          continue
+        }
+
+        const low = Math.min(fromZ, toZ)
+        const high = Math.max(fromZ, toZ)
+        if (z < low || z > high) continue
+
+        const t = (z - fromZ) / (toZ - fromZ)
+        const cutRadius = fromRadius + (toRadius - fromRadius) * t
+        radius = Math.min(radius, Math.max(0.12, cutRadius))
+      }
+
+      surface.push(new Vector2(radius, z))
+    }
+
+    return [
+      new Vector2(0, startZ),
+      ...surface,
+      new Vector2(0, endZ),
+    ]
   }, [result.steps, safeCurrent])
 
   const updateProgram = (value: string) => {
@@ -168,7 +214,7 @@ export default function LatheTrainer() {
       </div>
 
       <div className="trainer-machine">
-        <div className="machine-label">ТРЁХМЕРНАЯ МОДЕЛЬ · ВРАЩАЙ И МАСШТАБИРУЙ</div>
+        <div className="machine-label">3D-ЗАГОТОВКА · УЧЕБНАЯ МОДЕЛЬ СНЯТИЯ МАТЕРИАЛА</div>
         <div className="lathe-viewport">
           <Canvas camera={{ position: [5.2, 3.4, 6.2], fov: 42 }} shadows dpr={[1, 1.7]}>
             <LatheScene
@@ -258,7 +304,7 @@ export default function LatheTrainer() {
 
       <div className="notice-card">
         <span>ⓘ</span>
-        <p>Учебная визуализация, не модель точной кинематики промышленного станка. Поддерживаются G00, G01, G20, G21, G90, G91 и M30. Не подключается к реальному оборудованию и не предназначена для управления станком.</p>
+        <p>Профиль детали упрощённо рассчитывается по выполненным линейным перемещениям G01. Это учебная визуализация, а не точная кинематическая модель промышленного станка. Поддерживаются G00, G01, G20, G21, G90, G91 и M30. Не подключается к реальному оборудованию и не предназначена для управления станком.</p>
       </div>
     </section>
   )
