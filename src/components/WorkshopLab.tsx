@@ -218,11 +218,12 @@ export default function WorkshopLab() {
   const [tailstock, setTailstock] = useState(() => readBoolean('tailstock', true))
   const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') === '3' ? 3 : 4)
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
-  const [selectedPart, setSelectedPart] = useState<MachinePartId>('bed')
+  const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
   const [expanded, setExpanded] = useState(false)
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
+  useEffect(() => { remember('part', selectedPart) }, [selectedPart])
 
   return (
     <section className="workshop-lab">
