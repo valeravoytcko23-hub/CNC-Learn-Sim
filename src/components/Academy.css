@@ -91,3 +91,10 @@
 @keyframes sceneSweep{0%,25%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
 @keyframes sceneTravel{0%{transform:translateX(-13px)}100%{transform:translateX(13px)}}
 @media(prefers-reduced-motion:reduce){.motion-document,.motion-machine,.motion-tool,.motion-check,.motion-panel-screen i{animation:none}.motion-machine-window:after{animation:none}}
+
+/* Per-lesson visual scenes use lesson-specific content */
+.motion-stage-copy{min-height:76px}
+.motion-visual{isolation:isolate}
+.motion-visual:before{content:"";position:absolute;inset:auto 12% 9px;height:14px;border-radius:50%;background:#0007;filter:blur(10px);z-index:-1}
+.motion-document,.motion-panel,.motion-machine,.motion-axis,.motion-tool,.motion-check{will-change:transform}
+@media(max-width:360px){.motion-visual{height:154px}.motion-stage-copy p{font-size:9px}.motion-step strong{font-size:7px}}
