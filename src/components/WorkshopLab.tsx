@@ -45,6 +45,13 @@ const relationQuiz: { source: MachinePartId; prompt: string; answer: MachinePart
   { source: 'carriage', prompt: 'Какой компонент несёт инструментальную сборку?', answer: 'tool', options: ['tool', 'chuck', 'guard'], why: 'Инструментальная сборка размещена на суппортной группе.' },
   { source: 'control', prompt: 'Какой механический узел связан с системой управления в учебной схеме?', answer: 'head', options: ['head', 'jaws', 'stock'], why: 'Система управления взаимодействует с узлами станка; конкретная архитектура зависит от модели оборудования.' },
 ]
+const modelAuditTasks: { prompt: string; claim: string; answer: MachinePartId; options: MachinePartId[]; explanation: string }[] = [
+  { prompt: 'Проверь подпись к условной схеме: какой компонент действительно относится к патрону?', claim: '«Кулачки — часть суппортной группы»', answer: 'chuck', options: ['chuck', 'carriage', 'control'], explanation: 'Кулачки относятся к зажимному механизму патрона, а не к суппорту.' },
+  { prompt: 'Найди ошибку в описании несущей структуры.', claim: '«Станина — это подвижный режущий инструмент»', answer: 'bed', options: ['bed', 'tool', 'stock'], explanation: 'Станина — несущая основа условной модели. Инструментальная сборка и заготовка — другие компоненты.' },
+  { prompt: 'Проверь, правильно ли назван интерфейс управления.', claim: '«Пульт управления — это зажимное устройство заготовки»', answer: 'control', options: ['control', 'chuck', 'jaws'], explanation: 'Пульт относится к системе управления и интерфейсу оператора; зажимное устройство — патрон.' },
+  { prompt: 'В подписи перепутали узел и его назначение. Что должно быть указано?', claim: '«Защитное ограждение служит для отображения состояния системы»', answer: 'guard', options: ['guard', 'control', 'tail'], explanation: 'Ограждение отделяет рабочую зону. Отображение состояния относится к системе управления.' },
+  { prompt: 'Проверь описание инструментального узла.', claim: '«Инструментальная сборка удерживает заготовку вместо патрона»', answer: 'tool', options: ['tool', 'chuck', 'bed'], explanation: 'Инструментальная сборка связана с суппортом; патрон — отдельный зажимной компонент.' },
+]
 const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   bed: ['head', 'carriage', 'tail'], head: ['chuck', 'bed', 'control'], chuck: ['head', 'jaws', 'stock'],
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
@@ -331,6 +338,10 @@ export default function WorkshopLab() {
   const [relationAnswer, setRelationAnswer] = useState<MachinePartId | null>(null)
   const [relationScore, setRelationScore] = useState(0)
   const [relationAnsweredCount, setRelationAnsweredCount] = useState(0)
+  const [auditIndex, setAuditIndex] = useState(0)
+  const [auditAnswer, setAuditAnswer] = useState<MachinePartId | null>(null)
+  const [auditScore, setAuditScore] = useState(0)
+  const [auditAnsweredCount, setAuditAnsweredCount] = useState(0)
 
   const selectedTarget = getFocusTarget(selectedPart, kind, size)
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -389,6 +400,16 @@ export default function WorkshopLab() {
         {relationAnswer !== null && <div className={relationAnswer === relationQuiz[relationIndex].answer ? 'lab-recognition-feedback correct' : 'lab-recognition-feedback incorrect'} role="status"><b>{relationAnswer === relationQuiz[relationIndex].answer ? 'Связь определена верно.' : `Правильный ответ: ${machinePartLabels[relationQuiz[relationIndex].answer]}.`}</b><br/>{relationQuiz[relationIndex].why}</div>}
         <div className="lab-relation-map"><span>Связь в модели</span><b>{machinePartLabels[relationQuiz[relationIndex].source]}</b><span className="lab-relation-line">↕</span><b>{machinePartLabels[relationQuiz[relationIndex].answer]}</b><small>Условная учебная взаимосвязь; конструкция реального станка может отличаться.</small></div>
         <div className="lab-recognition-actions"><button type="button" onClick={() => { setRelationIndex(index => (index + 1) % relationQuiz.length); setRelationAnswer(null) }} disabled={relationAnswer === null}>{relationIndex === relationQuiz.length - 1 ? 'К первой ситуации' : 'Следующая ситуация'} →</button><button type="button" className="secondary" onClick={() => { setRelationIndex(0); setRelationAnswer(null); setRelationScore(0); setRelationAnsweredCount(0) }}>Сбросить результат</button></div>
+      </section>
+      <section className="lab-recognition-quiz lab-audit-quiz" aria-labelledby="lab-audit-title">
+        <div className="lab-recognition-head"><div><span className="eyebrow">МИССИЯ · КОНТРОЛЬ ПОНИМАНИЯ</span><h3 id="lab-audit-title">Найди несоответствие в модели</h3></div><span className="lab-recognition-score">{auditScore} / {modelAuditTasks.length}</span></div>
+        <p className="lab-recognition-progress">Задание {auditIndex + 1} из {modelAuditTasks.length} · {auditAnsweredCount} проверено</p>
+        <p className="lab-recognition-question">{modelAuditTasks[auditIndex].prompt}</p>
+        <div className="lab-audit-claim"><span>ПРОВЕРЯЕМОЕ УТВЕРЖДЕНИЕ</span><strong>{modelAuditTasks[auditIndex].claim}</strong><small>Выбери компонент, с которым связано правильное объяснение.</small></div>
+        <div className="lab-recognition-options">{modelAuditTasks[auditIndex].options.map(id => <button key={id} type="button" disabled={auditAnswer !== null} className={auditAnswer === id ? (id === modelAuditTasks[auditIndex].answer ? 'correct' : 'incorrect') : auditAnswer !== null && id === modelAuditTasks[auditIndex].answer ? 'correct' : ''} onClick={() => { setAuditAnswer(id); setSelectedPart(id); setExplodedMode(false); setIsolateMode(false); setAuditAnsweredCount(count => count + 1); if (id === modelAuditTasks[auditIndex].answer) setAuditScore(score => score + 1) }}>{machinePartLabels[id]}</button>)}</div>
+        {auditAnswer !== null && <div className={auditAnswer === modelAuditTasks[auditIndex].answer ? 'lab-recognition-feedback correct' : 'lab-recognition-feedback incorrect'} role="status"><b>{auditAnswer === modelAuditTasks[auditIndex].answer ? 'Несоответствие найдено!' : `Правильный компонент: ${machinePartLabels[modelAuditTasks[auditIndex].answer]}.`}</b><br/>{modelAuditTasks[auditIndex].explanation}</div>}
+        <div className="lab-audit-result"><span>ИТОГ МИССИИ</span><strong>{auditAnsweredCount === modelAuditTasks.length ? `${auditScore} из ${modelAuditTasks.length} верно` : `${modelAuditTasks.length - auditAnsweredCount} заданий впереди`}</strong><small>{auditAnsweredCount === modelAuditTasks.length ? auditScore === modelAuditTasks.length ? 'Отлично: все условные подписи проверены.' : 'Миссия завершена. Повтори объяснения и попробуй ещё раз.' : 'После последнего ответа появится итоговая оценка.'}</small></div>
+        <div className="lab-recognition-actions"><button type="button" onClick={() => { setAuditIndex(index => (index + 1) % modelAuditTasks.length); setAuditAnswer(null) }} disabled={auditAnswer === null}>{auditIndex === modelAuditTasks.length - 1 ? 'Завершить / сначала' : 'Следующее задание'} →</button><button type="button" className="secondary" onClick={() => { setAuditIndex(0); setAuditAnswer(null); setAuditScore(0); setAuditAnsweredCount(0) }}>Начать заново</button></div>
       </section>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
