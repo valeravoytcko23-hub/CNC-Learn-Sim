@@ -149,8 +149,8 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         {isPartVisible('stock') && marker('stock', 'Заготовка', [-1.85, 0.78, 0.95])}
         {isPartVisible('carriage') && marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
         {isPartVisible('tool') && marker('tool', 'Резцедержатель', [toolX, 1.02, 0.28])}
-        {tailstock && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
-        {guard && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
+        {tailstock && isPartVisible('tail') && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
+        {guard && isPartVisible('guard') && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
         {isPartVisible('control') && marker('control', 'Пульт', [3.18, 0.92, -0.35])}
       </>}
 
@@ -320,7 +320,7 @@ export default function WorkshopLab() {
         </Canvas>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
-      <div className="lab-selected-part"><span className="eyebrow">ВЫБРАНО НА 3D-МОДЕЛИ</span><strong>{machinePartLabels[selectedPart]}</strong><span>Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.</span></div>
+      <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
