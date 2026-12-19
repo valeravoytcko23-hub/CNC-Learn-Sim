@@ -3,14 +3,16 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
-import MillingTrainer from './components/MillingTrainer'\nimport WorkshopLab from './components/WorkshopLab'
+import MillingTrainer from './components/MillingTrainer'
+import WorkshopLab from './components/WorkshopLab'
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 import Reference from './components/Reference'
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 import { getLearningStats } from './learning/stats'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
-type Machine = 'lathe' | 'mill'\ntype WorkshopView = 'trainer' | 'lab'
+type Machine = 'lathe' | 'mill'
+type WorkshopView = 'trainer' | 'lab'
 
 const courses = [
   { icon: '🏭', title: 'Введение в ЧПУ', subtitle: 'Устройство станков и основы профессии', lessons: '8 уроков' },
@@ -53,7 +55,8 @@ function App() {
     }
   }, [tab])
 
-  const [workshopView, setWorkshopView] = useState<WorkshopView>('trainer')\n  const [machine, setMachine] = useState<Machine>(() => {
+  const [workshopView, setWorkshopView] = useState<WorkshopView>('trainer')
+  const [machine, setMachine] = useState<Machine>(() => {
     try {
       return localStorage.getItem('cnc-learn-sim:machine') === 'mill' ? 'mill' : 'lathe'
     } catch {
