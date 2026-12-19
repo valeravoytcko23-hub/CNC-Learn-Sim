@@ -3,3 +3,11 @@
 .lesson-scene-hint{position:absolute;left:9px;bottom:8px;padding:5px 8px;border:1px solid #718a8755;border-radius:20px;background:#101a1fd9;color:#b8c8c4;font-size:8px;letter-spacing:.25px;pointer-events:none}
 .motion-scene-loading{display:grid;place-items:center;width:100%;height:100%;color:#a9bfba;font-size:11px;background:radial-gradient(ellipse,#29434a,#10181d)}
 @media(prefers-reduced-motion:reduce){.lesson-scene-3d{scroll-behavior:auto}}
+
+/* Mobile-first 3D camera controls */
+.lesson-scene-3d canvas{touch-action:none}
+.lesson-scene-reset{position:absolute;top:8px;right:8px;z-index:3;min-height:34px;padding:0 10px;border:1px solid #718a8770;border-radius:9px;background:#17262bdc;color:#e2ece8;font:600 10px/1 system-ui;backdrop-filter:blur(8px);touch-action:manipulation}
+.lesson-scene-reset:active{background:#29433f;border-color:#79bda8}
+.lesson-scene-reset:focus-visible{outline:2px solid #e6a15f;outline-offset:2px}
+.lesson-scene-hint{max-width:calc(100% - 82px);font-size:8px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.lesson-scene-reset{transition:none}}
