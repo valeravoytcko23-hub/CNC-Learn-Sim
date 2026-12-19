@@ -803,3 +803,38 @@ button.workshop-card:focus-visible {
   color: #ffc078;
   background: #30251c;
 }
+
+
+/* Practical learning and achievement system */
+.practice-panel{margin-top:24px;padding:18px;border:1px solid #40372e;border-radius:14px;background:linear-gradient(145deg,#211e1a,#15191e 78%)}
+.practice-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.practice-heading h2{margin:6px 0 0;font-size:19px}
+.practice-score{padding:7px 10px;border:1px solid #70502f;border-radius:8px;color:#ffc078;font-size:12px;font-weight:800}
+.practice-intro{color:#a8aeb5;font-size:11px;line-height:1.7}
+.practice-progress{height:6px;overflow:hidden;margin-top:15px;border-radius:9px;background:#30353b}
+.practice-progress span{display:block;height:100%;border-radius:9px;background:#ff9b43;transition:width .2s}
+.practice-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#929ba5;font-size:9px}
+.practice-question{margin-top:17px;padding:15px;border:1px solid #343b42;border-radius:11px;background:#11151a}
+.practice-question h3{margin:8px 0 14px;font-size:15px;line-height:1.5}
+.practice-options{display:grid;gap:8px}
+.practice-option{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px;border:1px solid #343b42;border-radius:8px;background:#1a2026;color:#e8eaed;text-align:left;font-size:11px}
+.practice-option b{display:grid;place-items:center;flex:0 0 23px;height:23px;border-radius:6px;background:#303943;color:#ffb36b}
+.practice-option.selected{border-color:#bd793e;background:#2a211a}
+.practice-option.correct{border-color:#39865c;background:#17291f}
+.practice-option.wrong{border-color:#a6534a;background:#2c1c1b}
+.practice-option:disabled{cursor:default;opacity:1}
+.practice-feedback{margin-top:12px;padding:11px;border-radius:8px;font-size:11px}
+.practice-feedback p{margin:5px 0 0;color:#c1c7cd;line-height:1.6}
+.practice-feedback.success{background:#17291f;color:#8bd4a5}
+.practice-feedback.retry{background:#2c1c1b;color:#e5a098}
+.practice-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.practice-primary{min-height:40px;padding:0 15px;border:0;border-radius:8px;background:#ff9b43;color:#21150c;font-size:11px;font-weight:800}
+.practice-primary:disabled{opacity:.4;cursor:not-allowed}
+.practice-footer{margin-top:12px;color:#89929c;font-size:9px;line-height:1.5}
+.practice-complete{margin-top:14px;color:#ffc078;font-size:12px;font-weight:800}
+.profile-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.achievement-card{display:flex;align-items:center;gap:9px;min-height:67px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.achievement-card.locked{opacity:.45;filter:grayscale(1)}
+.achievement-icon{font-size:21px}
+.achievement-card strong{display:block;font-size:10px}
+.achievement-card small{display:block;margin-top:4px;color:var(--muted);font-size:8px}
