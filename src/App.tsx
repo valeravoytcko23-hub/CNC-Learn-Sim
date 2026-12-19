@@ -27,6 +27,29 @@ const courses = [
   { icon: '📏', title: 'Контроль качества', subtitle: 'Допуски, измерения и анализ отклонений', lessons: '2 коротких урока' },
 ]
 
+const LEARNING_ROUTE = [
+  { id: 'setup-1', title: 'Что проверяет наладчик', course: 'Оператор-наладчик ЧПУ', icon: '🎛️' },
+  { id: 'setup-2', title: 'Проверка управляющей программы', course: 'Оператор-наладчик ЧПУ', icon: '🎛️' },
+  { id: 'turn-1', title: 'Оси токарного станка', course: 'Токарная обработка', icon: '⚙️' },
+  { id: 'turn-2', title: 'Назначение резца', course: 'Токарная обработка', icon: '⚙️' },
+  { id: 'fixture-1', title: 'Зачем нужна оснастка', course: 'Заготовки и оснастка', icon: '🗜️' },
+  { id: 'fixture-2', title: 'Базирование и закрепление', course: 'Заготовки и оснастка', icon: '🗜️' },
+  { id: 'draw-1', title: 'Размер и допуск', course: 'Чертежи и измерения', icon: '📐' },
+  { id: 'draw-2', title: 'Измерительный инструмент', course: 'Чертежи и измерения', icon: '📐' },
+  { id: 'gcode-1', title: 'Подготовительные команды', course: 'G-код и M-код', icon: '💻' },
+  { id: 'gcode-2', title: 'Абсолютные и относительные координаты', course: 'G-код и M-код', icon: '💻' },
+  { id: 'quality-1', title: 'Контроль размера', course: 'Контроль качества', icon: '📏' },
+  { id: 'quality-2', title: 'Если размер вне допуска', course: 'Контроль качества', icon: '📏' },
+  { id: 'safe-1', title: 'Безопасность — часть профессии', course: 'Безопасность и рабочее место', icon: '🦺' },
+  { id: 'safe-2', title: 'Порядок перед началом задания', course: 'Безопасность и рабочее место', icon: '🦺' },
+  { id: 'intro-1', title: 'Что такое ЧПУ', course: 'Введение в ЧПУ', icon: '🏭' },
+  { id: 'intro-2', title: 'Основные узлы станка', course: 'Введение в ЧПУ', icon: '🏭' },
+  { id: 'tech-1', title: 'Материалы заготовок', course: 'Технология обработки', icon: '🧠' },
+  { id: 'tech-2', title: 'Технологический процесс', course: 'Технология обработки', icon: '🧠' },
+  { id: 'mill-1', title: 'Оси фрезерного станка', course: 'Фрезерная обработка', icon: '🔩' },
+  { id: 'mill-2', title: 'Фреза и заготовка', course: 'Фрезерная обработка', icon: '🔩' },
+]
+
 function App() {
   const [completedPractice, setCompletedPractice] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-practice') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
@@ -40,6 +63,8 @@ function App() {
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
+  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id)) ?? null
+  const routeCompleted = LEARNING_ROUTE.length - (nextLesson ? LEARNING_ROUTE.findIndex(item => item.id === nextLesson.id) : LEARNING_ROUTE.length)
   const [tab, setTab] = useState<Tab>(() => {
     try {
       const saved = localStorage.getItem('cnc-learn-sim:tab')
@@ -170,6 +195,12 @@ function App() {
             </div>
           </section>
 
+          <section className="learning-route-card" aria-label="Персональный учебный маршрут">
+            <div className="learning-route-top"><span className="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span><span>{routeCompleted}/{LEARNING_ROUTE.length} уроков</span></div>
+            <div className="learning-route-progress"><span style={{ width: `${routeCompleted / LEARNING_ROUTE.length * 100}%` }} /></div>
+            {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>СЛЕДУЮЩИЙ ШАГ · {nextLesson.course}</small><strong>{nextLesson.title}</strong><p>Порядок построен от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Продолжить обучение <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
+          </section>
+
           <section className="section-block">
             <div className="section-title">
               <div>
@@ -223,7 +254,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
+          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} focusLessonId={nextLesson?.id} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
           <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
