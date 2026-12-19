@@ -3,7 +3,9 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
 import LatheTrainer from './components/LatheTrainer'
-import MillingTrainer from './components/MillingTrainer'\nimport Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
+import MillingTrainer from './components/MillingTrainer'
+import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
+import Reference from './components/Reference'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
@@ -26,7 +28,13 @@ const references = [
   { icon: '📋', title: 'Термины', description: 'Словарь оператора ЧПУ' },
 ]
 
-function App() {\n  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {\n    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }\n  })\n  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-lessons', JSON.stringify(completedLessons)) } catch { /* Storage may be unavailable. */ } }, [completedLessons])\n  const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])\n  const progressPercent = Math.round(completedLessons.length / ACADEMY_TOTAL_LESSONS * 100)
+function App() {
+  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
+    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
+  })
+  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-lessons', JSON.stringify(completedLessons)) } catch { /* Storage may be unavailable. */ } }, [completedLessons])
+  const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
+  const progressPercent = Math.round(completedLessons.length / ACADEMY_TOTAL_LESSONS * 100)
   const [tab, setTab] = useState<Tab>(() => {
     try {
       const saved = localStorage.getItem('cnc-learn-sim:tab')
@@ -143,15 +151,15 @@ function App() {\n  const [completedLessons, setCompletedLessons] = useState<str
 
           <section className="stats-grid">
             <div className="stat-card">
-              <strong>0</strong>
+              <strong>{completedLessons.length}</strong>
               <span>Уроков пройдено</span>
             </div>
             <div className="stat-card">
-              <strong>0%</strong>
+              <strong>{progressPercent}%</strong>
               <span>Общий прогресс</span>
             </div>
             <div className="stat-card">
-              <strong>0</strong>
+              <strong>{Math.floor(completedLessons.length / 3)}</strong>
               <span>Достижений</span>
             </div>
           </section>
@@ -225,24 +233,7 @@ function App() {\n  const [completedLessons, setCompletedLessons] = useState<str
 
       {tab === 'reference' && (
         <section className="section-block page-content">
-          <div className="intro-card">
-            <span className="eyebrow">ТЕХНИЧЕСКАЯ БАЗА</span>
-            <h2>Справочник оператора</h2>
-            <p>Основные понятия, команды и инструменты для учёбы и практики.</p>
-          </div>
-          <div className="reference-grid">
-            {references.map(item => (
-              <article className="reference-card" key={item.title}>
-                <span className="reference-icon">{item.icon}</span>
-                <strong>{item.title}</strong>
-                <small>{item.description}</small>
-              </article>
-            ))}
-          </div>
-          <div className="notice-card">
-            <span>ⓘ</span>
-            <p>Команды отличаются в Fanuc, Siemens и других системах ЧПУ. В справочнике будем указывать систему управления для каждого примера.</p>
-          </div>
+          <Reference onOpenTrainer={() => { setMachine('lathe'); setTab('workshop') }} />
         </section>
       )}
 
