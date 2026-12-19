@@ -1,0 +1,51 @@
+import { useMemo, useState } from 'react'
+import './Academy.css'
+
+type Lesson = { id:string; title:string; text:string[]; question:string; options:string[]; correct:number; why:string }
+const courses:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
+{icon:'🏭',title:'Введение в ЧПУ',subtitle:'Устройство станков и основы профессии',lessons:[
+{id:'intro-1',title:'Что такое ЧПУ',text:['ЧПУ — числовое программное управление. Контроллер читает управляющую программу и преобразует команды в перемещения осей и другие действия станка.','Оператор подготавливает процесс, проверяет программу и контролирует выполнение операций.'],question:'Что означает сокращение ЧПУ?',options:['Числовое программное управление','Центральный привод устройства','Частотная подача узла'],correct:0,why:'ЧПУ расшифровывается как числовое программное управление.'},
+{id:'intro-2',title:'Основные узлы станка',text:['У типового станка есть станина, рабочие узлы, система управления, приводы и ограждения.','Конструкция зависит от модели. Для реальной работы изучают руководство и правила предприятия.'],question:'Для чего нужна система управления?',options:['Для хранения стружки','Для обработки команд и управления станком','Для охлаждения помещения'],correct:1,why:'Система управления интерпретирует программу и управляет узлами станка.'}]},
+{icon:'⚙️',title:'Токарная обработка',subtitle:'Станок, резцы, заготовки и операции',lessons:[
+{id:'turn-1',title:'Оси токарного станка',text:['В распространённой токарной системе X связан с поперечным перемещением инструмента, а Z — с перемещением вдоль оси шпинделя.','Направления и способ задания X зависят от системы управления и настроек станка.'],question:'Какие оси обычно используют в базовой токарной системе?',options:['X и Z','X и Y','Только Y'],correct:0,why:'Для базовой токарной кинематики обычно используют X и Z.'},
+{id:'turn-2',title:'Назначение резца',text:['Режущий инструмент снимает материал с заготовки. Геометрию инструмента и пластину подбирают под материал и операцию.','В тренажёре инструмент показан условно: физика резания не рассчитывается.'],question:'Какова основная функция токарного резца?',options:['Измерять температуру','Снимать материал с заготовки','Фиксировать дверцу'],correct:1,why:'Резец выполняет резание и формирует поверхность детали.'}]},
+{icon:'📐',title:'Чертежи и измерения',subtitle:'Размеры, допуски и измерительный инструмент',lessons:[
+{id:'draw-1',title:'Размер и допуск',text:['Номинальный размер — заданное на чертеже значение. Допуск определяет допустимый диапазон отклонения размера.','Допуски помогают обеспечить точность и собираемость деталей.'],question:'Что задаёт допуск?',options:['Допустимый диапазон отклонения размера','Цвет детали','Скорость шпинделя'],correct:0,why:'Допуск ограничивает допустимое отклонение действительного размера.'},
+{id:'draw-2',title:'Измерительный инструмент',text:['Штангенциркуль применяют для измерения наружных и внутренних размеров и глубины в пределах его конструкции.','Микрометр используют для более точных измерений в заданном диапазоне.'],question:'Какой инструмент обычно применяют для точного измерения небольших размеров?',options:['Микрометр','Молоток','Разметочный угольник'],correct:0,why:'Микрометр предназначен для точных измерений в заданном диапазоне.'}]},
+{icon:'💻',title:'G-код и M-код',subtitle:'Основы программирования станков',lessons:[
+{id:'gcode-1',title:'Подготовительные команды',text:['G-коды задают режимы и виды движения. В распространённом наборе G00 — быстрое позиционирование, G01 — линейное движение с подачей.','Значение и доступность команд зависят от системы ЧПУ. Примеры симулятора ограничены учебным набором.'],question:'Что обозначает G01 в учебном парсере?',options:['Линейное движение с подачей','Завершение программы','Выбор инструмента'],correct:0,why:'В поддерживаемом учебном наборе G01 — линейное движение.'},
+{id:'gcode-2',title:'Абсолютные и относительные координаты',text:['G90 обычно включает абсолютное задание координат относительно выбранного нуля.','G91 обычно включает приращения от текущего положения. Важно понимать активный режим.'],question:'Что обычно включает G90?',options:['Относительные координаты','Абсолютные координаты','Останов подачи'],correct:1,why:'G90 задаёт абсолютный режим координат в распространённых системах.'}]},
+{icon:'🔩',title:'Фрезерная обработка',subtitle:'Оси, инструменты и фрезерные операции',lessons:[
+{id:'mill-1',title:'Оси фрезерного станка',text:['В базовой трёхосевой системе X и Y задают перемещения в плоскости стола, а Z — вертикальное перемещение.','Расположение осей и направления знаков проверяют по документации конкретного станка.'],question:'Сколько линейных осей в базовой трёхосевой системе?',options:['Две','Три','Пять'],correct:1,why:'Базовая трёхосевая система использует X, Y и Z.'},
+{id:'mill-2',title:'Фреза и заготовка',text:['Фреза — многолезвийный режущий инструмент. В зависимости от типа оборудования вращается инструмент или заготовка.','Выбор инструмента, крепления и режимов выполняют по технологической документации и под контролем специалиста.'],question:'Что характерно для фрезы?',options:['Несколько режущих зубьев','Измерительная шкала','Резьба как основная функция'],correct:0,why:'Фреза обычно имеет несколько режущих зубьев.'}]},
+{icon:'🧠',title:'Технология обработки',subtitle:'Материалы и технологические процессы',lessons:[
+{id:'tech-1',title:'Материалы заготовок',text:['Материал влияет на выбор инструмента, режимов обработки, охлаждения и последовательности операций.','Свойства материала определяют по маркировке и технической документации, а не только по внешнему виду.'],question:'Почему важно знать материал заготовки?',options:['Он влияет на выбор инструмента и технологии','Только для цвета интерфейса','Это не имеет значения'],correct:0,why:'Материал влияет на технологию и требования к обработке.'},
+{id:'tech-2',title:'Технологический процесс',text:['Технологический процесс описывает последовательность операций, оборудование, оснастку, инструмент и контроль качества.','Перед реальной работой процесс утверждают ответственные специалисты по правилам предприятия.'],question:'Что описывает технологический процесс?',options:['Только название детали','Последовательность операций и средства их выполнения','Только внешний вид станка'],correct:1,why:'Технологический процесс определяет порядок и средства изготовления детали.'}]}
+]
+export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
+export default function Academy({completed,onComplete}:{completed:string[];onComplete:(id:string)=>void}) {
+ const [courseIndex,setCourseIndex]=useState<number|null>(null)
+ const [lessonIndex,setLessonIndex]=useState(0)
+ const [answer,setAnswer]=useState<number|null>(null)
+ const [checked,setChecked]=useState(false)
+ const done=useMemo(()=>new Set(completed),[completed])
+ const course=courseIndex===null?null:courses[courseIndex]
+ const lesson=course?.lessons[lessonIndex]
+ const resetAnswer=()=>{setAnswer(null);setChecked(false)}
+ if(course&&lesson) return <div className="academy-view">
+  <button className="academy-back" onClick={()=>{setCourseIndex(null);resetAnswer()}}>← Все курсы</button>
+  <div className="academy-lesson-head"><span className="eyebrow">МОДУЛЬ {String(courseIndex!+1).padStart(2,'0')} · УРОК {lessonIndex+1}</span><h2>{lesson.title}</h2><p>{course.title}</p></div>
+  <div className="academy-lesson-copy">{lesson.text.map((p,i)=><p key={i}>{p}</p>)}</div>
+  <div className="academy-quiz"><span className="eyebrow">ПРОВЕРЬ СЕБЯ</span><h3>{lesson.question}</h3>
+   <div className="academy-answers">{lesson.options.map((option,i)=><button key={option} disabled={checked} className={`academy-answer ${answer===i?'selected':''} ${checked&&i===lesson.correct?'correct':''} ${checked&&answer===i&&answer!==lesson.correct?'wrong':''}`} onClick={()=>setAnswer(i)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
+   {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
+   <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer===lesson.correct&&!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{setCourseIndex(null);resetAnswer()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
+  </div>
+  <div className="academy-lesson-footer"><span>Урок {lessonIndex+1} из {course.lessons.length}</span><span>{done.has(lesson.id)?'Урок пройден':'Прогресс сохраняется на устройстве'}</span></div>
+ </div>
+ return <div className="academy-view">
+  <div className="intro-card"><span className="eyebrow">ОТ НУЛЯ ДО ПРОДВИНУТОГО УРОВНЯ</span><h2>Твоя программа подготовки</h2><p>Выбирай модуль, изучай короткие уроки и проверяй знания. Прогресс сохраняется на этом устройстве.</p><div className="academy-overall"><strong>{completed.length} / {ACADEMY_TOTAL_LESSONS}</strong><div className="academy-progress-track"><span style={{width:`${completed.length/ACADEMY_TOTAL_LESSONS*100}%`}}/></div><small>{Math.round(completed.length/ACADEMY_TOTAL_LESSONS*100)}% программы</small></div></div>
+  <div className="course-list">{courses.map((item,i)=>{const count=item.lessons.filter(l=>done.has(l.id)).length;return <button className="academy-course academy-course-button" key={item.title} onClick={()=>{setCourseIndex(i);setLessonIndex(0);resetAnswer()}}><span className="course-icon large">{item.icon}</span><span className="academy-course-info"><span className="eyebrow">МОДУЛЬ {String(i+1).padStart(2,'0')}</span><strong>{item.title}</strong><span className="academy-course-description">{item.subtitle}</span><span className="course-meta">{count} / {item.lessons.length} уроков пройдено</span></span><span className="locked-arrow">→</span></button>})}</div>
+  <div className="notice-card"><span>ⓘ</span><p>Материалы учебные. Симулятор не заменяет инструктаж, документацию станка и контроль квалифицированного специалиста.</p></div>
+ </div>
+}
