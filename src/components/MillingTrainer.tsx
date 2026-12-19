@@ -204,7 +204,7 @@ export default function MillingTrainer() {
         </div>
         <div className={expanded ? "milling-viewport expanded" : "milling-viewport"}>
           <button type="button" className="milling-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-          <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
+          <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
             <MillingScene point={point} segments={segments} />
           </Canvas>
           <div className="milling-hint">Поворот: перетаскивание · Масштаб: жест двумя пальцами</div>
