@@ -120,3 +120,10 @@
 .lab-assembly-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
 @media(max-width:380px){.lab-assembly-tour{padding:11px}.lab-assembly-actions{grid-template-columns:1fr 1.25fr}}
 @media(prefers-reduced-motion:reduce){.lab-assembly-progress span{transition:none}}
+
+
+.lab-assembly-current{gap:6px}
+.lab-assembly-current>span{line-height:1.6}
+.lab-assembly-current .lab-assembly-look{display:block;padding:9px 10px;border:1px solid #4a4032;border-radius:9px;background:#211e19;color:#e7c69e}
+.lab-assembly-current small{color:#91a2a9;font-size:10px;line-height:1.5}
+@media(max-width:380px){.lab-assembly-current .lab-assembly-look{padding:8px;font-size:10px}}
