@@ -77,10 +77,21 @@ function CheckScene({step}:{step:number}) {
     <mesh position={[.3,.18,.05]} rotation={[0,0,.65]}><boxGeometry args={[.16,1.05,.12]}/><meshStandardMaterial color="#a7e6bd"/></mesh>
   </group>
 }
+type CameraView = 'iso' | 'front' | 'top'
+
+const cameraViews: Record<CameraView, { position:[number,number,number]; up:[number,number,number] }> = {
+  iso: { position:[4,3.2,5.2], up:[0,1,0] },
+  front: { position:[0,1.1,7.2], up:[0,1,0] },
+  top: { position:[0,7.2,0.02], up:[0,0,-1] },
+}
+
 export default function LessonScene3D({kind,step}:Props) {
+  const [view,setView] = useState<CameraView>('iso')
   const [viewVersion,setViewVersion] = useState(0)
+  const resetView = () => { setView('iso'); setViewVersion(v=>v+1) }
+  const camera = cameraViews[view]
   return <div className="lesson-scene-3d" aria-label="Интерактивная учебная 3D-сцена">
-    <Canvas key={`${kind}-${viewVersion}`} camera={{position:[4,3.2,5.2],fov:42}} dpr={[1,1.15]} frameloop="demand">
+    <Canvas key={`${kind}-${view}-${viewVersion}`} camera={{position:camera.position,up:camera.up,fov:42}} dpr={[1,1.15]} frameloop="demand">
       <color attach="background" args={['#101a1f']}/>
       <hemisphereLight args={['#d9e9e7','#172126',1.05]}/>
       <ambientLight intensity={.55}/>
@@ -93,7 +104,12 @@ export default function LessonScene3D({kind,step}:Props) {
         <GizmoViewport axisColors={['#e16a5a','#76c9a9','#7da8e8']} labelColor="#f0eee8" />
       </GizmoHelper>
     </Canvas>
-    <button type="button" className="lesson-scene-reset" onClick={()=>setViewVersion(v=>v+1)} aria-label="Вернуть исходный ракурс">↺ Вид</button>
-    <span className="lesson-scene-hint">1 палец — вращение · 2 пальца — масштаб · Учебная модель</span>
+    <div className="lesson-scene-toolbar" role="group" aria-label="Ракурс учебной модели">
+      <button type="button" className={view==='iso'?'active':''} aria-pressed={view==='iso'} onClick={()=>setView('iso')}>3D</button>
+      <button type="button" className={view==='front'?'active':''} aria-pressed={view==='front'} onClick={()=>setView('front')}>Спереди</button>
+      <button type="button" className={view==='top'?'active':''} aria-pressed={view==='top'} onClick={()=>setView('top')}>Сверху</button>
+      <button type="button" className="lesson-scene-reset" onClick={resetView} aria-label="Вернуть исходный ракурс">↺</button>
+    </div>
+    <span className="lesson-scene-hint">Проведи пальцем — вращение · Сведи или разведи два пальца — масштаб</span>
   </div>
 }
