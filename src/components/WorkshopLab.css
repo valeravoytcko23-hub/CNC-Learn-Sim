@@ -20,7 +20,8 @@
 .insert-grid button{align-items:center;text-align:center;padding:10px 5px}
 .insert-symbol{width:27px;height:27px;border:2px solid #e2d4b8;background:#b8c0c3;display:block;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .insert-symbol.square{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
-.insert-symbol.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.insert-symbol.diamond80{clip-path:polygon(50% 5%,95% 50%,50% 95%,5% 50%)}
+.insert-symbol.diamond55{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .insert-symbol.round{border-radius:50%;clip-path:none}
 .lab-explain{margin-top:11px;padding:11px;border-left:2px solid #d58b48;border-radius:0 7px 7px 0;background:#202329;color:#b9c2c7;font-size:10px;line-height:1.7}
 .lab-explain b{color:#f2c18d}
