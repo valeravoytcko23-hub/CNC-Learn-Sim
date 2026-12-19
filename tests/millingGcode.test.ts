@@ -53,7 +53,7 @@ test('reports unsupported commands, malformed comments and invalid feed', () => 
 })
 
 test('applies modal units and distance mode before coordinates regardless of word order', () => {
-  const result = parseMillingGCode('X1 Y-1 Z0.5 F2 G20 G91\\nX1 Y-1 Z0.5 F2')
+  const result = parseMillingGCode('X1 Y-1 Z0.5 F2 G20 G91\nX1 Y-1 Z0.5 F2')
   assert.deepEqual(result.errors, [])
   assert.deepEqual(
     [result.steps[0].state.x, result.steps[0].state.y, result.steps[0].state.z, result.steps[0].state.feed],
