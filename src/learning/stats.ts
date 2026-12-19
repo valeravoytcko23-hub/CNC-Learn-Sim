@@ -1,6 +1,8 @@
 export const VALID_LESSON_IDS = [
   'intro-1', 'intro-2', 'turn-1', 'turn-2', 'draw-1', 'draw-2',
   'gcode-1', 'gcode-2', 'mill-1', 'mill-2', 'tech-1', 'tech-2',
+  'safe-1', 'safe-2', 'fixture-1', 'fixture-2', 'setup-1', 'setup-2',
+  'quality-1', 'quality-2',
 ] as const
 
 export const VALID_PRACTICE_IDS = [
