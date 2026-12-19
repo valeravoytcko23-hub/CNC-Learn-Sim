@@ -45,7 +45,7 @@ function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) 
       <fog attach="fog" args={['#0b1216', 12, 23]} />
       <ambientLight intensity={0.85} />
       <hemisphereLight args={['#dce8ed', '#202a30', 1.05]} />
-      <directionalLight position={[5, 9, 6]} intensity={2.2} />
+      <directionalLight position={[5, 9, 6]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
       <pointLight position={[-4, 3, -3]} intensity={0.95} color="#ffb36a" />
       <Grid position={[0, -2.85, 0]} args={[14, 14]} cellSize={0.5}
         cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={17} infiniteGrid />
