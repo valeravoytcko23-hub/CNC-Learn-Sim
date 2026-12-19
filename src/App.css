@@ -776,3 +776,30 @@ button.workshop-card:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 4px;
 }
+
+
+.machine-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #151e22;
+}
+
+.machine-switcher button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.machine-switcher button.active {
+  border-color: #6a4b31;
+  color: #ffc078;
+  background: #30251c;
+}
