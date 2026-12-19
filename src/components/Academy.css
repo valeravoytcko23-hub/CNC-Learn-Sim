@@ -24,3 +24,19 @@
 .academy-practice-link p{margin:0;color:#aeb9be;font-size:11px;line-height:1.55}
 .academy-practice-link .academy-primary{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:11px}
 @media(max-width:390px){.academy-practice-link{align-items:stretch;flex-direction:column}.academy-practice-link .academy-primary{width:100%}}
+
+.lesson-motion{position:relative;overflow:hidden;padding:15px 13px 17px;border:1px solid #34454b;border-radius:15px;background:radial-gradient(ellipse at 50% 120%,#253b3d 0%,#172329 58%,#12191e 100%)}
+.lesson-motion-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.motion-live{display:flex;align-items:center;gap:6px;color:#91cbb0;font-size:8px;font-weight:800;letter-spacing:.8px}
+.motion-live i{width:6px;height:6px;border-radius:50%;background:#76d6a5;box-shadow:0 0 0 4px #76d6a522;animation:motionBlink 1.8s ease-in-out infinite}
+.motion-track{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.motion-track:before{content:"";position:absolute;top:15px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,#536a70,#e19a54,#536a70);opacity:.75}
+.motion-step{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;gap:8px;min-width:0;text-align:center}
+.motion-node{display:grid;width:31px;height:31px;place-items:center;border:1px solid #b17a47;border-radius:10px;background:#28251f;color:#f2bd82;font-size:9px;font-weight:800;box-shadow:0 0 0 4px #182329;animation:motionNode 3.2s ease-in-out infinite}
+.motion-step:nth-child(2) .motion-node{animation-delay:.45s}.motion-step:nth-child(3) .motion-node{animation-delay:.9s}.motion-step:nth-child(4) .motion-node{animation-delay:1.35s}
+.motion-step strong{max-width:100%;color:#d7e0e2;font-size:9px;line-height:1.35;font-weight:650}
+.lesson-motion:after{content:"";position:absolute;top:0;bottom:0;left:-35%;width:25%;background:linear-gradient(90deg,transparent,#ffffff0b,transparent);transform:skewX(-18deg);animation:motionSweep 5s ease-in-out infinite}
+@keyframes motionNode{0%,100%{transform:translateY(0);border-color:#765b43}50%{transform:translateY(-3px);border-color:#e3a15e;box-shadow:0 0 0 4px #182329,0 0 18px #e3a15e33}}
+@keyframes motionBlink{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes motionSweep{0%,30%{left:-35%}75%,100%{left:120%}}
+@media(prefers-reduced-motion:reduce){.motion-live i,.motion-node,.lesson-motion:after{animation:none}}
