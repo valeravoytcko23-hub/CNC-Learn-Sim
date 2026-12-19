@@ -1,32 +1,56 @@
-# React + TypeScript + Vite
+# CNC Learn Sim
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Мобильное учебное приложение для знакомства с ЧПУ, G-code и устройством токарных и фрезерных станков. Проект построен на React, TypeScript, Three.js и Capacitor.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Главная панель, академия, справочник и профиль.
+- 3D-токарный тренажёр с учебным редактором G-code.
+- Пошаговое выполнение, запуск/пауза, скорость и перемотка.
+- Упрощённая визуализация снятия материала по линейным перемещениям G01.
+- 3D-фрезерный тренажёр с демонстрацией трёх осей X/Y/Z и учебной траектории.
+- Сохранение выбранного станка, вкладки, G-code и позиции тренажёра на устройстве.
+- Android-навигация системной кнопкой «Назад».
 
-## React Compiler
+## Локальный запуск
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Требуется Node.js 22 или совместимая актуальная версия.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Проверка проекта:
+
+```bash
+npm run build
+npm run lint
+```
+
+## Android APK
+
+Проект использует Capacitor. Workflow **Android APK** автоматически:
+
+1. Устанавливает Node.js, Java и Android SDK.
+2. Собирает веб-приложение.
+3. Создаёт и синхронизирует Android-проект.
+4. Собирает debug APK через Gradle.
+5. Публикует APK как GitHub Actions artifact.
+
+Workflow запускается при push в ветки `feat/**` или вручную через GitHub Actions. После успешного выполнения APK доступен в разделе Artifacts соответствующего запуска.
+
+## Структура
+
+- `src/App.tsx` — навигация и экраны приложения.
+- `src/cnc/gcode.ts` — учебный парсер поддерживаемого подмножества G-code.
+- `src/components/LatheTrainer.tsx` — токарный 3D-тренажёр.
+- `src/components/MillingTrainer.tsx` — фрезерный 3D-тренажёр.
+- `capacitor.config.json` — настройки Android-приложения.
+- `.github/workflows/` — проверки качества и сборка APK.
+
+## Ограничения симулятора
+
+Это учебный программный симулятор. Токарная визуализация использует упрощённую модель профиля детали; фрезерная сцена демонстрирует условную траекторию и геометрию заготовки. Модель не является точным расчётом кинематики, режимов резания или столкновений.
+
+Приложение не подключается к реальному оборудованию и не предназначено для отправки управляющих программ на станки. Любые реальные операции выполняются только в рамках обучения с квалифицированным преподавателем и по правилам мастерской.
