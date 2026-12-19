@@ -35,7 +35,7 @@ const courses:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[] = [
 {id:'quality-2',title:'Если размер вне допуска',text:['Если результат измерения не соответствует требованиям, деталь не считают годной автоматически. Результат фиксируют и сообщают ответственному специалисту по правилам мастерской.','Причину ищут системно: проверяют достоверность измерения, соответствие документации и состояние процесса. Не исправляй параметры станка наугад.'],question:'Как правильно поступить при результате вне допуска?',options:['Скрыть результат и продолжить','Зафиксировать отклонение и сообщить ответственному','Самостоятельно изменить все коррекции'],correct:1,why:'Отклонение нужно зафиксировать и передать ответственному для контролируемого разбора.'}]}
 ]
 export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
-export default function Academy({completed,onComplete}:{completed:string[];onComplete:(id:string)=>void}) {
+export default function Academy({completed,onComplete,onOpenTrainer}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void}) {
  const [courseIndex,setCourseIndex]=useState<number|null>(null)
  const [lessonIndex,setLessonIndex]=useState(0)
  const [answer,setAnswer]=useState<number|null>(null)
@@ -53,6 +53,10 @@ export default function Academy({completed,onComplete}:{completed:string[];onCom
    {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
    <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer!==lesson.correct){resetAnswer();return}if(!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{setCourseIndex(null);resetAnswer()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
   </div>
+  {(courseIndex===1||courseIndex===3||courseIndex===4)&&<div className="academy-practice-link">
+   <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===4?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
+   <button className="academy-primary" onClick={()=>onOpenTrainer(courseIndex===4?'mill':'lathe')}>Открыть тренажёр →</button>
+  </div>}
   <div className="academy-lesson-footer"><span>Урок {lessonIndex+1} из {course.lessons.length}</span><span>{done.has(lesson.id)?'Урок пройден':'Прогресс сохраняется на устройстве'}</span></div>
  </div>
  return <div className="academy-view">
