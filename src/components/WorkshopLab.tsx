@@ -1,0 +1,164 @@
+import { useMemo, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
+import { Grid, OrbitControls } from '@react-three/drei'
+import { BoxGeometry, CylinderGeometry } from 'three'
+import './WorkshopLab.css'
+
+type InsertShape = 'triangle' | 'square' | 'diamond' | 'round'
+type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
+type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
+type MachineSize = 'compact' | 'standard' | 'large'
+
+const insertInfo: Record<InsertShape, { name: string; code: string; use: string; caution: string }> = {
+  triangle: { name: 'Треугольная', code: 'TN / TC', use: 'Универсальная геометрия с несколькими рабочими вершинами. Удобна для учебного сравнения доступности к уступам.', caution: 'Острая вершина чувствительнее к ударным нагрузкам.' },
+  square: { name: 'Квадратная', code: 'SN / SC', use: 'Прочная форма с большим углом при вершине. Часто рассматривается для стабильного наружного точения.', caution: 'Нужна проверка зазора у уступов и соседних поверхностей.' },
+  diamond: { name: 'Ромбическая', code: 'DN / DC', use: 'Острая геометрия помогает добираться до профилей и фасонных участков.', caution: 'Тонкая вершина требует особенно внимательного выбора условий.' },
+  round: { name: 'Круглая', code: 'RN / RC', use: 'Плавная кромка подходит для изучения профильных переходов и распределения нагрузки.', caution: 'Требует свободного пространства вокруг обрабатываемого профиля.' },
+}
+
+const toolInfo: Record<ToolKind, { name: string; holder: string; purpose: string }> = {
+  turning: { name: 'Наружное точение', holder: 'PCLNR · учебный держатель', purpose: 'Обработка наружной поверхности и торца. Начинай изучение с назначения державки, направления подхода и формы пластины.' },
+  boring: { name: 'Расточная оправка', holder: 'SCLCR · учебная оправка', purpose: 'Работа с внутренней поверхностью отверстия. Важно понимать вылет оправки и доступность внутреннего пространства.' },
+  grooving: { name: 'Канавочный резец', holder: 'MGEHR · учебный держатель', purpose: 'Формирование канавок. Ширина пластины связана с шириной канавки; важны ориентация и жёсткость.' },
+  threading: { name: 'Резьбовой резец', holder: 'SER · учебный держатель', purpose: 'Формирование профиля резьбы. Пластина и держатель выбираются под тип и направление резьбы.' },
+}
+
+const stockInfo: Record<Stock, { name: string; color: string; note: string }> = {
+  steel: { name: 'Конструкционная сталь', color: '#aeb9c0', note: 'Базовый учебный материал для разбора наружного точения.' },
+  aluminium: { name: 'Алюминиевый сплав', color: '#c7d5dc', note: 'Лёгкий цветной металл; изучай влияние материала на выбор геометрии и стружкоотвод.' },
+  stainless: { name: 'Нержавеющая сталь', color: '#9aa9b2', note: 'Материал с особыми требованиями к геометрии и тепловому режиму.' },
+  brass: { name: 'Латунь', color: '#c89c48', note: 'Цветной сплав; полезен для сравнения поведения разных групп материалов.' },
+  plastic: { name: 'Инженерный пластик', color: '#d4d9df', note: 'Полимерная заготовка; учитывай, что свойства пластика отличаются от металлов.' },
+}
+
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
+  shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
+}) {
+  const dimensions = size === 'compact' ? [5.8, 1.25, 1.7] : size === 'large' ? [8.4, 1.8, 2.3] : [7, 1.5, 2]
+  const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
+  const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
+  const insertGeometry = useMemo(() => {
+    const sides = shape === 'triangle' ? 3 : shape === 'round' ? 32 : 4
+    const geo = new CylinderGeometry(0.24, 0.24, 0.13, sides)
+    if (shape === 'diamond') geo.rotateY(Math.PI / 4)
+    return geo
+  }, [shape])
+  const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 64), [radius, length])
+  const chuckGeometry = useMemo(() => new CylinderGeometry(radius * 1.45, radius * 1.45, 0.48, 48), [radius])
+  const stockMaterial = stockInfo[stock]
+  const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
+
+  return (
+    <>
+      <color attach="background" args={['#101719']} />
+      <ambientLight intensity={1.25} />
+      <directionalLight position={[4, 8, 6]} intensity={2.2} />
+      <pointLight position={[-4, 2, -3]} intensity={0.8} color="#ffad65" />
+      <Grid position={[0, -1.25, 0]} args={[16, 12]} cellSize={0.5} cellColor="#34444a" sectionSize={2} sectionColor="#53656b" fadeDistance={18} infiniteGrid />
+      <mesh position={[0, -0.78, 0]}><boxGeometry args={dimensions as [number, number, number]} /><meshStandardMaterial color="#39434b" metalness={0.65} roughness={0.42} /></mesh>
+      <mesh position={[0, -0.12, -0.2]}><boxGeometry args={[3.5, 0.32, 1.3]} /><meshStandardMaterial color="#59636b" metalness={0.6} roughness={0.4} /></mesh>
+      <mesh geometry={chuckGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -length / 2 - 0.35]}>
+        <meshStandardMaterial color="#626d75" metalness={0.82} roughness={0.28} />
+      </mesh>
+      {Array.from({ length: jaws }).map((_, i) => {
+        const angle = (i / jaws) * Math.PI * 2
+        return <mesh key={i} position={[Math.cos(angle) * radius * 0.9, Math.sin(angle) * radius * 0.9, -length / 2 - 0.63]} rotation={[0, 0, angle]}>
+          <boxGeometry args={[0.15, 0.22, 0.62]} /><meshStandardMaterial color="#aab3b8" metalness={0.75} />
+        </mesh>
+      })}
+      <mesh geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <meshStandardMaterial color={stockMaterial.color} metalness={stock === 'plastic' ? 0.08 : 0.72} roughness={stock === 'plastic' ? 0.52 : 0.3} />
+      </mesh>
+      {tailstock && <group position={[0, 0, length / 2 + 0.55]}>
+        <mesh><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} rotation={[Math.PI / 2, 0, 0]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
+        <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
+      </group>}
+      <group position={[toolX, radius + 0.16, 0.15]}>
+        <mesh position={[0.48, 0, 0]}><boxGeometry args={[1.05, 0.25, 0.42]} /><meshStandardMaterial color="#59656d" metalness={0.72} roughness={0.32} /></mesh>
+        <mesh position={[0, -0.08, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.55, 0.22, 0.36]} /><meshStandardMaterial color="#d18a42" metalness={0.72} /></mesh>
+        <mesh geometry={insertGeometry} position={[-0.26, -0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <meshStandardMaterial color="#e5d4a6" metalness={0.8} roughness={0.22} />
+        </mesh>
+      </group>
+      {guard && <group position={[0, 0.95, 0]}>
+        <mesh position={[0, 0, 0]}><boxGeometry args={[5.4, 0.08, 1.8]} /><meshStandardMaterial color="#e6a64d" transparent opacity={0.2} metalness={0.25} roughness={0.2} /></mesh>
+        <mesh position={[-2.65, -0.45, 0]}><boxGeometry args={[0.08, 0.9, 1.8]} /><meshStandardMaterial color="#e6a64d" transparent opacity={0.18} /></mesh>
+      </group>}
+      <OrbitControls makeDefault enablePan minDistance={4} maxDistance={14} minPolarAngle={0.2} maxPolarAngle={Math.PI * 0.88} />
+    </>
+  )
+}
+
+export default function WorkshopLab() {
+  const [shape, setShape] = useState<InsertShape>(() => (localStorage.getItem('cnc-lab:shape') as InsertShape) || 'triangle')
+  const [kind, setKind] = useState<ToolKind>(() => (localStorage.getItem('cnc-lab:kind') as ToolKind) || 'turning')
+  const [stock, setStock] = useState<Stock>(() => (localStorage.getItem('cnc-lab:stock') as Stock) || 'steel')
+  const [size, setSize] = useState<MachineSize>(() => (localStorage.getItem('cnc-lab:size') as MachineSize) || 'standard')
+  const [guard, setGuard] = useState(true)
+  const [tailstock, setTailstock] = useState(true)
+  const [jaws, setJaws] = useState<3 | 4>(3)
+  const [tab, setTab] = useState<'tools' | 'machine'>('tools')
+
+  const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
+
+  return (
+    <section className="workshop-lab">
+      <div className="lab-heading">
+        <div><span className="eyebrow">ИНТЕРАКТИВНАЯ ЛАБОРАТОРИЯ · 3D</span><h2>Конструктор оснастки и станка</h2></div>
+        <span className="lab-live">● LIVE 3D</span>
+      </div>
+      <p className="lab-lead">Собирай учебную конфигурацию, вращай модель, сравнивай геометрию и запоминай назначение каждой детали. Настройки сохраняются на телефоне.</p>
+      <div className="lab-viewport">
+        <Canvas camera={{ position: [7.2, 4.6, 7.8], fov: 42 }} dpr={[1, 2]}>
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} />
+        </Canvas>
+        <span className="lab-viewport-note">Поверни модель пальцем · Масштабируй двумя пальцами</span>
+      </div>
+      <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
+        <button className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')}>Резцы и заготовки</button>
+        <button className={tab === 'machine' ? 'active' : ''} onClick={() => setTab('machine')}>Модель станка</button>
+      </div>
+      {tab === 'tools' ? <>
+        <div className="lab-section">
+          <h3>1. Выбери тип инструмента</h3>
+          <div className="lab-choice-grid">
+            {(Object.keys(toolInfo) as ToolKind[]).map(id => <button key={id} className={kind === id ? 'selected' : ''} onClick={() => { setKind(id); remember('kind', id) }}>
+              <strong>{toolInfo[id].name}</strong><small>{toolInfo[id].holder}</small>
+            </button>)}
+          </div>
+          <div className="lab-explain"><b>Зачем нужен:</b> {toolInfo[kind].purpose}</div>
+        </div>
+        <div className="lab-section">
+          <h3>2. Выбери форму сменной пластины</h3>
+          <div className="insert-grid">
+            {(Object.keys(insertInfo) as InsertShape[]).map(id => <button key={id} className={shape === id ? 'selected' : ''} onClick={() => { setShape(id); remember('shape', id) }}>
+              <span className={`insert-symbol ${id}`}></span><strong>{insertInfo[id].name}</strong><small>{insertInfo[id].code}</small>
+            </button>)}
+          </div>
+          <div className="lab-explain"><b>Что важно:</b> {insertInfo[shape].use}<br/><b>Ограничение:</b> {insertInfo[shape].caution}</div>
+        </div>
+        <div className="lab-section">
+          <h3>3. Выбери материал заготовки</h3>
+          <div className="lab-choice-grid">
+            {(Object.keys(stockInfo) as Stock[]).map(id => <button key={id} className={stock === id ? 'selected' : ''} onClick={() => { setStock(id); remember('stock', id) }}>
+              <strong>{stockInfo[id].name}</strong><small>{stockInfo[id].note}</small>
+            </button>)}
+          </div>
+        </div>
+      </> : <div className="lab-section">
+        <h3>Настрой внешний вид учебного станка</h3>
+        <div className="lab-setting"><span>Габарит модели</span><select value={size} onChange={e => { const value = e.target.value as MachineSize; setSize(value); remember('size', value) }}><option value="compact">Компактный</option><option value="standard">Средний</option><option value="large">Увеличенный</option></select></div>
+        <div className="lab-setting"><span>Патрон</span><select value={jaws} onChange={e => setJaws(Number(e.target.value) as 3 | 4)}><option value="3">3 кулачка</option><option value="4">4 кулачка</option></select></div>
+        <label className="lab-toggle"><input type="checkbox" checked={tailstock} onChange={e => setTailstock(e.target.checked)} />Показать заднюю бабку</label>
+        <label className="lab-toggle"><input type="checkbox" checked={guard} onChange={e => setGuard(e.target.checked)} />Показать защитный экран (условно)</label>
+        <div className="lab-explain"><b>Состав модели:</b> станина, патрон, кулачки, заготовка, инструментальный узел и задняя бабка. Это интерактивная учебная модель общего вида, а не копия конкретного станка из мастерской.</div>
+      </div>}
+      <div className="lab-summary">
+        <span className="eyebrow">ТВОЯ ТЕКУЩАЯ СБОРКА</span>
+        <strong>{toolInfo[kind].name} · {insertInfo[shape].name.toLowerCase()}</strong>
+        <span>{stockInfo[stock].name} · {size === 'compact' ? 'Компактная' : size === 'large' ? 'Увеличенная' : 'Средняя'} модель</span>
+      </div>
+      <div className="notice-card"><span>ⓘ</span><p>Конструктор нужен для изучения устройства и терминов. Геометрия условная: здесь нет расчёта сил, столкновений, режимов резания и проверки пригодности оснастки для реального станка. Для практической работы сверяйся с документацией конкретного инструмента и преподавателем.</p></div>
+    </section>
+  )
+}
