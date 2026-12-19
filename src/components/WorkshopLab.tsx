@@ -115,6 +115,7 @@ export default function WorkshopLab() {
         </Canvas>
         <span className="lab-viewport-note">Поверни модель пальцем · Масштабируй двумя пальцами</span>
       </div>
+      <MachineParts />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
         <button className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')}>Резцы и заготовки</button>
         <button className={tab === 'machine' ? 'active' : ''} onClick={() => setTab('machine')}>Модель станка</button>
