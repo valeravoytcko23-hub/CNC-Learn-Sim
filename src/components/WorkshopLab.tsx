@@ -10,8 +10,8 @@ type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
-type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'tool' | 'tail' | 'guard'
-const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение' }
+type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard'
+const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение' }
 
 function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -96,6 +96,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
         <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
       </group>}
+      <mesh {...pick("carriage")} position={[toolX + 0.25, -0.38, 0.15]}><boxGeometry args={[1.25, 0.28, 1.05]} />{mat("carriage", "#59636b", 0.68, 0.4)}</mesh>
       <group position={[toolX, radius + 0.16, 0.15]} onClick={event => { event.stopPropagation(); onSelectPart("tool") }}>
         <mesh position={[0.48, 0, 0]}><boxGeometry args={[1.05, 0.25, 0.42]} />{mat("tool", "#59656d", 0.72, 0.32)}</mesh>
         <mesh position={[0, -0.08, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.55, 0.22, 0.36]} />{mat("tool", "#d18a42", 0.72)}</mesh>
