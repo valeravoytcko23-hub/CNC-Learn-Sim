@@ -187,12 +187,20 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[2.62, 0.12, 0.38]}><boxGeometry args={[0.07, 1.55, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.5} roughness={0.3} /></mesh>
         <mesh position={[0, 0.91, 0.38]}><boxGeometry args={[5.3, 0.08, 1.1]} /><meshStandardMaterial color="#d69a4c" metalness={0.55} roughness={0.3} /></mesh>
       </group>}
-      {/* Operator pendant */}
+      {/* Operator pendant: screen, status lamps and clearly separated control groups */}
       <group position={[2.9, 0.22, -0.35]}>
         <mesh castShadow><boxGeometry args={[0.18, 1.05, 0.72]} /><meshStandardMaterial color="#263238" metalness={0.58} roughness={0.35} /></mesh>
-        <mesh position={[0.1, 0.16, 0]}><boxGeometry args={[0.035, 0.36, 0.5]} /><meshStandardMaterial color="#11191d" /></mesh>
-        <mesh position={[0.13, 0.18, 0.02]}><boxGeometry args={[0.018, 0.26, 0.38]} /><meshStandardMaterial color="#7eaa9c" emissive="#183c31" emissiveIntensity={0.5} /></mesh>
-        {[-0.24, -0.06, 0.12].map((z, i) => <mesh key={i} position={[0.12, -0.25, z]}><cylinderGeometry args={[0.045, 0.045, 0.06, 20]} /><meshStandardMaterial color={i === 0 ? '#d85b4b' : '#d69a4c'} metalness={0.25} /></mesh>)}
+        <mesh position={[0.1, 0.16, 0]}><boxGeometry args={[0.035, 0.39, 0.54]} /><meshStandardMaterial color="#11191d" metalness={0.25} roughness={0.3} /></mesh>
+        <mesh position={[0.122, 0.17, 0]}><boxGeometry args={[0.014, 0.29, 0.43]} /><meshStandardMaterial color="#7eaa9c" emissive="#183c31" emissiveIntensity={0.45} roughness={0.28} /></mesh>
+        {[-0.12, -0.04, 0.04, 0.12].map((z, i) => <mesh key={z} position={[0.132, 0.17, z]}><boxGeometry args={[0.008, 0.012, 0.035 + (i % 2) * 0.035]} /><meshStandardMaterial color="#c5ded3" emissive="#416c5a" emissiveIntensity={0.35} /></mesh>)}
+        <mesh position={[0.115, -0.12, 0]}><boxGeometry args={[0.025, 0.035, 0.54]} /><meshStandardMaterial color="#45565d" metalness={0.7} /></mesh>
+        {[-0.24, -0.06, 0.12].map((z, i) => <group key={i} position={[0.12, -0.25, z]}>
+          <mesh><cylinderGeometry args={[0.045, 0.045, 0.06, 20]} /><meshStandardMaterial color={i === 0 ? '#d85b4b' : '#d69a4c'} metalness={0.25} roughness={0.3} /></mesh>
+          <mesh position={[0, 0.035, 0]}><cylinderGeometry args={[0.025, 0.025, 0.012, 16]} /><meshStandardMaterial color="#f0d6a6" metalness={0.2} /></mesh>
+        </group>)}
+        <mesh position={[0.11, -0.43, -0.23]}><cylinderGeometry args={[0.075, 0.075, 0.055, 24]} /><meshStandardMaterial color="#c94e43" roughness={0.3} /></mesh>
+        <mesh position={[0.11, -0.43, -0.23]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.095, 0.095, 0.035, 24]} /><meshStandardMaterial color="#d7dadd" metalness={0.35} roughness={0.4} /></mesh>
+        <mesh position={[0.11, -0.43, 0.22]}><cylinderGeometry args={[0.035, 0.035, 0.035, 16]} /><meshStandardMaterial color="#7fb19a" emissive="#245c43" emissiveIntensity={0.3} /></mesh>
       </group>
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
         enablePan minDistance={5.2} maxDistance={13.5} minPolarAngle={0.32} maxPolarAngle={Math.PI * 0.78}
