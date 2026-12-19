@@ -15,7 +15,7 @@ type Machine = 'lathe' | 'mill'
 type WorkshopView = 'trainer' | 'lab'
 
 const courses = [
-  { icon: '🏭', title: 'Введение в ЧПУ', subtitle: 'Устройство станков и основы профессии', lessons: '2 коротких урока' },
+  { icon: '🎛️', title: 'Оператор-наладчик ЧПУ', subtitle: 'Роль специалиста, документация и логика подготовки', lessons: '2 коротких урока' },
   { icon: '⚙️', title: 'Токарная обработка', subtitle: 'Станок, резцы, заготовки и операции', lessons: '2 коротких урока' },
   { icon: '📐', title: 'Чертежи и измерения', subtitle: 'Размеры, допуски и измерительный инструмент', lessons: '2 коротких урока' },
   { icon: '💻', title: 'G-код и M-код', subtitle: 'Основы программирования станков', lessons: '2 коротких урока' },
@@ -23,7 +23,7 @@ const courses = [
   { icon: '🧠', title: 'Технология обработки', subtitle: 'Материалы и технологические процессы', lessons: '2 коротких урока' },
   { icon: '🦺', title: 'Безопасность и рабочее место', subtitle: 'Защита, инструкции и безопасное мышление', lessons: '2 коротких урока' },
   { icon: '🗜️', title: 'Заготовки и оснастка', subtitle: 'Базирование, закрепление и назначение оснастки', lessons: '2 коротких урока' },
-  { icon: '🎛️', title: 'Подготовка и наладка', subtitle: 'Документация и проверка учебных данных', lessons: '2 коротких урока' },
+  { icon: '🏭', title: 'Введение в ЧПУ', subtitle: 'Устройство станков и основы профессии', lessons: '2 коротких урока' },
   { icon: '📏', title: 'Контроль качества', subtitle: 'Допуски, измерения и анализ отклонений', lessons: '2 коротких урока' },
 ]
 
@@ -181,14 +181,14 @@ function App() {
             <div className="workshop-grid">
               <button className="workshop-card lathe" onClick={() => { setMachine('lathe'); setTab('workshop') }}>
                 <span className="workshop-icon">◉</span>
-                <span className="workshop-type">ПЕРВЫЙ ПРИОРИТЕТ</span>
+                <span className="workshop-type">ВТОРОЙ ЭТАП ОБУЧЕНИЯ</span>
                 <strong>Токарный станок</strong>
-                <span className="workshop-description">Оси X / Z · Токарный инструмент</span>
+                <span className="workshop-description">После базы оператора-наладчика</span>
                 <span className="card-arrow">↗</span>
               </button>
               <button className="workshop-card mill" onClick={() => { setMachine('mill'); setTab('workshop') }}>
                 <span className="workshop-icon">✥</span>
-                <span className="workshop-type">ВТОРОЕ НАПРАВЛЕНИЕ</span>
+                <span className="workshop-type">СЛЕДУЮЩИЕ ЭТАПЫ</span>
                 <strong>Фрезерный станок</strong>
                 <span className="workshop-description">Оси X / Y / Z · Фрезы</span>
                 <span className="card-arrow">↗</span>
