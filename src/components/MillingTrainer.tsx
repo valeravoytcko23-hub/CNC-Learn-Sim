@@ -118,6 +118,7 @@ export default function MillingTrainer() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [view, setView] = useState<'iso' | 'front' | 'top'>('iso')
+  const [expanded, setExpanded] = useState(false)
   const result = useMemo(() => parseMillingGCode(program), [program])
   const total = result.steps.length
   const safeCurrent = Math.min(current, Math.max(0, total - 1))
@@ -201,7 +202,8 @@ export default function MillingTrainer() {
           <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
           <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
         </div>
-        <div className="milling-viewport">
+        <div className={expanded ? "milling-viewport expanded" : "milling-viewport"}>
+          <button type="button" className="milling-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
           <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
             <MillingScene point={point} segments={segments} />
           </Canvas>
