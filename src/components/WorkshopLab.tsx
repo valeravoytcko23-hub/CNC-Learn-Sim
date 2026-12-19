@@ -92,19 +92,17 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         </mesh>
       })}
       <mesh {...pick("stock")} geometry={stockGeometry} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>{mat("stock", stockMaterial.color, stock === 'plastic' ? 0.08 : 0.72, stock === 'plastic' ? 0.52 : 0.3)}</mesh>
-      {tailstock && <group position={[0, 0, length / 2 + 0.55]}>
+      {tailstock && <group position={[0, 0, length / 2 + 0.55]} onClick={event => { event.stopPropagation(); onSelectPart("tail") }}>
         <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.48, 0.6, 0.8, 32]} /><meshStandardMaterial color="#65727b" metalness={0.7} /></mesh>
         <mesh position={[0, 0, -0.48]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.16, 0.52, 24]} /><meshStandardMaterial color="#b5c0c6" metalness={0.85} /></mesh>
       </group>}
-      <group position={[toolX, radius + 0.16, 0.15]}>
-        <mesh position={[0.48, 0, 0]}><boxGeometry args={[1.05, 0.25, 0.42]} /><meshStandardMaterial color="#59656d" metalness={0.72} roughness={0.32} /></mesh>
-        <mesh position={[0, -0.08, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.55, 0.22, 0.36]} /><meshStandardMaterial color="#d18a42" metalness={0.72} /></mesh>
-        <mesh geometry={insertGeometry} position={[-0.26, -0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <meshStandardMaterial color="#e5d4a6" metalness={0.8} roughness={0.22} />
-        </mesh>
+      <group position={[toolX, radius + 0.16, 0.15]} onClick={event => { event.stopPropagation(); onSelectPart("tool") }}>
+        <mesh position={[0.48, 0, 0]}><boxGeometry args={[1.05, 0.25, 0.42]} />{mat("tool", "#59656d", 0.72, 0.32)}</mesh>
+        <mesh position={[0, -0.08, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.55, 0.22, 0.36]} />{mat("tool", "#d18a42", 0.72)}</mesh>
+        <mesh geometry={insertGeometry} position={[-0.26, -0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>{mat("tool", "#e5d4a6", 0.8, 0.22)}</mesh>
       </group>
-      {guard && <group position={[0, 0.95, 0]}>
-        <mesh position={[0, 0, 0]}><boxGeometry args={[5.4, 0.08, 1.8]} /><meshStandardMaterial color="#e6a64d" transparent opacity={0.2} metalness={0.25} roughness={0.2} /></mesh>
+      {guard && <group position={[0, 0.95, 0]} onClick={event => { event.stopPropagation(); onSelectPart("guard") }}>
+        <mesh position={[0, 0, 0]}><boxGeometry args={[5.4, 0.08, 1.8]} /><meshStandardMaterial color={selectedPart === "guard" ? "#ffc06b" : "#e6a64d"} transparent opacity={selectedPart === "guard" ? 0.48 : 0.2} metalness={0.25} roughness={0.2} /></mesh>
         <mesh position={[-2.65, -0.45, 0]}><boxGeometry args={[0.08, 0.9, 1.8]} /><meshStandardMaterial color="#e6a64d" transparent opacity={0.18} /></mesh>
       </group>}
       <OrbitControls makeDefault enablePan minDistance={4} maxDistance={14} minPolarAngle={0.2} maxPolarAngle={Math.PI * 0.88} />
