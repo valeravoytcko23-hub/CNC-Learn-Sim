@@ -19,20 +19,29 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
 } = {}) {
   const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
   const active = controlledActive ?? internalActive
+  const activeIndex = Math.max(0, parts.findIndex(item => item.id === active))
+  const part = parts[activeIndex]
   const selectPart = (id: (typeof parts)[number]['id']) => {
     setInternalActive(id)
     onSelect?.(id)
   }
-  const part = parts.find(item => item.id === active) ?? parts[0]
+  const movePart = (direction: -1 | 1) => {
+    const next = (activeIndex + direction + parts.length) % parts.length
+    selectPart(parts[next].id)
+  }
   return <section className="machine-parts">
-    <div className="machine-parts-heading"><span className="eyebrow">ИНТЕРАКТИВНЫЙ СПРАВОЧНИК</span><h3>Изучи узлы токарного станка</h3><p>Выбирай узел — разбирай его назначение, отличие от соседних элементов и проверяй себя.</p></div>
+    <div className="machine-parts-heading"><span className="eyebrow">ИНТЕРАКТИВНЫЙ СПРАВОЧНИК</span><h3>Изучи узлы токарного станка</h3><p>Выбирай узел на 3D-модели или проходи компоненты последовательно. Подсветка синхронизируется с моделью.</p></div>
+    <div className="machine-tour">
+      <div className="machine-tour-progress"><span>УЗЕЛ {String(activeIndex+1).padStart(2,'0')} / {String(parts.length).padStart(2,'0')}</span><div><i style={{width:`${(activeIndex+1)/parts.length*100}%`}}/></div></div>
+      <div className="machine-tour-controls"><button type="button" onClick={()=>movePart(-1)} aria-label="Предыдущий узел">← Назад</button><strong>{part.name}</strong><button type="button" onClick={()=>movePart(1)} aria-label="Следующий узел">Далее →</button></div>
+    </div>
     <div className="machine-parts-grid">
-      {parts.map(item => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => selectPart(item.id)} aria-pressed={active === item.id}>
-        <strong>{item.name}</strong><small>{item.short}</small>
+      {parts.map((item,i) => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => selectPart(item.id)} aria-pressed={active === item.id}>
+        <span className="machine-part-number">{String(i+1).padStart(2,'0')}</span><strong>{item.name}</strong><small>{item.short}</small>
       </button>)}
     </div>
     <article className="machine-part-detail" aria-live="polite">
-      <span className="eyebrow">ВЫБРАННЫЙ УЗЕЛ</span>
+      <span className="eyebrow">ВЫБРАННЫЙ УЗЕЛ · {String(activeIndex+1).padStart(2,'0')}</span>
       <h4>{part.name}</h4>
       <p>{part.detail}</p>
       <div className="machine-part-note"><b>Что важно запомнить</b><span>{part.why}</span></div>
