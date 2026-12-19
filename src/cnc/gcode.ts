@@ -99,7 +99,9 @@ export function parseGCode(program: string): ParseResult {
     let movement = false
     let failed = false
 
-    for (const word of words) {
+    // G-code words in a block are interpreted together; resolve modal state before coordinates/feed.
+    const orderedWords = [...words].sort((a, b) => Number(b.letter === 'G') - Number(a.letter === 'G'))
+    for (const word of orderedWords) {
       const { letter, value } = word
 
       if (!Number.isFinite(value)) {
