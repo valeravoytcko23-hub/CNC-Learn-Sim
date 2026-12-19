@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei'
 import './LessonScene3D.css'
 
 type Props = { kind: string; step: number }
@@ -77,16 +78,22 @@ function CheckScene({step}:{step:number}) {
   </group>
 }
 export default function LessonScene3D({kind,step}:Props) {
-  return <div className="lesson-scene-3d" role="img" aria-label="Интерактивная учебная 3D-сцена. Вращай модель жестом.">
-    <Canvas camera={{position:[4,3.2,5.2],fov:42}} dpr={[1,1.15]} frameloop="demand">
+  const [viewVersion,setViewVersion] = useState(0)
+  return <div className="lesson-scene-3d" aria-label="Интерактивная учебная 3D-сцена">
+    <Canvas key={`${kind}-${viewVersion}`} camera={{position:[4,3.2,5.2],fov:42}} dpr={[1,1.15]} frameloop="demand">
       <color attach="background" args={['#101a1f']}/>
-      <ambientLight intensity={1.25}/>
-      <directionalLight position={[4,6,5]} intensity={1.9}/>
-      <pointLight position={[-3,1,2]} intensity={.7} color="#77cbb6"/>
+      <hemisphereLight args={['#d9e9e7','#172126',1.05]}/>
+      <ambientLight intensity={.55}/>
+      <directionalLight position={[4,6,5]} intensity={2.1}/>
+      <pointLight position={[-3,1,2]} intensity={.75} color="#77cbb6"/>
       <gridHelper args={[7,14,'#344b50','#203238']}/>
       {kind==='model'?<MachineScene step={step}/>:kind==='tool'?<ToolScene step={step}/>:kind==='measure'?<MeasurementScene step={step}/>:kind==='milling-tool'?<MillingToolScene step={step}/>:kind==='axis'?<AxisScene step={step}/>:kind==='docs'?<DocumentScene step={step}/>:kind==='control'?<ControlScene step={step}/>:<CheckScene step={step}/>}
-      <OrbitControls makeDefault enablePan={false} minDistance={3.5} maxDistance={8} minPolarAngle={.45} maxPolarAngle={1.48} />
+      <OrbitControls key={kind} makeDefault enablePan={false} enableZoom minDistance={3.5} maxDistance={8} minPolarAngle={.45} maxPolarAngle={1.48} rotateSpeed={.68} zoomSpeed={.72} enableDamping dampingFactor={.09} />
+      <GizmoHelper alignment="bottom-right" margin={[42,42]}>
+        <GizmoViewport axisColors={['#e16a5a','#76c9a9','#7da8e8']} labelColor="#f0eee8" />
+      </GizmoHelper>
     </Canvas>
-    <span className="lesson-scene-hint">Проведи пальцем, чтобы повернуть · Учебная модель</span>
+    <button type="button" className="lesson-scene-reset" onClick={()=>setViewVersion(v=>v+1)} aria-label="Вернуть исходный ракурс">↺ Вид</button>
+    <span className="lesson-scene-hint">1 палец — вращение · 2 пальца — масштаб · Учебная модель</span>
   </div>
 }
