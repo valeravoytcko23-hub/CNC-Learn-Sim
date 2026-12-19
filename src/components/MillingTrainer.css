@@ -1,0 +1,172 @@
+.milling-trainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.milling-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.milling-heading h2 {
+  margin: 7px 0 0;
+  font-size: 19px;
+}
+
+.milling-status {
+  color: #7de4ae;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.milling-machine,
+.milling-playback {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12181b;
+}
+
+.milling-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.milling-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 68vw, 390px);
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid #34434a;
+  border-radius: 8px;
+  background: #101719;
+  touch-action: pan-y;
+}
+
+.milling-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.milling-hint {
+  position: absolute;
+  left: 9px;
+  bottom: 8px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  color: #aab7bb;
+  background: #101719c9;
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.milling-readout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #1b2529;
+}
+
+.milling-readout div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.milling-readout small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.milling-readout strong {
+  color: #7de4ae;
+  font-size: 16px;
+}
+
+.milling-playback {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  background: #151e22;
+}
+
+.milling-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.milling-actions button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #202b30;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.milling-actions button:disabled {
+  opacity: .35;
+}
+
+.milling-actions .milling-start {
+  border-color: #247e59;
+  background: #247e59;
+}
+
+.milling-progress-title,
+.milling-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #dce4e6;
+  font-size: 11px;
+}
+
+.milling-progress-title span,
+.milling-speed label {
+  color: var(--muted);
+}
+
+.milling-playback input[type="range"] {
+  width: 100%;
+  accent-color: #7de4ae;
+}
+
+.milling-step-note {
+  color: #7de4ae;
+  font-size: 12px;
+}
+
+.milling-speed select {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: white;
+  background: #202b30;
+}
+
+@media (max-width: 380px) {
+  .milling-actions {
+    gap: 4px;
+  }
+
+  .milling-actions button {
+    font-size: 9px;
+  }
+}
