@@ -110,21 +110,21 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
       </group>)}
       {/* Headstock casting */}
-      <group position={[-2.15, 0.08, -0.12]} {...pick('head')}>
+      <group position={[0, 0.08, -2.15]} {...pick('head')}>
         <mesh castShadow><boxGeometry args={[1.28, 1.2, 1.45]} />{material('head', '#59676e', 0.78, 0.3)}</mesh>
         <mesh position={[0, 0.63, 0.02]}><boxGeometry args={[1.05, 0.08, 1.16]} /><meshStandardMaterial color="#87949a" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0.67, 0.12, 0.12]}><boxGeometry args={[0.06, 0.64, 0.84]} /><meshStandardMaterial color="#253239" metalness={0.5} roughness={0.35} /></mesh>
         <mesh position={[-0.2, 0.1, -0.74]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 0.12, 48]} /><meshStandardMaterial color="#9ca9ad" metalness={0.9} roughness={0.2} /></mesh>
       </group>
       {/* Spindle nose, chuck body and stepped jaws */}
-      <group position={[-2.15, 0.08, -0.94]} {...pick('chuck')}>
+      <group position={[0, 0.08, -0.94]} {...pick('chuck')}>
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[radius * 1.52, radius * 1.52, 0.18, 64]} /><meshStandardMaterial color="#a6b0b4" metalness={0.92} roughness={0.2} /></mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.13]} castShadow><cylinderGeometry args={[radius * 1.38, radius * 1.38, 0.2, 64]} /><meshStandardMaterial color="#45535a" metalness={0.86} roughness={0.27} /></mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.245]}><cylinderGeometry args={[radius * 0.98, radius * 0.98, 0.055, 64]} /><meshStandardMaterial color="#c0c8c8" metalness={0.9} roughness={0.2} /></mesh>
       </group>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
-        return <group key={i} position={[-2.15 + Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78, -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
+        return <group key={i} position={[Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78, -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
           <mesh castShadow><boxGeometry args={[0.17, 0.23, 0.48]} />{material('jaws', '#aeb9bc', 0.9, 0.25)}</mesh>
           <mesh position={[0, 0, -0.19]}><boxGeometry args={[0.13, 0.16, 0.14]} /><meshStandardMaterial color="#56636a" metalness={0.8} /></mesh>
         </group>
@@ -146,7 +146,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[-0.32, -0.31, 0]}><cylinderGeometry args={[0.035, 0.035, 0.09, 12]} /><meshStandardMaterial color="#414b50" metalness={0.8} /></mesh>
       </group>
       {/* Tailstock body and quill */}
-      {tailstock && <group position={[-2.15, 0.08, length / 2 + 0.72]} {...pick('tail')}>
+      {tailstock && <group position={[0, 0.08, length / 2 + 0.72]} {...pick('tail')}>
         <mesh castShadow><boxGeometry args={[1.05, 0.94, 1.05]} /><meshStandardMaterial color="#596970" metalness={0.75} roughness={0.32} /></mesh>
         <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.88, 0.08, 0.88]} /><meshStandardMaterial color="#a0abad" metalness={0.8} /></mesh>
         <mesh position={[0, 0.02, -0.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 0.45, 32]} /><meshStandardMaterial color="#b6c0c2" metalness={0.9} roughness={0.22} /></mesh>
