@@ -27,7 +27,7 @@ function MillingScene({ point, segments }: {
       <fog attach="fog" args={['#0b1216', 12, 23]} />
       <ambientLight intensity={0.82} />
       <hemisphereLight args={['#dce8ed', '#202a30', 1.1]} />
-      <directionalLight position={[5, 9, 6]} intensity={2.3} />
+      <directionalLight position={[5, 9, 6]} intensity={2.3} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
       <pointLight position={[-4, 3, -3]} intensity={0.9} color="#ffb36a" />
       <pointLight position={[3, 2, 4]} intensity={0.5} color="#82aab7" />
       <Grid position={[0, -1.45, 0]} args={[16, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={18} infiniteGrid />
@@ -73,7 +73,7 @@ function MillingScene({ point, segments }: {
       <mesh position={[0, 2.65, -1.58]} castShadow><boxGeometry args={[4.5, 0.48, 0.5]} /><meshStandardMaterial color="#59686f" metalness={0.78} roughness={0.3} /></mesh>
       <mesh position={[0, 2.38, -1.25]}><boxGeometry args={[4.2, 0.08, 0.18]} /><meshStandardMaterial color="#aab6ba" metalness={0.9} roughness={0.2} /></mesh>
       {/* Tool head follows the parsed X/Y/Z coordinates in the educational scene */}
-      <group position={[point[0], point[1] + 0.4, point[2] - 0.78]}>
+      <group position={[point[0], point[1] + 0.4, point[2]]}>
         <mesh position={[0, 1.62, 0]} castShadow><boxGeometry args={[1.12, 0.56, 0.86]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
         <mesh position={[0, 1.12, 0]} castShadow><boxGeometry args={[0.82, 0.48, 0.72]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
         <mesh position={[0, 0.68, 0]} castShadow><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
