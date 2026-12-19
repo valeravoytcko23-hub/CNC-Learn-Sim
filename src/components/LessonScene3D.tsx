@@ -25,6 +25,24 @@ function ToolScene() {
     <mesh position={[-.9,-.35,0]}><boxGeometry args={[.48,.34,.48]}/><meshStandardMaterial color="#52666c" metalness={.6}/></mesh>
   </group>
 }
+function MeasurementScene() {
+  return <group>
+    <mesh position={[0,-.45,0]}><boxGeometry args={[2.8,.12,.34]}/><meshStandardMaterial color="#aebbb7" metalness={.7}/></mesh>
+    <mesh position={[-.9,.05,0]}><boxGeometry args={[.18,1.05,.42]}/><meshStandardMaterial color="#71868a" metalness={.65}/></mesh>
+    <mesh position={[.5,.18,0]}><boxGeometry args={[.12,.8,.42]}/><meshStandardMaterial color="#d3a66f" metalness={.55}/></mesh>
+    <mesh position={[.1,-.05,.23]}><boxGeometry args={[1.15,.06,.025]}/><meshStandardMaterial color="#e4d7b8"/></mesh>
+    {Array.from({length:9},(_,i)=><mesh key={i} position={[-.95+i*.23,-.33,.2]}><boxGeometry args={[.025,.12,.025]}/><meshStandardMaterial color="#263b40"/></mesh>)}
+    <mesh position={[0,.92,0]}><torusGeometry args={[.34,.07,10,28]}/><meshStandardMaterial color="#c7d0ca" metalness={.8}/></mesh>
+    <mesh position={[0,.92,0]}><cylinderGeometry args={[.23,.23,.13,32]}/><meshStandardMaterial color="#596d70" metalness={.65}/></mesh>
+  </group>
+}
+function MillingToolScene() {
+  return <group>
+    <mesh position={[0,.12,0]}><cylinderGeometry args={[.34,.34,1.5,32]}/><meshStandardMaterial color="#aebbb7" metalness={.82} roughness={.24}/></mesh>
+    {Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/4)*.33,-.18,Math.sin(i*Math.PI/4)*.33]} rotation={[0,0,(i%2?-.25:.25)]}><boxGeometry args={[.11,.8,.16]}/><meshStandardMaterial color="#d5a36d" metalness={.72}/></mesh>)}
+    <mesh position={[0,-.8,0]}><cylinderGeometry args={[.42,.3,.22,32]}/><meshStandardMaterial color="#d5a36d" metalness={.72}/></mesh>
+  </group>
+}
 function AxisScene({step}:{step:number}) {
   return <group>
     <mesh position={[0,-.48,0]}><boxGeometry args={[2.8,.12,2.8]}/><meshStandardMaterial color="#3c5056" metalness={.3}/></mesh>
@@ -65,7 +83,7 @@ export default function LessonScene3D({kind,step}:Props) {
       <directionalLight position={[4,6,5]} intensity={2.1} castShadow shadow-mapSize={[512,512]}/>
       <pointLight position={[-3,1,2]} intensity={.7} color="#77cbb6"/>
       <gridHelper args={[7,14,'#344b50','#203238']}/>
-      {kind==='model'?<MachineScene/>:kind==='tool'?<ToolScene/>:kind==='axis'?<AxisScene step={step}/>:kind==='docs'?<DocumentScene/>:kind==='control'?<ControlScene/>:<CheckScene/>}
+      {kind==='model'?<MachineScene/>:kind==='tool'?<ToolScene/>:kind==='measure'?<MeasurementScene/>:kind==='milling-tool'?<MillingToolScene/>:kind==='axis'?<AxisScene step={step}/>:kind==='docs'?<DocumentScene/>:kind==='control'?<ControlScene/>:<CheckScene/>}
       <OrbitControls makeDefault enablePan={false} minDistance={3.5} maxDistance={8} minPolarAngle={.45} maxPolarAngle={1.48} />
     </Canvas>
     <span className="lesson-scene-hint">Проведи пальцем, чтобы повернуть · Учебная модель</span>
