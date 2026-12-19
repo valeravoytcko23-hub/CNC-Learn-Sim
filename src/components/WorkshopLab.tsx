@@ -4,6 +4,7 @@ import { Grid, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
 import MachineParts from './MachineParts'
+import ToolGuide from './ToolGuide'
 
 type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
@@ -130,12 +131,13 @@ export default function WorkshopLab() {
       </div>
       <p className="lab-lead">Собирай учебную конфигурацию, вращай модель, сравнивай геометрию и запоминай назначение каждой детали. Настройки сохраняются на телефоне.</p>
       <div className="lab-viewport">
-        <Canvas camera={{ position: [7.2, 4.6, 7.8], fov: 42 }} dpr={[1, 2]}>
+        <Canvas camera={{ position: [7.2, 4.6, 7.8], fov: 42 }} dpr={[1, 1.5]}>
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} />
         </Canvas>
         <span className="lab-viewport-note">Поверни модель пальцем · Масштабируй двумя пальцами</span>
       </div>
       <MachineParts />
+      <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
         <button className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')}>Резцы и заготовки</button>
         <button className={tab === 'machine' ? 'active' : ''} onClick={() => setTab('machine')}>Модель станка</button>
