@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { parseGCode } from '../cnc/gcode'
 import './LatheTrainer.css'
 
@@ -14,8 +14,30 @@ M30
 %`
 
 export default function LatheTrainer() {
-  const [program, setProgram] = useState(example)
-  const [current, setCurrent] = useState(0)
+  const [program, setProgram] = useState(() => {
+    try {
+      return localStorage.getItem('cnc-learn-sim:lathe-program') ?? example
+    } catch {
+      return example
+    }
+  })
+  const [current, setCurrent] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('cnc-learn-sim:lathe-step') ?? 0)
+      return Number.isFinite(saved) && saved >= 0 ? saved : 0
+    } catch {
+      return 0
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cnc-learn-sim:lathe-program', program)
+      localStorage.setItem('cnc-learn-sim:lathe-step', String(current))
+    } catch {
+      // Keep the trainer usable when persistent storage is unavailable.
+    }
+  }, [program, current])
 
   const result = useMemo(() => parseGCode(program), [program])
   const total = result.steps.length
