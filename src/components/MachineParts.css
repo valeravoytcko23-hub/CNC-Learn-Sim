@@ -74,3 +74,15 @@
 .machine-part-links button:focus-visible{outline:2px solid #ffe0b7;outline-offset:3px}
 @media(max-width:380px){.machine-part-links button{flex:1 1 calc(50% - 7px);text-align:left}}
 @media(prefers-reduced-motion:reduce){.diagram-node.selected,.diagram-node.related{animation:none!important;transition:none!important}}
+
+
+/* Touch-friendly answer choices for the component knowledge check. */
+.machine-part-quiz{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
+.machine-part-quiz button{min-height:44px;padding:10px 12px;border:1px solid #46565d;border-radius:10px;background:#182329;color:#d6e0e3;text-align:left;font-size:11px;line-height:1.45;touch-action:manipulation}
+.machine-part-quiz button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.machine-part-quiz button.correct{border-color:#5d9e82;background:#1d382e;color:#c5f0dc}
+.machine-part-quiz button.incorrect{border-color:#b36c58;background:#39241f;color:#ffd0c3}
+.quiz-feedback{margin:8px 0 0;font-size:11px;line-height:1.5}
+.quiz-feedback.correct{color:#a9e0c4}
+.quiz-feedback.incorrect{color:#f0b7a6}
+@media(prefers-reduced-motion:reduce){.machine-part-quiz button{transition:none}}
