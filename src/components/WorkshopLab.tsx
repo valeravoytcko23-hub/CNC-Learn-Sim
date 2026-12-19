@@ -129,7 +129,10 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         {marker('bed', 'Станина', [0, -0.08, 1.35])}
         {marker('head', 'Бабка', [0, 1.02, -2.05])}
         {marker('chuck', 'Патрон', [0, 0.92, -0.78])}
+        {marker('jaws', 'Кулачки', [0, 0.72, -1.18])}
+        {marker('stock', 'Заготовка', [-1.85, 0.78, 0.95])}
         {marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
+        {marker('tool', 'Резцедержатель', [toolX, 1.02, 0.28])}
         {tailstock && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
         {guard && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
         {marker('control', 'Пульт', [3.18, 0.92, -0.35])}
