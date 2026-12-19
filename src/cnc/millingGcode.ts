@@ -79,7 +79,9 @@ export function parseMillingGCode(program: string): MillingParseResult {
     let movement = false
     let failed = false
 
-    for (const { letter, value } of words) {
+    // Resolve modal state before coordinates/feed so word order within a block is immaterial.
+    const orderedWords = [...words].sort((a, b) => Number(b.letter === 'G') - Number(a.letter === 'G'))
+    for (const { letter, value } of orderedWords) {
       if (!Number.isFinite(value)) {
         failed = true
         break
