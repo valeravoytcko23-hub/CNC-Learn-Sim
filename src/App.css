@@ -838,3 +838,18 @@ button.workshop-card:focus-visible {
 .achievement-icon{font-size:21px}
 .achievement-card strong{display:block;font-size:10px}
 .achievement-card small{display:block;margin-top:4px;color:var(--muted);font-size:8px}
+
+
+/* Unified learning level and responsive progress cards */
+.stats-grid:not(.profile-stats) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.level-card { margin-top: 15px; padding: 17px; border: 1px solid #59432e; border-radius: 12px; background: linear-gradient(135deg, #2a211a, #17191c 78%); }
+.level-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.level-card-top h3 { margin: 5px 0 0; font-size: 20px; }
+.level-card-top > strong { color: var(--orange-light); font-size: 15px; }
+.level-progress { height: 7px; overflow: hidden; margin-top: 15px; border-radius: 9px; background: #35383b; }
+.level-progress span { display: block; height: 100%; border-radius: inherit; background: var(--orange); transition: width .2s ease; }
+.level-caption { margin-top: 8px; color: var(--muted); font-size: 10px; }
+@media (max-width: 480px) {
+  .stats-grid:not(.profile-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
