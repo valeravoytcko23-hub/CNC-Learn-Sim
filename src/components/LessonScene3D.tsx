@@ -57,7 +57,7 @@ function AxisScene({step}:{step:number}) {
 function DocumentScene({step}:{step:number}) {
   return <group rotation={[-.12,.15,-.12]}>
     <mesh position={[0,-.1,-.16]}><boxGeometry args={[2.2,2.7,.08]}/><meshStandardMaterial color="#d7d0bd" roughness={.8}/></mesh>
-    {[.7,.35,0,-.35,-.7].map((y,i)=><mesh key={i} position={[-.12,y,-.105]}><boxGeometry args={[i===1?1.35:1.72,.045,.018]}/><meshStandardMaterial color="#6e7774"/></mesh>)}
+    {[.7,.35,0,-.35,-.7].map((y,i)=><mesh key={i} position={[-.12,y,-.105]}><boxGeometry args={[i===1?1.35:1.72,.045,.018]}/><meshStandardMaterial color="#6e7774" emissive="#d4a36f" emissiveIntensity={step===i%4?0.8:0.03}/></mesh>)}
     <mesh position={[.62,-.72,-.09]}><torusGeometry args={[.2,.035,8,32]}/><meshStandardMaterial color="#6da58a" metalness={.2} emissive="#6da58a" emissiveIntensity={step===3?0.8:0.08}/></mesh>
   </group>
 }
@@ -84,7 +84,7 @@ export default function LessonScene3D({kind,step}:Props) {
       <directionalLight position={[4,6,5]} intensity={1.9}/>
       <pointLight position={[-3,1,2]} intensity={.7} color="#77cbb6"/>
       <gridHelper args={[7,14,'#344b50','#203238']}/>
-      {kind==='model'?<MachineScene step={step}/>:kind==='tool'?<ToolScene step={step}/>:kind==='measure'?<MeasurementScene step={step}/>:kind==='milling-tool'?<MillingToolScene step={step}/>:kind==='axis'?<AxisScene step={step}/>:kind==='docs'?<DocumentScene step={step}/>:kind==='control'?<ControlScene step={step}/>:<CheckScene step={step}/ >}
+      {kind==='model'?<MachineScene step={step}/>:kind==='tool'?<ToolScene step={step}/>:kind==='measure'?<MeasurementScene step={step}/>:kind==='milling-tool'?<MillingToolScene step={step}/>:kind==='axis'?<AxisScene step={step}/>:kind==='docs'?<DocumentScene step={step}/>:kind==='control'?<ControlScene step={step}/>:<CheckScene step={step}/>}
       <OrbitControls makeDefault enablePan={false} minDistance={3.5} maxDistance={8} minPolarAngle={.45} maxPolarAngle={1.48} />
     </Canvas>
     <span className="lesson-scene-hint">Проведи пальцем, чтобы повернуть · Учебная модель</span>
