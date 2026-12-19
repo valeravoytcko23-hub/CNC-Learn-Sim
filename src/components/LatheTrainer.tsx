@@ -37,6 +37,7 @@ function Workpiece({ profile }: { profile: Vector2[] }) {
 function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) {
   const toolAxis = Math.max(-2.7, Math.min(2.8, -step.z * 0.12))
   const toolRadius = Math.max(0.12, Math.min(2.2, step.x * 0.03))
+  const toolPostHeight = toolRadius + 1.72
 
   return (
     <>
@@ -90,12 +91,13 @@ function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) 
         <mesh position={[-0.62, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.18, 0.18, 0.5, 32]} /><meshStandardMaterial color="#c0c9ca" metalness={0.92} roughness={0.2} /></mesh>
         <mesh position={[-0.91, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><coneGeometry args={[0.13, 0.28, 24]} /><meshStandardMaterial color="#d3dada" metalness={0.9} /></mesh>
       </group>
-      {/* Cross slide and tool post */}
+      {/* Cross slide, adjustable tool post and holder support */}
       <group position={[toolAxis, -1.72, 0]}>
         <mesh castShadow><boxGeometry args={[1.3, 0.36, 1.25]} /><meshStandardMaterial color="#68767c" metalness={0.82} roughness={0.3} /></mesh>
         <mesh position={[0, 0.24, 0]}><boxGeometry args={[0.92, 0.14, 0.9]} /><meshStandardMaterial color="#a0abad" metalness={0.88} roughness={0.23} /></mesh>
         <mesh position={[0, 0.42, 0]}><boxGeometry args={[0.68, 0.24, 0.68]} /><meshStandardMaterial color="#424f55" metalness={0.8} roughness={0.28} /></mesh>
-        <mesh position={[0, 0.58, 0]} rotation={[0, 0, 0.08]}><boxGeometry args={[0.56, 0.16, 0.42]} /><meshStandardMaterial color="#d29a4d" metalness={0.8} roughness={0.25} /></mesh>
+        <mesh position={[0, toolPostHeight / 2 - 0.12, 0]} castShadow><boxGeometry args={[0.34, toolPostHeight, 0.42]} /><meshStandardMaterial color="#69767b" metalness={0.84} roughness={0.27} /></mesh>
+        <mesh position={[0, toolPostHeight - 0.12, 0]} rotation={[0, 0, 0.08]}><boxGeometry args={[0.56, 0.16, 0.42]} /><meshStandardMaterial color="#d29a4d" metalness={0.8} roughness={0.25} /></mesh>
       </group>
       <group position={[toolAxis, toolRadius + 0.48, 0]}>
         <mesh position={[0, 0.22, 0]} castShadow><boxGeometry args={[0.86, 0.22, 0.32]} /><meshStandardMaterial color="#4b5960" metalness={0.8} roughness={0.3} /></mesh>
