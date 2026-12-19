@@ -86,7 +86,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <fog attach="fog" args={['#0b1216', 12, 24]} />
       <ambientLight intensity={0.85} />
       <hemisphereLight args={['#d9e7ef', '#253039', 1.05]} />
-      <directionalLight position={[5, 9, 6]} intensity={2.25} />
+      <directionalLight position={[5, 9, 6]} intensity={2.25} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
       <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
