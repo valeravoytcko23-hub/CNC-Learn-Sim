@@ -53,7 +53,7 @@ export default function ToolGuide() {
       <h4>{question.question}</h4>
       <div className="tool-quiz-options">{question.options.map((option, index) => <button key={option} disabled={selected !== undefined} className={selected === index ? (index === question.correct ? 'correct' : 'incorrect') : selected !== undefined && index === question.correct ? 'correct' : ''} onClick={() => setAnswers(current => ({ ...current, [questionIndex]: index }))}>{option}</button>)}</div>
       {selected !== undefined && <div className="tool-quiz-feedback"><b>{selected === question.correct ? 'Верно' : 'Разберём ошибку'}</b><p>{question.explanation}</p><button onClick={() => { if (questionIndex === questions.length - 1) { setAnswers({}); setQuestionIndex(0) } else { setQuestionIndex(index => index + 1) } }}>{questionIndex === questions.length - 1 ? 'Повторить сначала' : 'Следующий вопрос'}</button></div>}
-      {done && <div className="tool-quiz-complete">Все три вопроса пройдены. Можно повторить их ещё раз для закрепления.</div>}
+      {done && <div className="tool-quiz-complete">Все три вопроса отвечены. Верных ответов: {correctCount} из {questions.length}. Можно повторить тест для закрепления.</div>}
     </div>
     <p className="tool-guide-footnote">Это справочник для обучения терминологии. Он не подбирает реальный инструмент и не заменяет каталоги изготовителей, техническую документацию и обучение под руководством специалиста.</p>
   </section>
