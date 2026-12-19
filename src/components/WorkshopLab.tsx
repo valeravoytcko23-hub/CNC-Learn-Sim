@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, OrbitControls } from '@react-three/drei'
-import { BoxGeometry, CylinderGeometry } from 'three'
+import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
 
 type InsertShape = 'triangle' | 'square' | 'diamond' | 'round'
@@ -90,10 +90,10 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
 }
 
 export default function WorkshopLab() {
-  const [shape, setShape] = useState<InsertShape>(() => (localStorage.getItem('cnc-lab:shape') as InsertShape) || 'triangle')
-  const [kind, setKind] = useState<ToolKind>(() => (localStorage.getItem('cnc-lab:kind') as ToolKind) || 'turning')
-  const [stock, setStock] = useState<Stock>(() => (localStorage.getItem('cnc-lab:stock') as Stock) || 'steel')
-  const [size, setSize] = useState<MachineSize>(() => (localStorage.getItem('cnc-lab:size') as MachineSize) || 'standard')
+  const [shape, setShape] = useState<InsertShape>(() => { try { return (localStorage.getItem('cnc-lab:shape') as InsertShape) || 'triangle' } catch { return 'triangle' } })
+  const [kind, setKind] = useState<ToolKind>(() => { try { return (localStorage.getItem('cnc-lab:kind') as ToolKind) || 'turning' } catch { return 'turning' } })
+  const [stock, setStock] = useState<Stock>(() => { try { return (localStorage.getItem('cnc-lab:stock') as Stock) || 'steel' } catch { return 'steel' } })
+  const [size, setSize] = useState<MachineSize>(() => { try { return (localStorage.getItem('cnc-lab:size') as MachineSize) || 'standard' } catch { return 'standard' } })
   const [guard, setGuard] = useState(true)
   const [tailstock, setTailstock] = useState(true)
   const [jaws, setJaws] = useState<3 | 4>(3)
