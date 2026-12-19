@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, OrbitControls } from '@react-three/drei'
 import { LatheGeometry, Vector2 } from 'three'
 import { parseGCode } from '../cnc/gcode'
+import GCodeDiagnostics from './GCodeDiagnostics'
 import './LatheTrainer.css'
 
 const example = `%
@@ -94,6 +95,7 @@ export default function LatheTrainer() {
       return 0
     }
   })
+  const editorRef = useRef<HTMLTextAreaElement>(null)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
 
@@ -192,6 +194,17 @@ export default function LatheTrainer() {
     ]
   }, [result.steps, safeCurrent])
 
+  const jumpToLine = (line: number) => {
+    const editor = editorRef.current
+    if (!editor) return
+    const lines = program.split(/\r?\n/)
+    const start = lines.slice(0, line - 1).reduce((total, item) => total + item.length + 1, 0)
+    const end = start + (lines[line - 1]?.length ?? 0)
+    editor.focus()
+    editor.setSelectionRange(start, end)
+    editor.scrollTop = Math.max(0, (line - 1) * 23)
+  }
+
   const updateProgram = (value: string) => {
     setProgram(value)
     setCurrent(0)
@@ -281,6 +294,7 @@ export default function LatheTrainer() {
         <span>{total} шагов</span>
       </div>
       <textarea
+        ref={editorRef}
         className="gcode-editor"
         spellCheck={false}
         value={program}
@@ -295,12 +309,11 @@ export default function LatheTrainer() {
         <small>Строка программы: {step?.line ?? '—'}</small>
       </div>
 
-      <div className="diagnostics">
-        <strong>Диагностика: {result.errors.length ? `ошибок: ${result.errors.length}` : 'ошибок не обнаружено'}</strong>
-        {result.errors.length === 0
-          ? <p>Команды распознаны в рамках учебного набора.</p>
-          : result.errors.map((error, index) => <p key={index}>{error}</p>)}
-      </div>
+      <GCodeDiagnostics
+        errors={result.errors}
+        onJumpToLine={jumpToLine}
+        successText="Команды распознаны в рамках учебного набора."
+      />
 
       <div className="notice-card">
         <span>ⓘ</span>
