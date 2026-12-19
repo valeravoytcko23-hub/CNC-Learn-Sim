@@ -223,7 +223,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} />
+          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
           <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
