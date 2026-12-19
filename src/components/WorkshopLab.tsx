@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
@@ -70,6 +70,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
     return geo
   }, [shape])
   const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 96), [radius, length])
+  useEffect(() => () => { insertGeometry.dispose(); stockGeometry.dispose() }, [insertGeometry, stockGeometry])
   const stockMaterial = stockInfo[stock]
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
