@@ -1,0 +1,16 @@
+.machine-parts{display:flex;flex-direction:column;gap:12px}
+.machine-parts-heading h3{font-size:15px;margin:6px 0}
+.machine-parts-heading p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.machine-parts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.machine-part{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:58px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#192126;color:var(--text);text-align:left}
+.machine-part.active{border-color:#d58b48;background:#30251c}
+.machine-part strong{font-size:11px}
+.machine-part small{font-size:9px;color:var(--muted)}
+.machine-part-detail{padding:14px;border:1px solid #59432e;border-radius:10px;background:#211e1a}
+.machine-part-detail h4{font-size:16px;margin:6px 0}
+.machine-part-detail>p,.machine-part-note span,.machine-part-check span{display:block;font-size:11px;line-height:1.7;color:#c2c9cd}
+.machine-part-note,.machine-part-check{display:flex;flex-direction:column;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #4a3b2d}
+.machine-part-note b,.machine-part-check b{font-size:10px;color:#f2c18d}
+.machine-part-check details{margin-top:5px;font-size:11px;color:#f2c18d}
+.machine-part-check summary{width:max-content;cursor:pointer;padding:6px 0}
+.machine-part-check details p{margin:5px 0 0;color:#d4dbdf;line-height:1.6}
