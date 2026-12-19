@@ -14,6 +14,20 @@ const parts = [
   { id: 'control', name: 'Пульт управления', short: 'Интерфейс оператора', detail: 'Пульт объединяет экран и органы интерфейса, через которые оператор получает сведения о состоянии системы и взаимодействует с управлением. Расположение и функции зависят от производителя и модели.', why: 'Экран, кнопки и индикаторы — части интерфейса. Эта модель показывает только условный внешний вид, а не рабочую систему управления.', check: 'Что показывает экран пульта?', answer: 'Информацию о состоянии и выбранном режиме системы; конкретный набор данных зависит от модели.' },
 ] as const
 
+type PartId = (typeof parts)[number]['id']
+const partConnections: Record<PartId, { relation: string; related: PartId[]; distinction: string }> = {
+  bed: { relation: 'Станина служит общей базой: на ней расположены бабка, направляющие и подвижные узлы.', related: ['head', 'carriage', 'tail'], distinction: 'Станина — несущая основа, а направляющие — её функциональные поверхности или отдельные элементы конструкции.' },
+  head: { relation: 'Шпиндельная бабка содержит шпиндельный узел; с его передней частью соединяется оснастка.', related: ['chuck', 'bed', 'control'], distinction: 'Шпиндель — часть станка. Патрон — отдельная оснастка, установленная на шпиндельный интерфейс.' },
+  chuck: { relation: 'Патрон устанавливается на шпиндель и удерживает заготовку посредством кулачков или другого зажимного механизма.', related: ['head', 'jaws', 'stock'], distinction: 'Патрон — весь зажимной механизм; кулачки — только его контактные элементы.' },
+  jaws: { relation: 'Кулачки являются частью патрона и взаимодействуют с поверхностью заготовки.', related: ['chuck', 'stock'], distinction: 'Кулачки не являются самостоятельным зажимным устройством.' },
+  stock: { relation: 'Заготовка находится в рабочей зоне и связана с оснасткой, инструментальной системой и контролем результата.', related: ['chuck', 'jaws', 'tool', 'guard'], distinction: 'Заготовка — исходный материал; деталь — результат изготовления.' },
+  carriage: { relation: 'Суппорт перемещается по направляющим станины и несёт инструментальную систему.', related: ['bed', 'tool', 'control'], distinction: 'Суппорт — перемещаемый узел станка; резцедержатель — часть инструментальной сборки.' },
+  tool: { relation: 'Резцедержатель связывает суппорт с инструментальной сборкой; режущая пластина — лишь её рабочий элемент.', related: ['carriage', 'stock', 'control'], distinction: 'Державка, резцедержатель и сменная пластина — разные элементы, а не одно и то же.' },
+  tail: { relation: 'Задняя бабка расположена на станине напротив шпиндельной бабки; её назначение зависит от конструкции и задачи.', related: ['bed', 'head', 'stock'], distinction: 'Задняя бабка не является обязательным узлом каждого токарного станка.' },
+  guard: { relation: 'Ограждение отделяет рабочую зону от оператора и может быть связано с защитными блокировками.', related: ['stock', 'control'], distinction: 'Ограждение — элемент системы безопасности, а не декоративная крышка.' },
+  control: { relation: 'Пульт отображает состояние системы и служит интерфейсом взаимодействия; он связан с приводами и датчиками станка.', related: ['head', 'carriage', 'guard'], distinction: 'Пульт — интерфейс оператора, а не сам механизм перемещения или вращения.' },
+}
+
 export default function MachineParts({ active: controlledActive, onSelect }: {
   active?: (typeof parts)[number]['id']
   onSelect?: (id: (typeof parts)[number]['id']) => void
@@ -60,7 +74,22 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
     <article className="machine-part-detail" aria-live="polite">
       <span className="eyebrow">ВЫБРАННЫЙ УЗЕЛ · {String(activeIndex+1).padStart(2,'0')}</span>
       <h4>{part.name}</h4>
+      <div className={`part-motion-scene motion-${part.id}`} role="img" aria-label={`Учебная анимационная схема: ${part.name}`}>
+        <div className="part-motion-machine">
+          <span className="motion-bed" /><span className="motion-head" /><span className="motion-chuck" /><span className="motion-stock" /><span className="motion-carriage" /><span className="motion-tool" /><span className="motion-tail" /><span className="motion-guard" /><span className="motion-control" />
+          <i className="motion-flow" /><i className="motion-pulse" />
+        </div>
+        <div className="part-motion-caption"><b>Как связан узел с системой</b><span>{partConnections[part.id].relation}</span></div>
+      </div>
       <p>{part.detail}</p>
+      <div className="machine-part-links">
+        <b>Связанные компоненты</b>
+        <div>{partConnections[part.id].related.map(id => {
+          const related = parts.find(item => item.id === id)!
+          return <button type="button" key={id} onClick={() => selectPart(id)}>{related.name} <span>→</span></button>
+        })}</div>
+      </div>
+      <div className="machine-part-distinction"><b>Не перепутай</b><span>{partConnections[part.id].distinction}</span></div>
       <div className="machine-part-note"><b>Что важно запомнить</b><span>{part.why}</span></div>
       <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><details><summary>Показать ответ</summary><p>{part.answer}</p></details></div>
     </article>
