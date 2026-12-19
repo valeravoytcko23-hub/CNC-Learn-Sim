@@ -1,13 +1,12 @@
-/* Global reset and Android/WebView-friendly defaults.
-   The visual theme is owned by App.css; this file must not override it. */
+/* Single source of truth for global Android/WebView defaults. */
 :root {
-  font-family: Arial, sans-serif;
+  font-family: Inter, Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: dark;
-  background: #0c0e11;
+  background: #090d10;
   font-weight: 400;
 }
 
@@ -18,20 +17,23 @@
 }
 
 html {
+  width: 100%;
   min-width: 320px;
   min-height: 100%;
-  background: #0c0e11;
+  background: #090d10;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: contain;
 }
 
 body {
+  width: 100%;
   min-width: 320px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  overscroll-behavior-y: none;
+  background: #090d10;
+  overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -50,8 +52,8 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #ff9b43;
-  outline-offset: 3px;
+  outline: 2px solid #ffc27d;
+  outline-offset: 2px;
 }
 
 #root {
@@ -61,18 +63,6 @@ select:focus-visible {
 }
 
 ::selection {
-  color: #0c0e11;
-  background: #ffb36b;
+  color: #101416;
+  background: #ffc27d;
 }
-
-
-/* Native-feeling Android defaults */
-:root{font-family:Inter,Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:dark;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-html{width:100%;min-height:100%;background:#090d10;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
-body{width:100%;min-width:320px;min-height:100vh;min-height:100dvh;margin:0;background:#090d10;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
-button,input,textarea,select{font:inherit}
-button{touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
-#root{min-height:100vh;min-height:100dvh;isolation:isolate}
-::selection{color:#101416;background:#ffc27d}
-
