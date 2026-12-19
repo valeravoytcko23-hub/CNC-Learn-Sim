@@ -1,0 +1,160 @@
+.lathe-trainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.trainer-heading,
+.editor-heading,
+.trainer-controls,
+.machine-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trainer-heading h2 {
+  margin: 7px 0 0;
+  font-size: 19px;
+}
+
+.trainer-status {
+  color: #7de4ae;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.trainer-machine {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12181b;
+}
+
+.machine-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lathe-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 10px;
+  border: 1px solid #34434a;
+  border-radius: 6px;
+  background: #101719;
+}
+
+.machine-readout {
+  margin-top: 12px;
+  padding: 10px;
+  background: #1b2529;
+  border-radius: 8px;
+}
+
+.machine-readout div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.machine-readout small,
+.machine-readout.secondary {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.machine-readout strong {
+  color: #7de4ae;
+  font-size: 16px;
+}
+
+.machine-readout.secondary {
+  flex-wrap: wrap;
+  font-size: 9px;
+}
+
+.editor-heading {
+  font-size: 13px;
+}
+
+.editor-heading span {
+  color: var(--muted);
+}
+
+.gcode-editor {
+  width: 100%;
+  min-height: 205px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 13px;
+  color: #a5edc4;
+  background: #101719;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 13px/1.8 monospace;
+  outline: none;
+  tab-size: 2;
+}
+
+.gcode-editor:focus {
+  border-color: #7de4ae;
+}
+
+.trainer-controls button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #202b30;
+  color: white;
+  font-size: 11px;
+}
+
+.trainer-controls button:disabled {
+  opacity: .35;
+}
+
+.trainer-controls .trainer-next {
+  background: #247e59;
+  border-color: #247e59;
+}
+
+.step-info,
+.diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #151e22;
+  font-size: 12px;
+}
+
+.step-info span {
+  color: #7de4ae;
+}
+
+.step-info code {
+  color: #d9e9e1;
+  overflow-wrap: anywhere;
+}
+
+.step-info small {
+  color: var(--muted);
+}
+
+.diagnostics p {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.diagnostics strong {
+  color: #7de4ae;
+}
