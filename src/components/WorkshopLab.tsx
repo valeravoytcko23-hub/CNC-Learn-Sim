@@ -13,6 +13,10 @@ type MachineSize = 'compact' | 'standard' | 'large'
 type MachineView = 'iso' | 'front' | 'top'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
+const focusTargets: Record<MachinePartId, [number, number, number]> = {
+  bed: [0, -0.15, 0.5], head: [0, 0.15, -2.05], chuck: [0, 0.12, -1.1], jaws: [0, 0.1, -1.18], stock: [-1.7, 0.08, 0.6], carriage: [0.9, 0.05, 0.25], tool: [1.1, 0.45, 0.25], tail: [0, 0.1, 3.1], guard: [0, 0.95, 0.05], control: [2.9, 0.25, -0.35],
+}
+
 
 function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -57,7 +61,7 @@ const stockInfo: Record<Stock, { name: string; color: string; note: string }> = 
 
 function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
-  selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void
+  selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean
 }) {
   const dimensions = size === 'compact' ? [5.8, 1.25, 1.7] : size === 'large' ? [8.4, 1.8, 2.3] : [7, 1.5, 2]
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
@@ -105,14 +109,16 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
-      {/* Floating touch labels make important machine zones discoverable */}
-      {marker('bed', 'Станина', [0, -0.08, 1.35])}
-      {marker('head', 'Бабка', [0, 1.02, -2.05])}
-      {marker('chuck', 'Патрон', [0, 0.92, -0.78])}
-      {marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
-      {tailstock && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
-      {guard && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
-      {marker('control', 'Пульт', [3.18, 0.92, -0.35])}
+      {/* Floating touch labels can be hidden when they overlap the model on a small screen. */}
+      {showMarkers && <>
+        {marker('bed', 'Станина', [0, -0.08, 1.35])}
+        {marker('head', 'Бабка', [0, 1.02, -2.05])}
+        {marker('chuck', 'Патрон', [0, 0.92, -0.78])}
+        {marker('carriage', 'Суппорт', [toolX + 0.25, 0.66, 0.35])}
+        {tailstock && marker('tail', 'Задняя бабка', [0, 1.05, length / 2 + 0.72])}
+        {guard && marker('guard', 'Ограждение', [2.55, 1.65, 0.45])}
+        {marker('control', 'Пульт', [3.18, 0.92, -0.35])}
+      </>}
 
       {/* Lower cabinet and chip tray */}
       <mesh position={[0, -0.92, 0]} castShadow receiveShadow {...pick('bed')}>
@@ -226,7 +232,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       </group>
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
         enablePan minDistance={5.2} maxDistance={13.5} minPolarAngle={0.32} maxPolarAngle={Math.PI * 0.78}
-        target={[0, 0.1, 0]} />
+        target={focusTargets[selectedPart]} />
     </>
   )
 }
@@ -243,6 +249,7 @@ export default function WorkshopLab() {
   const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
   const [expanded, setExpanded] = useState(false)
+  const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
@@ -259,11 +266,12 @@ export default function WorkshopLab() {
         <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
         <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
         <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} />
+        <Canvas key={`${view}-${selectedPart}`} camera={{ position: view === 'front' ? [focusTargets[selectedPart][0], focusTargets[selectedPart][1] + 2.2, focusTargets[selectedPart][2] + 9] : view === 'top' ? [focusTargets[selectedPart][0], focusTargets[selectedPart][1] + 9, focusTargets[selectedPart][2] + 0.02] : [focusTargets[selectedPart][0] + 7.2, focusTargets[selectedPart][1] + 4.6, focusTargets[selectedPart][2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
       </div>
