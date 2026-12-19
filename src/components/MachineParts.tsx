@@ -45,7 +45,7 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
     selectPart(parts[next].id)
   }
   return <section className="machine-parts">
-    <div className="machine-parts-heading"><span className="eyebrow">ИНТЕРАКТИВНЫЙ СПРАВОЧНИК</span><h3>Изучи узлы токарного станка</h3><p>Выбирай узел на 3D-модели или проходи компоненты последовательно. Подсветка синхронизируется с моделью.</p></div>
+    <div className="machine-parts-heading"><span className="eyebrow">ИНТЕРАКТИВНЫЙ СПРАВОЧНИК</span><h3>Изучи узлы токарного станка</h3><p>Выбирай узел прямо на 3D-модели, на схеме или в списке. Все три способа синхронизированы; можно проходить компоненты последовательно.</p></div>
     <div className="machine-tour">
       <div className="machine-tour-progress"><span>УЗЕЛ {String(activeIndex+1).padStart(2,'0')} / {String(parts.length).padStart(2,'0')}</span><div><i style={{width:`${(activeIndex+1)/parts.length*100}%`}}/></div></div>
       <div className="machine-tour-controls"><button type="button" onClick={()=>movePart(-1)} aria-label="Предыдущий узел">← Назад</button><strong>{part.name}</strong><button type="button" onClick={()=>movePart(1)} aria-label="Следующий узел">Далее →</button></div>
