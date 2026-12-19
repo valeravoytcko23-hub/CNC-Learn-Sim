@@ -1,16 +1,97 @@
 import { useState } from 'react'
 
-type Task = { id: string; category: string; question: string; options: string[]; correct: number; explanation: string }
+type Task = {
+  id: string
+  category: string
+  program: string
+  prompt: string
+  question: string
+  options: string[]
+  correct: number
+  explanation: string
+}
 
 const tasks: Task[] = [
-  { id: 'read-01', category: 'Чтение G-кода', question: 'Какое движение обозначает G00 в учебном наборе?', options: ['Быстрое позиционирование', 'Линейное движение с подачей', 'Конец программы'], correct: 0, explanation: 'G00 используется для быстрого позиционирования.' },
-  { id: 'read-02', category: 'Чтение G-кода', question: 'Что задаёт команда G01 в поддерживаемом парсере?', options: ['Смену инструмента', 'Линейное движение с подачей', 'Выбор плоскости'], correct: 1, explanation: 'G01 — линейное движение с заданной подачей F.' },
-  { id: 'read-03', category: 'Режимы координат', question: 'Что обычно включает G90?', options: ['Относительные координаты', 'Абсолютные координаты', 'Останов подачи'], correct: 1, explanation: 'G90 включает абсолютное задание координат относительно выбранного нуля.' },
-  { id: 'read-04', category: 'Режимы координат', question: 'Что обычно включает G91?', options: ['Приращения от текущего положения', 'Блокировку осей', 'Дюймовую систему'], correct: 0, explanation: 'G91 означает относительное задание перемещений.' },
-  { id: 'axis-01', category: 'Координаты', question: 'Какие оси входят в базовую токарную систему тренажёра?', options: ['X и Y', 'X и Z', 'Y и Z'], correct: 1, explanation: 'В базовой токарной модели используются оси X и Z.' },
-  { id: 'axis-02', category: 'Координаты', question: 'Какие оси используются в трёхосевой фрезерной модели?', options: ['X, Y и Z', 'Только X и Z', 'A, B и C'], correct: 0, explanation: 'Трёхосевая фрезерная модель использует X, Y и Z.' },
-  { id: 'debug-01', category: 'Поиск ошибок', question: 'В учебной строке указано F0. Что должен заметить проверяющий?', options: ['Нулевая подача требует проверки', 'Это всегда конец программы', 'Это комментарий'], correct: 0, explanation: 'Нулевая подача для учебного блока G01 должна быть отмечена диагностикой.' },
-  { id: 'debug-02', category: 'Поиск ошибок', question: 'В одном блоке указаны одновременно G90 и G91. Что это?', options: ['Два активных режима сразу', 'Конфликт режимов', 'Комментарий'], correct: 1, explanation: 'Это взаимоисключающие режимы задания координат; парсер должен сообщить о конфликте.' },
+  {
+    id: 'read-01',
+    category: 'Разбор программы · режимы',
+    program: 'G21\nG90\nG00 X40 Z5',
+    prompt: 'Разбери учебный фрагмент: какие единицы и режим координат выбраны перед позиционированием?',
+    question: 'Как правильно описать этот фрагмент?',
+    options: ['Миллиметры, абсолютные координаты, быстрое позиционирование', 'Дюймы, приращения, линейная подача', 'Миллиметры, останов программы'],
+    correct: 0,
+    explanation: 'G21 выбирает миллиметры, G90 — абсолютные координаты, G00 — быстрое позиционирование. В тренажёре это учебная интерпретация, а не команда реальному станку.',
+  },
+  {
+    id: 'read-02',
+    category: 'Разбор программы · движение',
+    program: 'G21 G90\nG01 X28 Z-10 F120',
+    prompt: 'Определи тип движения и найди параметр, который задаёт подачу.',
+    question: 'Что описывает вторая строка?',
+    options: ['Быстрое позиционирование без подачи', 'Линейное движение с подачей F120', 'Переключение на относительные координаты'],
+    correct: 1,
+    explanation: 'G01 задаёт линейное движение, а F120 — значение подачи в рамках выбранной системы единиц и настроек учебного примера.',
+  },
+  {
+    id: 'read-03',
+    category: 'Разбор программы · приращения',
+    program: 'G91\nG01 Z-2 F80',
+    prompt: 'Представь, что текущая координата Z равна 10. Как интерпретируется перемещение в режиме G91?',
+    question: 'Какой будет учебная конечная координата Z?',
+    options: ['Z = -2', 'Z = 8', 'Z = 12'],
+    correct: 1,
+    explanation: 'G91 задаёт приращение от текущей позиции. В этом примере 10 + (-2) = 8. При G90 значение Z-2 трактовалось бы как абсолютная координата.',
+  },
+  {
+    id: 'read-04',
+    category: 'Разбор программы · единицы',
+    program: 'G20\nG01 X1.5 F4',
+    prompt: 'Прочитай выбранную систему единиц и не путай её с режимом координат.',
+    question: 'Что включает G20 в поддерживаемом учебном наборе?',
+    options: ['Метрическую систему', 'Дюймовую систему', 'Относительные координаты'],
+    correct: 1,
+    explanation: 'G20 выбирает дюймовую систему. Режим абсолютных или относительных координат задаётся отдельно командами G90 или G91.',
+  },
+  {
+    id: 'axis-01',
+    category: 'Координаты · токарная модель',
+    program: 'G90\nG01 X32 Z-18 F100',
+    prompt: 'Посмотри на адреса осей в учебном блоке токарного тренажёра.',
+    question: 'Какие координатные оси используются в этой базовой токарной модели?',
+    options: ['X и Y', 'X и Z', 'Y и Z'],
+    correct: 1,
+    explanation: 'В упрощённой токарной модели CNC Learn Sim используются X и Z. Конкретные соглашения и отображение координат зависят от системы управления.',
+  },
+  {
+    id: 'axis-02',
+    category: 'Координаты · фрезерная модель',
+    program: 'G90\nG01 X20 Y15 Z-3 F90',
+    prompt: 'Сопоставь адреса в учебной строке с трёхосевой фрезерной моделью.',
+    question: 'Какие оси присутствуют в этой строке?',
+    options: ['X, Y и Z', 'Только X и Z', 'A, B и C'],
+    correct: 0,
+    explanation: 'В базовой трёхосевой фрезерной модели используются линейные оси X, Y и Z.',
+  },
+  {
+    id: 'debug-01',
+    category: 'Поиск ошибки · подача',
+    program: 'G21 G90\nG01 X25 Z-8 F0',
+    prompt: 'Проверь параметры учебного линейного движения. Найди значение, которое требует диагностики.',
+    question: 'Что нужно отметить в этом фрагменте?',
+    options: ['Нулевая подача F0 требует проверки', 'G21 всегда конфликтует с G90', 'В программе отсутствует ось Y, значит код неверен'],
+    correct: 0,
+    explanation: 'Для учебного блока G01 нулевая подача F0 должна быть отмечена диагностикой. Не делай выводов о безопасности или пригодности программы для реального оборудования.',
+  },
+  {
+    id: 'debug-02',
+    category: 'Поиск ошибки · режимы',
+    program: 'G90 G91 G01 X10 Z-5 F100',
+    prompt: 'Найди конфликт модальных режимов в одной строке.',
+    question: 'Что должен сообщить учебный анализатор?',
+    options: ['Оба режима координат работают одновременно', 'Конфликт G90 и G91 в одном блоке', 'Это допустимый комментарий'],
+    correct: 1,
+    explanation: 'G90 и G91 задают разные режимы координат. В одном блоке такой конфликт должен быть показан диагностикой, а не интерпретироваться как два одновременно активных режима.',
+  },
 ]
 
 export const PRACTICE_TOTAL_TASKS = tasks.length
@@ -20,24 +101,30 @@ export default function Practice({ completed, onComplete }: { completed: string[
   const [checked, setChecked] = useState(false)
   const done = new Set(completed)
   const task = tasks.find(item => !done.has(item.id))
+  const taskNumber = completed.length + 1
 
   if (!task) return <section className="practice-panel">
     <span className="eyebrow">ПРАКТИЧЕСКИЙ ЭТАП</span>
     <h2>Все задания выполнены!</h2>
-    <p>Ты прошёл все {PRACTICE_TOTAL_TASKS} учебных заданий. Результат сохранён на устройстве.</p>
-    <div className="practice-complete">✦ Практика завершена · {PRACTICE_TOTAL_TASKS * 15} баллов</div>
+    <p>Ты разобрал все {PRACTICE_TOTAL_TASKS} учебных фрагментов: режимы, координаты и диагностические ситуации.</p>
+    <div className="practice-complete">✦ Практика завершена · {PRACTICE_TOTAL_TASKS * 15} XP</div>
+    <p className="practice-footer">Прогресс и баллы сохранены на устройстве. Повторное начисление за те же задания отключено.</p>
   </section>
 
   return <section className="practice-panel">
-    <div className="practice-heading"><div><span className="eyebrow">ТРЕНИРОВКА НАВЫКОВ</span><h2>Практические задания</h2></div><span className="practice-score">{completed.length * 15} XP</span></div>
-    <p className="practice-intro">Закрепи теорию: прочитай команды, определи координатные оси и найди логические ошибки в учебных строках.</p>
+    <div className="practice-heading"><div><span className="eyebrow">ТРЕНИРОВКА НАВЫКОВ</span><h2>Практика G-кода</h2></div><span className="practice-score">{completed.length * 15} XP</span></div>
+    <p className="practice-intro">Разбирай короткие учебные программы, определяй режимы и оси, находи ошибки. После проверки получишь объяснение.</p>
     <div className="practice-progress"><span style={{ width: (completed.length / tasks.length * 100) + '%' }} /></div>
     <div className="practice-meta"><span>{completed.length} из {tasks.length} выполнено</span><span>{task.category}</span></div>
-    <div className="practice-question"><span className="eyebrow">ЗАДАНИЕ {completed.length + 1}</span><h3>{task.question}</h3>
+    <div className="practice-question">
+      <span className="eyebrow">ЗАДАНИЕ {taskNumber} · УЧЕБНЫЙ ФРАГМЕНТ</span>
+      <p className="practice-prompt">{task.prompt}</p>
+      <pre className="practice-code"><code>{task.program}</code></pre>
+      <h3>{task.question}</h3>
       <div className="practice-options">{task.options.map((option, i) => <button key={option} disabled={checked} className={'practice-option ' + (answer === i ? 'selected ' : '') + (checked && i === task.correct ? 'correct ' : '') + (checked && answer === i && answer !== task.correct ? 'wrong' : '')} onClick={() => setAnswer(i)}><b>{String.fromCharCode(65 + i)}</b>{option}</button>)}</div>
-      {checked && <div className={'practice-feedback ' + (answer === task.correct ? 'success' : 'retry')}><strong>{answer === task.correct ? 'Верно · +15 XP' : 'Не совсем. Попробуй ещё раз.'}</strong><p>{task.explanation}</p></div>}
-      <div className="practice-actions">{!checked ? <button className="practice-primary" disabled={answer === null} onClick={() => setChecked(true)}>Проверить</button> : <button className="practice-primary" onClick={() => { if (answer !== task.correct) { setAnswer(null); setChecked(false); return } onComplete(task.id); setAnswer(null); setChecked(false) }}>{answer === task.correct ? 'Следующее задание' : 'Повторить ответ'}</button>}</div>
+      {checked && <div className={'practice-feedback ' + (answer === task.correct ? 'success' : 'retry')}><strong>{answer === task.correct ? 'Верно · +15 XP' : 'Пока неверно — изучи разбор и попробуй ещё раз.'}</strong><p>{task.explanation}</p></div>}
+      <div className="practice-actions">{!checked ? <button className="practice-primary" disabled={answer === null} onClick={() => setChecked(true)}>Проверить ответ</button> : <button className="practice-primary" onClick={() => { if (answer !== task.correct) { setAnswer(null); setChecked(false); return } onComplete(task.id); setAnswer(null); setChecked(false) }}>{answer === task.correct ? 'Следующее задание' : 'Повторить ответ'}</button>}</div>
     </div>
-    <div className="practice-footer">Баллы начисляются один раз за каждое правильно выполненное задание.</div>
+    <div className="practice-footer">Примеры предназначены только для разбора внутри симулятора. Они не проверяют безопасность и не предназначены для запуска на реальном станке. XP начисляется один раз за каждое задание.</div>
   </section>
 }
