@@ -19,15 +19,6 @@ const courses = [
   { icon: '🧠', title: 'Технология обработки', subtitle: 'Материалы и технологические процессы', lessons: '10 уроков' },
 ]
 
-const references = [
-  { icon: 'G', title: 'G-коды', description: 'Подготовительные команды' },
-  { icon: 'M', title: 'M-коды', description: 'Вспомогательные команды' },
-  { icon: '⚒', title: 'Инструменты', description: 'Резцы, пластины и державки' },
-  { icon: '📏', title: 'Измерения', description: 'Штангенциркули и микрометры' },
-  { icon: '🧱', title: 'Материалы', description: 'Стали, алюминий и сплавы' },
-  { icon: '📋', title: 'Термины', description: 'Словарь оператора ЧПУ' },
-]
-
 function App() {
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
