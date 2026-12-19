@@ -59,7 +59,7 @@ const stockInfo: Record<Stock, { name: string; color: string; note: string }> = 
   plastic: { name: 'Инженерный пластик', color: '#d4d9df', note: 'Полимерная заготовка; учитывай, что свойства пластика отличаются от металлов.' },
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean
 }) {
