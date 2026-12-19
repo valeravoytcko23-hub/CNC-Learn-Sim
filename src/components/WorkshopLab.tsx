@@ -210,7 +210,7 @@ export default function WorkshopLab() {
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
+        <Canvas key={view} camera={{ position: view === 'front' ? [0, 2.2, 9] : view === 'top' ? [0, 9, 0.02] : [7.2, 4.6, 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
