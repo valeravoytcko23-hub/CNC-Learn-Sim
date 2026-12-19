@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
-import LatheTrainer from './components/LatheTrainer'
-import MillingTrainer from './components/MillingTrainer'
-import WorkshopLab from './components/WorkshopLab'
+const LatheTrainer = lazy(() => import('./components/LatheTrainer'))
+const MillingTrainer = lazy(() => import('./components/MillingTrainer'))
+const WorkshopLab = lazy(() => import('./components/WorkshopLab'))
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
-import Reference from './components/Reference'
+const Reference = lazy(() => import('./components/Reference'))
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 import { getLearningStats } from './learning/stats'
 
@@ -235,13 +235,15 @@ function App() {
             <button className={workshopView === 'trainer' && machine === 'mill' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('mill') }}>Фрезерный</button>
             <button className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
           </div>
-          {workshopView === 'lab' ? <WorkshopLab /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
+          <Suspense fallback={<div className="trainer-loading" role="status">Загружаем 3D-пространство…</div>}>
+            {workshopView === 'lab' ? <WorkshopLab /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
+          </Suspense>
         </section>
       )}
 
       {tab === 'reference' && (
         <section className="section-block page-content">
-          <Reference onOpenTrainer={() => { setMachine('lathe'); setTab('workshop') }} />
+          <Suspense fallback={<div className="trainer-loading" role="status">Открываем справочник…</div>}><Reference onOpenTrainer={() => { setMachine('lathe'); setTab('workshop') }} /></Suspense>
         </section>
       )}
 
