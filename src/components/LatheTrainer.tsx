@@ -35,7 +35,7 @@ function Workpiece({ profile }: { profile: Vector2[] }) {
 }
 
 function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) {
-  const toolAxis = Math.max(-2.7, Math.min(2.8, -step.z * 0.12))
+  const toolAxis = Math.max(-2.7, Math.min(2.8, -step.z * 0.12 - 1.2))
   const toolRadius = Math.max(0.12, Math.min(2.2, step.x * 0.03))
   const toolPostHeight = toolRadius + 1.72
 
@@ -81,11 +81,11 @@ function LatheScene({ step, profile }: { step: StepState; profile: Vector2[] }) 
         </group>)}
       </group>
       {/* Workpiece axis is horizontal: LatheGeometry is rotated onto X */}
-      <group rotation={[0, 0, Math.PI / 2]}>
+      <group position={[-1.2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
         <Workpiece profile={profile} />
       </group>
       {/* Tailstock body and quill */}
-      <group position={[3.15, -1.03, 0]}>
+      <group position={[1.65, -1.03, 0]}>
         <mesh castShadow><boxGeometry args={[1.05, 1.72, 1.55]} /><meshStandardMaterial color="#596970" metalness={0.76} roughness={0.32} /></mesh>
         <mesh position={[0, 0.88, 0]}><boxGeometry args={[0.88, 0.1, 1.3]} /><meshStandardMaterial color="#a3afb2" metalness={0.86} /></mesh>
         <mesh position={[-0.62, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.18, 0.18, 0.5, 32]} /><meshStandardMaterial color="#c0c9ca" metalness={0.92} roughness={0.2} /></mesh>
