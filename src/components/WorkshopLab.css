@@ -149,3 +149,11 @@
 .lab-recognition-actions button.secondary{background:transparent;color:#b9c7cb}
 @media(max-width:390px){.lab-recognition-quiz{padding:13px}.lab-recognition-head{align-items:flex-start}.lab-recognition-head h3{font-size:15px}.lab-recognition-options{grid-template-columns:1fr}.lab-recognition-options button{text-align:left}.lab-recognition-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.lab-recognition-quiz *{scroll-behavior:auto}}
+
+
+.lab-relation-quiz{border-color:#665039;background:linear-gradient(145deg,#211f1b,#151c20)}
+.lab-relation-map{display:grid;justify-items:center;gap:6px;padding:12px;border:1px solid #48504b;border-radius:12px;background:#151d1e}
+.lab-relation-map>span:first-child{color:#9eaaa7;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.lab-relation-map>b{width:100%;padding:9px 10px;border:1px solid #66533d;border-radius:9px;background:#29251f;color:#f1d0a8;text-align:center;font-size:12px}
+.lab-relation-map .lab-relation-line{color:#c59b6b;font-size:18px;line-height:1}
+.lab-relation-map small{color:#9da9a8;font-size:9px;line-height:1.45;text-align:center}
