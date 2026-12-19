@@ -16,6 +16,7 @@ jobs:
   build-apk:
     name: Build installable Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,7 +53,7 @@ jobs:
             ${{ runner.os }}-gradle-
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew --no-daemon --stacktrace --console=plain assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
