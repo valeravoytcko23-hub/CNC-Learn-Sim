@@ -312,7 +312,7 @@ export default function WorkshopLab() {
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
       </div>
-      <div className="lab-selected-part"><span className="eyebrow">ВЫБРАНО НА 3D-МОДЕЛИ</span><strong>{machinePartLabels[selectedPart]}</strong><span>Выбор узла автоматически приближает камеру к нему. Перетащи модель, чтобы осмотреть деталь с другого ракурса.</span></div>
+      <div className="lab-selected-part"><span className="eyebrow">ВЫБРАНО НА 3D-МОДЕЛИ</span><strong>{machinePartLabels[selectedPart]}</strong><span>Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.</span></div>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
       <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
