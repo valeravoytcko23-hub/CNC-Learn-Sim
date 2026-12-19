@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, Line, OrbitControls } from '@react-three/drei'
 import { parseMillingGCode } from '../cnc/millingGcode'
+import GCodeDiagnostics from './GCodeDiagnostics'
 import './MillingTrainer.css'
 
 const example = `%
@@ -67,6 +68,7 @@ export default function MillingTrainer() {
       return Number.isInteger(saved) && saved >= 0 ? saved : 0
     } catch { return 0 }
   })
+  const editorRef = useRef<HTMLTextAreaElement>(null)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const result = useMemo(() => parseMillingGCode(program), [program])
@@ -105,6 +107,17 @@ export default function MillingTrainer() {
     }, 1100 / speed)
     return () => window.clearInterval(timer)
   }, [playing, safeCurrent, total, speed])
+
+  const jumpToLine = (line: number) => {
+    const editor = editorRef.current
+    if (!editor) return
+    const lines = program.split(/\r?\n/)
+    const start = lines.slice(0, line - 1).reduce((total, item) => total + item.length + 1, 0)
+    const end = start + (lines[line - 1]?.length ?? 0)
+    editor.focus()
+    editor.setSelectionRange(start, end)
+    editor.scrollTop = Math.max(0, (line - 1) * 23)
+  }
 
   const reset = () => { setPlaying(false); setCurrent(0) }
   const updateProgram = (value: string) => {
@@ -176,19 +189,18 @@ export default function MillingTrainer() {
         <strong>Редактор фрезерного G-кода</strong>
         <span>{total} шагов</span>
       </div>
-      <textarea className="milling-editor" spellCheck={false} value={program}
+      <textarea ref={editorRef} className="milling-editor" spellCheck={false} value={program}
         onChange={event => updateProgram(event.target.value)} aria-label="Редактор фрезерного G-кода" />
       <div className="milling-step-info">
         <strong>Строка {step?.line ?? '—'} · Шаг {total ? safeCurrent + 1 : 0} / {total}</strong>
         <span>{step?.note ?? 'Нет выполняемых команд'}</span>
         <code>{step?.source ?? '—'}</code>
       </div>
-      <div className="milling-diagnostics">
-        <strong>{result.errors.length ? `Диагностика: ошибок ${result.errors.length}` : 'Диагностика: ошибок не обнаружено'}</strong>
-        {result.errors.length
-          ? result.errors.map((error, index) => <p key={index}>{error}</p>)
-          : <p>Команды распознаны в рамках учебного набора G00, G01, G17, G20, G21, G90, G91 и M30.</p>}
-      </div>
+      <GCodeDiagnostics
+        errors={result.errors}
+        onJumpToLine={jumpToLine}
+        successText="Команды распознаны в рамках учебного набора G00, G01, G17, G20, G21, G90, G91 и M30."
+      />
       <div className="notice-card">
         <span>ⓘ</span>
         <p>Это учебная визуализация координатной траектории, а не расчёт реального фрезерования. Не моделирует силы резания, столкновения или режимы обработки; не подключается к станку и не предназначена для управления оборудованием.</p>
