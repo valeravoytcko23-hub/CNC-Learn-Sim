@@ -62,7 +62,7 @@ test('rejects unclosed comments and non-positive feed', () => {
 })
 
 test('applies modal units and distance mode before coordinates regardless of word order', () => {
-  const result = parseGCode('X1 F2 G20 G91\\nX1 F2')
+  const result = parseGCode('X1 F2 G20 G91\nX1 F2')
   assert.deepEqual(result.errors, [])
   assert.equal(result.steps[0].state.x, 25.4)
   assert.equal(result.steps[0].state.feed, 50.8)
