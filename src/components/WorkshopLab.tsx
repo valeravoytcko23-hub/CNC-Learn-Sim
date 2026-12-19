@@ -13,8 +13,23 @@ type MachineSize = 'compact' | 'standard' | 'large'
 type MachineView = 'iso' | 'front' | 'top'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
-const focusTargets: Record<MachinePartId, [number, number, number]> = {
-  bed: [0, -0.15, 0.5], head: [0, 0.15, -2.05], chuck: [0, 0.12, -1.1], jaws: [0, 0.1, -1.18], stock: [-1.7, 0.08, 0.6], carriage: [0.9, 0.05, 0.25], tool: [1.1, 0.45, 0.25], tail: [0, 0.1, 3.1], guard: [0, 0.95, 0.05], control: [2.9, 0.25, -0.35],
+function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize): [number, number, number] {
+  const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
+  const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
+  const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
+  const targets: Record<MachinePartId, [number, number, number]> = {
+    bed: [0, -0.15, 0.5],
+    head: [0, 0.15, -2.05],
+    chuck: [0, 0.12, -0.94],
+    jaws: [0, 0.1, -1.18],
+    stock: [-2.15, 0.08, 0.95],
+    carriage: [toolX + 0.25, 0.05, 0.28],
+    tool: [toolX, 0.45, 0.28],
+    tail: [0, 0.1, length / 2 + 0.72],
+    guard: [0, 0.95, 0.05],
+    control: [2.9, 0.25, -0.35],
+  }
+  return targets[part]
 }
 
 
@@ -232,7 +247,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       </group>
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
         enablePan minDistance={5.2} maxDistance={13.5} minPolarAngle={0.32} maxPolarAngle={Math.PI * 0.78}
-        target={focusTargets[selectedPart]} />
+        target={getFocusTarget(selectedPart, kind, size)} />
     </>
   )
 }
@@ -251,6 +266,7 @@ export default function WorkshopLab() {
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
 
+  const selectedTarget = getFocusTarget(selectedPart, kind, size)
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
 
@@ -270,7 +286,7 @@ export default function WorkshopLab() {
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={`${view}-${selectedPart}`} camera={{ position: view === 'front' ? [focusTargets[selectedPart][0], focusTargets[selectedPart][1] + 2.2, focusTargets[selectedPart][2] + 9] : view === 'top' ? [focusTargets[selectedPart][0], focusTargets[selectedPart][1] + 9, focusTargets[selectedPart][2] + 0.02] : [focusTargets[selectedPart][0] + 7.2, focusTargets[selectedPart][1] + 4.6, focusTargets[selectedPart][2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
+        <Canvas key={`${view}-${selectedPart}`} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [focusTargets[selectedPart][0], focusTargets[selectedPart][1] + 9, focusTargets[selectedPart][2] + 0.02] : [focusTargets[selectedPart][0] + 7.2, focusTargets[selectedPart][1] + 4.6, focusTargets[selectedPart][2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
