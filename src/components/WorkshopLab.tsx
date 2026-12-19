@@ -70,7 +70,6 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
     return geo
   }, [shape])
   const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 96), [radius, length])
-  const chuckGeometry = useMemo(() => new CylinderGeometry(radius * 1.42, radius * 1.42, 0.42, 64), [radius])
   const stockMaterial = stockInfo[stock]
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
