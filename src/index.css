@@ -64,3 +64,15 @@ select:focus-visible {
   color: #0c0e11;
   background: #ffb36b;
 }
+
+
+/* Native-feeling Android defaults */
+:root{font-family:Inter,Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:dark;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html{width:100%;min-height:100%;background:#090d10;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+body{width:100%;min-width:320px;min-height:100vh;min-height:100dvh;margin:0;background:#090d10;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
+#root{min-height:100vh;min-height:100dvh;isolation:isolate}
+::selection{color:#101416;background:#ffc27d}
+
