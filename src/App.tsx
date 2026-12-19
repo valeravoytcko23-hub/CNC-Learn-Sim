@@ -275,7 +275,7 @@ function App() {
 
       <footer className="app-footer">
         <span>CNC LEARN SIM</span>
-        <span>ОБУЧАЮЩИЙ СИМУЛЯТОР · VERSION 0.2</span>
+        <span>ОБУЧАЮЩИЙ СИМУЛЯТОР · VERSION 0.3.0-BETA.1</span>
       </footer>
 
       <nav className="bottom-nav">
