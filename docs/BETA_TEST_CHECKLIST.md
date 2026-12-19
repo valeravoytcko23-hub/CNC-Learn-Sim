@@ -22,6 +22,8 @@ This is a pre-release learning build. It is not production CNC software and must
 ## Academy and practice
 
 - [ ] Open lessons, read the explanation and answer a question.
+- [ ] In each lesson scene, switch 3D/front/top camera presets and confirm the model stays framed.
+- [ ] Rotate and zoom the lesson scene with touch gestures; use reset and confirm the default 3D view returns.
 - [ ] Confirm a wrong answer does not mark the lesson complete.
 - [ ] Complete a practice question and confirm XP/progress changes only once.
 - [ ] Navigate through the full practice set and confirm the final screen appears.
