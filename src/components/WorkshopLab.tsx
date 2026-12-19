@@ -263,6 +263,7 @@ export default function WorkshopLab() {
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
   const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
+  const [cameraZoom, setCameraZoom] = useState(1)
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
 
@@ -283,10 +284,16 @@ export default function WorkshopLab() {
         <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
         <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
+        <div className="lab-zoom-controls" aria-label="Масштаб модели">
+          <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Приблизить модель">−</button>
+          <span>{Math.round(cameraZoom * 100)}%</span>
+          <button type="button" onClick={() => setCameraZoom(value => Math.min(1.36, Math.round((value + 0.12) * 100) / 100))} aria-label="Отдалить модель">+</button>
+          <button type="button" onClick={() => { setCameraZoom(1); setView('iso'); setSelectedPart('bed') }}>Общий вид</button>
+        </div>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-        <Canvas key={`${view}-${selectedPart}`} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
+        <Canvas key={`${view}-${selectedPart}-${cameraZoom}`} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2 * cameraZoom, selectedTarget[2] + 9 * cameraZoom] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9 * cameraZoom, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2 * cameraZoom, selectedTarget[1] + 4.6 * cameraZoom, selectedTarget[2] + 7.8 * cameraZoom], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.2]} frameloop="demand">
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} />
         </Canvas>
         <span className="lab-viewport-note">Коснись узла для подсветки · Вращай модель пальцем</span>
