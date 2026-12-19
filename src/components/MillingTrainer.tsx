@@ -69,17 +69,18 @@ function MillingScene({ point, segments }: {
         <mesh position={[0, -0.1, 0]}><boxGeometry args={[0.2, 0.34, 0.48]} /><meshStandardMaterial color="#d09a50" metalness={0.75} roughness={0.3} /></mesh>
         <mesh position={[0, 0.08, 0]}><boxGeometry args={[0.36, 0.08, 0.62]} /><meshStandardMaterial color="#75838a" metalness={0.85} roughness={0.24} /></mesh>
       </group>)}
-      {/* Fixed gantry, Z-axis carriage and spindle head */}
+      {/* Gantry beam with a moving X/Y spindle carriage */}
       <mesh position={[0, 2.65, -1.58]} castShadow><boxGeometry args={[4.5, 0.48, 0.5]} /><meshStandardMaterial color="#59686f" metalness={0.78} roughness={0.3} /></mesh>
-      <mesh position={[0, 2.12, -1.25]} castShadow><boxGeometry args={[1.28, 0.62, 0.72]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
-      <mesh position={[0, 1.3, -0.78]} castShadow><boxGeometry args={[0.86, 1.55, 0.86]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
-      <mesh position={[0, 0.43, -0.78]} castShadow><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
-      {/* Tool holder, collet and cutter */}
-      <group position={point}>
-        <mesh position={[0, 0.58, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.72, 40]} /><meshStandardMaterial color="#aebbc0" metalness={0.92} roughness={0.2} /></mesh>
-        <mesh position={[0, 0.17, 0]} castShadow><cylinderGeometry args={[0.15, 0.17, 0.16, 40]} /><meshStandardMaterial color="#4c5a61" metalness={0.88} roughness={0.24} /></mesh>
-        <mesh position={[0, -0.04, 0]} castShadow><cylinderGeometry args={[0.09, 0.09, 0.42, 24]} /><meshStandardMaterial color="#d6a65c" metalness={0.82} roughness={0.22} /></mesh>
-        <mesh position={[0, -0.28, 0]} castShadow><coneGeometry args={[0.09, 0.16, 24]} /><meshStandardMaterial color="#e2d2a9" metalness={0.7} roughness={0.22} /></mesh>
+      <mesh position={[0, 2.38, -1.25]}><boxGeometry args={[4.2, 0.08, 0.18]} /><meshStandardMaterial color="#aab6ba" metalness={0.9} roughness={0.2} /></mesh>
+      {/* Tool head follows the parsed X/Y/Z coordinates in the educational scene */}
+      <group position={[point[0], point[1], point[2] - 0.78]}>
+        <mesh position={[0, 1.62, 0]} castShadow><boxGeometry args={[1.12, 0.56, 0.86]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
+        <mesh position={[0, 1.12, 0]} castShadow><boxGeometry args={[0.82, 0.48, 0.72]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
+        <mesh position={[0, 0.68, 0]} castShadow><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
+        <mesh position={[0, 0.3, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.42, 40]} /><meshStandardMaterial color="#aebbc0" metalness={0.92} roughness={0.2} /></mesh>
+        <mesh position={[0, 0.08, 0]} castShadow><cylinderGeometry args={[0.15, 0.17, 0.16, 40]} /><meshStandardMaterial color="#4c5a61" metalness={0.88} roughness={0.24} /></mesh>
+        <mesh position={[0, -0.16, 0]} castShadow><cylinderGeometry args={[0.09, 0.09, 0.32, 24]} /><meshStandardMaterial color="#d6a65c" metalness={0.82} roughness={0.22} /></mesh>
+        <mesh position={[0, -0.34, 0]} castShadow><coneGeometry args={[0.09, 0.12, 24]} /><meshStandardMaterial color="#e2d2a9" metalness={0.7} roughness={0.22} /></mesh>
       </group>
       {/* Rendered toolpath with distinct rapid and feed sections */}
       {segments.map((segment, index) => <Line key={index} points={[segment.from, segment.to]} color={segment.motion === 'G00' ? '#69a9c2' : '#f0a14f'} lineWidth={segment.motion === 'G00' ? 1.4 : 2.5} />)}
