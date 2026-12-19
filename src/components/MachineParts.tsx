@@ -36,6 +36,22 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
       <div className="machine-tour-progress"><span>УЗЕЛ {String(activeIndex+1).padStart(2,'0')} / {String(parts.length).padStart(2,'0')}</span><div><i style={{width:`${(activeIndex+1)/parts.length*100}%`}}/></div></div>
       <div className="machine-tour-controls"><button type="button" onClick={()=>movePart(-1)} aria-label="Предыдущий узел">← Назад</button><strong>{part.name}</strong><button type="button" onClick={()=>movePart(1)} aria-label="Следующий узел">Далее →</button></div>
     </div>
+    <div className={`machine-diagram focus-${part.id}`} aria-label={`Схема станка: выделен узел «${part.name}»`}>
+      <div className="machine-diagram-heading"><span>СХЕМА УЗЛОВ</span><strong>{part.name}</strong></div>
+      <svg viewBox="0 0 360 150" role="img" aria-label="Условная боковая схема токарного станка с подсветкой выбранного компонента">
+        <g className="diagram-node diagram-bed"><rect x="35" y="105" width="290" height="16" rx="4"/><path d="M52 122v8m256-8v8M70 130h220"/></g>
+        <g className="diagram-node diagram-head"><rect x="47" y="40" width="76" height="62" rx="6"/><path d="M58 48h54M58 92h54"/></g>
+        <g className="diagram-node diagram-chuck"><circle cx="133" cy="72" r="23"/><circle cx="133" cy="72" r="13"/></g>
+        <g className="diagram-node diagram-jaws"><path d="M129 49l8 12m-8 22 8-12m-17 1h12"/></g>
+        <g className="diagram-node diagram-stock"><rect x="155" y="65" width="122" height="14" rx="7"/></g>
+        <g className="diagram-node diagram-carriage"><rect x="181" y="88" width="65" height="15" rx="3"/></g>
+        <g className="diagram-node diagram-tool"><path d="M211 87V70h24l-8 12h-16z"/></g>
+        <g className="diagram-node diagram-tail"><rect x="280" y="55" width="35" height="48" rx="4"/><path d="M280 76h-11"/></g>
+        <g className="diagram-node diagram-guard"><path d="M35 32V20h290v12M35 20v-5m290 5v-5"/></g>
+        <g className="diagram-node diagram-control"><rect x="298" y="30" width="25" height="34" rx="3"/><rect x="302" y="34" width="17" height="12" rx="1"/></g>
+      </svg>
+      <div className="machine-diagram-legend"><span><i/>Подсвечен выбранный узел</span><small>Условная схема · не чертёж оборудования</small></div>
+    </div>
     <div className="machine-parts-grid">
       {parts.map((item,i) => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => selectPart(item.id)} aria-pressed={active === item.id}>
         <span className="machine-part-number">{String(i+1).padStart(2,'0')}</span><strong>{item.name}</strong><small>{item.short}</small>
