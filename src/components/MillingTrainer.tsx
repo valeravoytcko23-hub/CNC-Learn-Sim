@@ -73,7 +73,7 @@ function MillingScene({ point, segments }: {
       <mesh position={[0, 2.65, -1.58]} castShadow><boxGeometry args={[4.5, 0.48, 0.5]} /><meshStandardMaterial color="#59686f" metalness={0.78} roughness={0.3} /></mesh>
       <mesh position={[0, 2.38, -1.25]}><boxGeometry args={[4.2, 0.08, 0.18]} /><meshStandardMaterial color="#aab6ba" metalness={0.9} roughness={0.2} /></mesh>
       {/* Tool head follows the parsed X/Y/Z coordinates in the educational scene */}
-      <group position={[point[0], point[1], point[2] - 0.78]}>
+      <group position={[point[0], point[1] + 0.4, point[2] - 0.78]}>
         <mesh position={[0, 1.62, 0]} castShadow><boxGeometry args={[1.12, 0.56, 0.86]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
         <mesh position={[0, 1.12, 0]} castShadow><boxGeometry args={[0.82, 0.48, 0.72]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
         <mesh position={[0, 0.68, 0]} castShadow><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
