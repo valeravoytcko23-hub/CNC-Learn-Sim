@@ -5,15 +5,34 @@ import { CylinderGeometry } from 'three'
 import './WorkshopLab.css'
 import MachineParts from './MachineParts'
 
-type InsertShape = 'triangle' | 'square' | 'diamond' | 'round'
+type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
 
+function readChoice<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  try {
+    const value = localStorage.getItem(`cnc-lab:${key}`)
+    return value && allowed.includes(value as T) ? value as T : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function readBoolean(key: string, fallback: boolean): boolean {
+  try {
+    const value = localStorage.getItem(`cnc-lab:${key}`)
+    return value === null ? fallback : value === 'true'
+  } catch {
+    return fallback
+  }
+}
+
 const insertInfo: Record<InsertShape, { name: string; code: string; use: string; caution: string }> = {
   triangle: { name: 'Треугольная', code: 'T · 60°', use: 'Универсальная геометрия с несколькими рабочими вершинами. Удобна для учебного сравнения доступности к уступам.', caution: 'Острая вершина чувствительнее к ударным нагрузкам.' },
   square: { name: 'Квадратная', code: 'S · 90°', use: 'Прочная форма с большим углом при вершине. Часто рассматривается для стабильного наружного точения.', caution: 'Нужна проверка зазора у уступов и соседних поверхностей.' },
-  diamond: { name: 'Ромбическая', code: 'D · 55°', use: 'Острая геометрия помогает добираться до профилей и фасонных участков.', caution: 'Тонкая вершина требует особенно внимательного выбора условий.' },
+  diamond80: { name: 'Ромбическая 80°', code: 'C · 80°', use: 'Более прочная геометрия вершины по сравнению с острым ромбом 55°. В учебной модели удобно сравнивать доступность и форму вершины.', caution: 'Проверяют доступ к уступам и требуемый профиль; одной формы недостаточно для выбора пластины.' },
+  diamond55: { name: 'Ромбическая 55°', code: 'D · 55°', use: 'Острая геометрия помогает изучать доступ к профилям и фасонным участкам.', caution: 'Более острая вершина обычно чувствительнее к нагрузке; совместимость и назначение проверяют по полной маркировке.' },
   round: { name: 'Круглая', code: 'R · круглая', use: 'Плавная кромка подходит для изучения профильных переходов и распределения нагрузки.', caution: 'Требует свободного пространства вокруг обрабатываемого профиля.' },
 }
 
@@ -41,7 +60,8 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
   const insertGeometry = useMemo(() => {
     const sides = shape === 'triangle' ? 3 : shape === 'round' ? 32 : 4
     const geo = new CylinderGeometry(0.24, 0.24, 0.13, sides)
-    if (shape === 'diamond') geo.rotateY(Math.PI / 4)
+    if (shape === 'diamond55') geo.rotateY(Math.PI / 4)
+    if (shape === 'diamond80') geo.rotateY(Math.PI / 8)
     return geo
   }, [shape])
   const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 64), [radius, length])
@@ -91,13 +111,13 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws }: {
 }
 
 export default function WorkshopLab() {
-  const [shape, setShape] = useState<InsertShape>(() => { try { return (localStorage.getItem('cnc-lab:shape') as InsertShape) || 'triangle' } catch { return 'triangle' } })
-  const [kind, setKind] = useState<ToolKind>(() => { try { return (localStorage.getItem('cnc-lab:kind') as ToolKind) || 'turning' } catch { return 'turning' } })
-  const [stock, setStock] = useState<Stock>(() => { try { return (localStorage.getItem('cnc-lab:stock') as Stock) || 'steel' } catch { return 'steel' } })
-  const [size, setSize] = useState<MachineSize>(() => { try { return (localStorage.getItem('cnc-lab:size') as MachineSize) || 'standard' } catch { return 'standard' } })
-  const [guard, setGuard] = useState(true)
-  const [tailstock, setTailstock] = useState(true)
-  const [jaws, setJaws] = useState<3 | 4>(3)
+  const [shape, setShape] = useState<InsertShape>(() => readChoice('shape', ['triangle', 'square', 'diamond80', 'diamond55', 'round'], 'triangle'))
+  const [kind, setKind] = useState<ToolKind>(() => readChoice('kind', ['turning', 'boring', 'grooving', 'threading'], 'turning'))
+  const [stock, setStock] = useState<Stock>(() => readChoice('stock', ['steel', 'aluminium', 'stainless', 'brass', 'plastic'], 'steel'))
+  const [size, setSize] = useState<MachineSize>(() => readChoice('size', ['compact', 'standard', 'large'], 'standard'))
+  const [guard, setGuard] = useState(() => readBoolean('guard', true))
+  const [tailstock, setTailstock] = useState(() => readBoolean('tailstock', true))
+  const [jaws, setJaws] = useState<3 | 4>(() => readChoice('jaws', ['3', '4'] as const, '3') as '3' | '4' === '3' ? 3 : 4)
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
 
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -151,9 +171,9 @@ export default function WorkshopLab() {
       </> : <div className="lab-section">
         <h3>Настрой внешний вид учебного станка</h3>
         <div className="lab-setting"><span>Габарит модели</span><select value={size} onChange={e => { const value = e.target.value as MachineSize; setSize(value); remember('size', value) }}><option value="compact">Компактный</option><option value="standard">Средний</option><option value="large">Увеличенный</option></select></div>
-        <div className="lab-setting"><span>Патрон</span><select value={jaws} onChange={e => setJaws(Number(e.target.value) as 3 | 4)}><option value="3">3 кулачка</option><option value="4">4 кулачка</option></select></div>
-        <label className="lab-toggle"><input type="checkbox" checked={tailstock} onChange={e => setTailstock(e.target.checked)} />Показать заднюю бабку</label>
-        <label className="lab-toggle"><input type="checkbox" checked={guard} onChange={e => setGuard(e.target.checked)} />Показать защитный экран (условно)</label>
+        <div className="lab-setting"><span>Патрон</span><select value={jaws} onChange={e => { const value = Number(e.target.value) as 3 | 4; setJaws(value); remember('jaws', String(value)) }}><option value="3">3 кулачка</option><option value="4">4 кулачка</option></select></div>
+        <label className="lab-toggle"><input type="checkbox" checked={tailstock} onChange={e => { setTailstock(e.target.checked); remember('tailstock', String(e.target.checked)) }} />Показать заднюю бабку</label>
+        <label className="lab-toggle"><input type="checkbox" checked={guard} onChange={e => { setGuard(e.target.checked); remember('guard', String(e.target.checked)) }} />Показать защитный экран (условно)</label>
         <div className="lab-explain"><b>Состав модели:</b> станина, патрон, кулачки, заготовка, инструментальный узел и задняя бабка. Это интерактивная учебная модель общего вида, а не копия конкретного станка из мастерской.</div>
       </div>}
       <div className="lab-summary">
