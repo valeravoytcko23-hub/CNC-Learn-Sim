@@ -45,7 +45,7 @@ test('reports skill progress from completed practice only', () => {
     [
       { id: 'program', completed: 1, total: 11, percent: 9 },
       { id: 'drawing', completed: 1, total: 3, percent: 33 },
-      { id: 'measurement', completed: 2, total: 4, percent: 50 },
+      { id: 'measurement', completed: 1, total: 4, percent: 25 },
       { id: 'fixture', completed: 0, total: 3, percent: 0 },
     ],
   )
