@@ -19,7 +19,7 @@ test('deduplicates and ignores unknown stored IDs', () => {
   assert.equal(stats.xp, 25)
 })
 
-test('calculates level transitions and master cap', () => {
+test('calculates progression tiers and master cap', () => {
   assert.equal(getLearningStats(['intro-1','intro-2','turn-1','turn-2','draw-1'], []).level, 'Ученик')
   assert.equal(getLearningStats(['intro-1','intro-2','turn-1','turn-2','draw-1','draw-2'], ['read-01','read-02','read-03','read-04']).level, 'Практик')
   const master = getLearningStats(
@@ -30,6 +30,11 @@ test('calculates level transitions and master cap', () => {
   assert.equal(master.levelProgress, 100)
   assert.equal(master.xp, 320)
   assert.equal(master.maxXp, 380)
+  const topTier = getLearningStats(
+    ['intro-1','intro-2','turn-1','turn-2','draw-1','draw-2','gcode-1','gcode-2','mill-1','mill-2','tech-1','tech-2','safe-1','safe-2','fixture-1','fixture-2','setup-1','setup-2','quality-1','quality-2'],
+    ['read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02','drawing-01','measure-01'],
+  )
+  assert.equal(topTier.level, 'Мастер')
 })
 
 test('counts only achievements actually earned', () => {
