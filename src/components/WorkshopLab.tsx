@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { Grid, Html, OrbitControls } from '@react-three/drei'
+import { ContactShadows, Grid, Html, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import './WorkshopLab.css'
@@ -198,10 +198,11 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <fog attach="fog" args={['#0b1216', 12, 24]} />
       <ambientLight intensity={0.85} />
       <hemisphereLight args={['#d9e7ef', '#253039', 1.05]} />
-      <directionalLight position={[5, 9, 6]} intensity={2.25} />
+      <directionalLight position={[5, 9, 6]} intensity={2.25} castShadow shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-camera-near={1} shadow-camera-far={18} />
       <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <spotLight position={[0, 3.8, 0.2]} angle={0.58} penumbra={0.72} intensity={workLightIntensity} distance={9} color="#f5d6a5" />
+      <ContactShadows position={[0, -1.265, 0]} opacity={0.48} scale={14} blur={2.8} far={4.5} resolution={256} color="#05090c" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
       {showCoordinateGuide && <group position={[0, 0.08, 0.95]}>
         <mesh position={[1.28, 0, 0]}><boxGeometry args={[2.56, 0.018, 0.018]} /><meshBasicMaterial color="#62b8e8" /></mesh>
@@ -241,6 +242,13 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         {material('bed', '#35434a', 0.75, 0.36)}
       </mesh>
       {/* Bed ways and precision rails */}
+      {showFineDetail && isPartVisible('bed') && <group>
+        {[-2.35, 2.35].flatMap(x => [-0.62, 0.62].map(z => <group key={`${x}-${z}`} position={[x, -1.23, z]}>
+          <mesh><cylinderGeometry args={[0.22, 0.25, 0.16, 24]} /><meshStandardMaterial color="#26343a" metalness={0.78} roughness={0.34} /></mesh>
+          <mesh position={[0, -0.085, 0]}><cylinderGeometry args={[0.16, 0.16, 0.035, 24]} /><meshStandardMaterial color="#aab7bb" metalness={0.9} roughness={0.22} /></mesh>
+          <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.07, 0.07, 0.025, 6]} /><meshStandardMaterial color="#d2dcde" metalness={0.92} roughness={0.2} /></mesh>
+        </group>))}
+      </group>}
       {isPartVisible('bed') && [-0.34, 0.34].map((x) => <group key={x}>
         <mesh position={[x, -0.18, 0]}><boxGeometry args={[0.16, 0.18, length + 1.1]} /><meshStandardMaterial color="#9aa8ad" metalness={0.88} roughness={0.23} /></mesh>
         <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
@@ -470,7 +478,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <span className="lab-hud-live"><i /> 3D · УЧЕБНАЯ СЦЕНА</span>
           <span className="lab-hud-mode">{isolateMode ? 'ИЗУЧЕНИЕ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ СХЕМА' : 'ОБЩИЙ ОБЗОР'}</span>
         </div>
-        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand" fallback={<div className="lab-canvas-fallback" role="status"><strong>3D-графика недоступна</strong><span>Проверь поддержку WebGL и настройки графики устройства. Остальные учебные разделы доступны.</span></div>}>
+        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} shadows frameloop="demand" fallback={<div className="lab-canvas-fallback" role="status"><strong>3D-графика недоступна</strong><span>Проверь поддержку WebGL и настройки графики устройства. Остальные учебные разделы доступны.</span></div>}>
           <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
         </Canvas>
