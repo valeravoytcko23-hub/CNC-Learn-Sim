@@ -52,6 +52,13 @@ test('reports unsupported commands, malformed comments and invalid feed', () => 
   assert.match(parseMillingGCode('G01 X2 F0').errors[0], /подача должна быть больше нуля/)
 })
 
+test('stops reading commands after M30', () => {
+  const result = parseMillingGCode('G01 X2 Y1\nM30\nG01 X4 Y3')
+  assert.equal(result.steps.length, 2)
+  assert.equal(result.steps[1].note, 'Конец программы')
+  assert.match(result.errors[0], /после конца программы M30/)
+})
+
 test('applies modal units and distance mode before coordinates regardless of word order', () => {
   const result = parseMillingGCode('X1 Y-1 Z0.5 F2 G20 G91\nX1 Y-1 Z0.5 F2')
   assert.deepEqual(result.errors, [])
