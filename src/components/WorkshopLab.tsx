@@ -248,7 +248,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
           <mesh position={[0, -0.085, 0]}><cylinderGeometry args={[0.16, 0.16, 0.035, 24]} /><meshStandardMaterial color="#aab7bb" metalness={0.9} roughness={0.22} /></mesh>
           <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.07, 0.07, 0.025, 6]} /><meshStandardMaterial color="#d2dcde" metalness={0.92} roughness={0.2} /></mesh>
         </group>))}
-      </group>
+      </group>}
       {isPartVisible('bed') && [-0.34, 0.34].map((x) => <group key={x}>
         <mesh position={[x, -0.18, 0]}><boxGeometry args={[0.16, 0.18, length + 1.1]} /><meshStandardMaterial color="#9aa8ad" metalness={0.88} roughness={0.23} /></mesh>
         <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
