@@ -12,10 +12,11 @@ export const VALID_PRACTICE_IDS = [
 ] as const
 
 const LEVELS = [
-  { name: 'Новичок', minXp: 0, nextXp: 50 },
-  { name: 'Ученик', minXp: 50, nextXp: 120 },
-  { name: 'Практик', minXp: 120, nextXp: 210 },
-  { name: 'Мастер', minXp: 210, nextXp: 210 },
+  { name: 'Новичок', minXp: 0 },
+  { name: 'Ученик', minXp: 50 },
+  { name: 'Практик', minXp: 120 },
+  { name: 'Продвинутый', minXp: 240 },
+  { name: 'Мастер', minXp: 340 },
 ] as const
 
 function normalizeIds(values: string[], allowed: readonly string[]): string[] {
