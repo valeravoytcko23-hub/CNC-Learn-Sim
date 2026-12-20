@@ -27,32 +27,32 @@ function MillingScene({ point, segments }: {
       <fog attach="fog" args={['#0b1216', 12, 23]} />
       <ambientLight intensity={0.82} />
       <hemisphereLight args={['#dce8ed', '#202a30', 1.1]} />
-      <directionalLight position={[5, 9, 6]} intensity={2.3} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <directionalLight position={[5, 9, 6]} intensity={2.3} />
       <pointLight position={[-4, 3, -3]} intensity={0.9} color="#ffb36a" />
       <pointLight position={[3, 2, 4]} intensity={0.5} color="#82aab7" />
       <Grid position={[0, -1.45, 0]} args={[16, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={18} infiniteGrid />
 
       {/* Machine foundation and chip pan */}
-      <mesh position={[0, -1.12, 0]} castShadow receiveShadow>
+      <mesh position={[0, -1.12, 0]}>
         <boxGeometry args={[5.6, 0.52, 4.5]} />
         <meshStandardMaterial color="#26343a" metalness={0.7} roughness={0.38} />
       </mesh>
-      <mesh position={[0, -0.83, 0]} castShadow>
+      <mesh position={[0, -0.83, 0]}>
         <boxGeometry args={[5.25, 0.12, 4.12]} />
         <meshStandardMaterial color="#647178" metalness={0.78} roughness={0.34} />
       </mesh>
       {/* Enclosure columns and top beam */}
       {[-2.35, 2.35].map((x) => <group key={x}>
-        <mesh position={[x, 1.15, -1.65]} castShadow><boxGeometry args={[0.34, 4.2, 0.38]} /><meshStandardMaterial color="#4a5960" metalness={0.68} roughness={0.34} /></mesh>
-        <mesh position={[x, 1.15, 1.65]} castShadow><boxGeometry args={[0.34, 4.2, 0.38]} /><meshStandardMaterial color="#4a5960" metalness={0.68} roughness={0.34} /></mesh>
+        <mesh position={[x, 1.15, -1.65]}><boxGeometry args={[0.34, 4.2, 0.38]} /><meshStandardMaterial color="#4a5960" metalness={0.68} roughness={0.34} /></mesh>
+        <mesh position={[x, 1.15, 1.65]}><boxGeometry args={[0.34, 4.2, 0.38]} /><meshStandardMaterial color="#4a5960" metalness={0.68} roughness={0.34} /></mesh>
       </group>)}
-      <mesh position={[0, 3.25, -1.65]} castShadow><boxGeometry args={[5.05, 0.42, 0.42]} /><meshStandardMaterial color="#35434a" metalness={0.72} roughness={0.32} /></mesh>
-      <mesh position={[0, 3.25, 1.65]} castShadow><boxGeometry args={[5.05, 0.42, 0.42]} /><meshStandardMaterial color="#35434a" metalness={0.72} roughness={0.32} /></mesh>
+      <mesh position={[0, 3.25, -1.65]}><boxGeometry args={[5.05, 0.42, 0.42]} /><meshStandardMaterial color="#35434a" metalness={0.72} roughness={0.32} /></mesh>
+      <mesh position={[0, 3.25, 1.65]}><boxGeometry args={[5.05, 0.42, 0.42]} /><meshStandardMaterial color="#35434a" metalness={0.72} roughness={0.32} /></mesh>
       {/* Rear safety panel and observation window */}
       <mesh position={[0, 1.05, -2.05]}><boxGeometry args={[4.8, 3.5, 0.08]} /><meshStandardMaterial color="#202d33" metalness={0.38} roughness={0.48} /></mesh>
       <mesh position={[0, 1.38, -2.0]}><boxGeometry args={[3.95, 2.45, 0.035]} /><meshStandardMaterial color="#7896a0" transparent opacity={0.16} roughness={0.18} metalness={0.12} /></mesh>
       {/* Work table with visible T slots */}
-      <mesh position={[0, -0.42, 0]} castShadow receiveShadow>
+      <mesh position={[0, -0.42, 0]}>
         <boxGeometry args={[4.35, 0.34, 3.15]} />
         <meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28} />
       </mesh>
@@ -61,7 +61,7 @@ function MillingScene({ point, segments }: {
         <meshStandardMaterial color="#202a2f" metalness={0.82} roughness={0.28} />
       </mesh>)}
       {/* Workpiece and clamps */}
-      <mesh position={[0, -0.14, 0]} castShadow receiveShadow>
+      <mesh position={[0, -0.14, 0]}>
         <boxGeometry args={[3.5, 0.42, 2.4]} />
         <meshStandardMaterial color="#a4b2b7" metalness={0.74} roughness={0.26} />
       </mesh>
@@ -70,17 +70,17 @@ function MillingScene({ point, segments }: {
         <mesh position={[0, 0.08, 0]}><boxGeometry args={[0.36, 0.08, 0.62]} /><meshStandardMaterial color="#75838a" metalness={0.85} roughness={0.24} /></mesh>
       </group>)}
       {/* Gantry beam with a moving X/Y spindle carriage */}
-      <mesh position={[0, 2.65, -1.58]} castShadow><boxGeometry args={[4.5, 0.48, 0.5]} /><meshStandardMaterial color="#59686f" metalness={0.78} roughness={0.3} /></mesh>
+      <mesh position={[0, 2.65, -1.58]}><boxGeometry args={[4.5, 0.48, 0.5]} /><meshStandardMaterial color="#59686f" metalness={0.78} roughness={0.3} /></mesh>
       <mesh position={[0, 2.38, -1.25]}><boxGeometry args={[4.2, 0.08, 0.18]} /><meshStandardMaterial color="#aab6ba" metalness={0.9} roughness={0.2} /></mesh>
       {/* Tool head follows the parsed X/Y/Z coordinates in the educational scene */}
       <group position={[point[0], point[1] + 0.4, point[2]]}>
-        <mesh position={[0, 1.62, 0]} castShadow><boxGeometry args={[1.12, 0.56, 0.86]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
-        <mesh position={[0, 1.12, 0]} castShadow><boxGeometry args={[0.82, 0.48, 0.72]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
-        <mesh position={[0, 0.68, 0]} castShadow><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
-        <mesh position={[0, 0.3, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.42, 40]} /><meshStandardMaterial color="#aebbc0" metalness={0.92} roughness={0.2} /></mesh>
-        <mesh position={[0, 0.08, 0]} castShadow><cylinderGeometry args={[0.15, 0.17, 0.16, 40]} /><meshStandardMaterial color="#4c5a61" metalness={0.88} roughness={0.24} /></mesh>
-        <mesh position={[0, -0.16, 0]} castShadow><cylinderGeometry args={[0.09, 0.09, 0.32, 24]} /><meshStandardMaterial color="#d6a65c" metalness={0.82} roughness={0.22} /></mesh>
-        <mesh position={[0, -0.34, 0]} castShadow><coneGeometry args={[0.09, 0.12, 24]} /><meshStandardMaterial color="#e2d2a9" metalness={0.7} roughness={0.22} /></mesh>
+        <mesh position={[0, 1.62, 0]}><boxGeometry args={[1.12, 0.56, 0.86]} /><meshStandardMaterial color="#89969b" metalness={0.82} roughness={0.25} /></mesh>
+        <mesh position={[0, 1.12, 0]}><boxGeometry args={[0.82, 0.48, 0.72]} /><meshStandardMaterial color="#526168" metalness={0.8} roughness={0.28} /></mesh>
+        <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.28, 0.28, 0.42, 48]} /><meshStandardMaterial color="#aeb9bc" metalness={0.92} roughness={0.2} /></mesh>
+        <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.2, 0.2, 0.42, 40]} /><meshStandardMaterial color="#aebbc0" metalness={0.92} roughness={0.2} /></mesh>
+        <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.15, 0.17, 0.16, 40]} /><meshStandardMaterial color="#4c5a61" metalness={0.88} roughness={0.24} /></mesh>
+        <mesh position={[0, -0.16, 0]}><cylinderGeometry args={[0.09, 0.09, 0.32, 24]} /><meshStandardMaterial color="#d6a65c" metalness={0.82} roughness={0.22} /></mesh>
+        <mesh position={[0, -0.34, 0]}><coneGeometry args={[0.09, 0.12, 24]} /><meshStandardMaterial color="#e2d2a9" metalness={0.7} roughness={0.22} /></mesh>
       </group>
       {/* Rendered toolpath with distinct rapid and feed sections */}
       {segments.map((segment, index) => <Line key={index} points={[segment.from, segment.to]} color={segment.motion === 'G00' ? '#69a9c2' : '#f0a14f'} lineWidth={segment.motion === 'G00' ? 1.4 : 2.5} />)}
@@ -91,7 +91,7 @@ function MillingScene({ point, segments }: {
       <mesh position={[0, 1.15, 2.02]}><boxGeometry args={[4.7, 2.8, 0.025]} /><meshStandardMaterial color="#8ca8b0" transparent opacity={0.09} roughness={0.16} /></mesh>
       {/* Side control pendant */}
       <group position={[2.9, 0.65, 0.95]}>
-        <mesh castShadow><boxGeometry args={[0.42, 1.38, 0.78]} /><meshStandardMaterial color="#253239" metalness={0.62} roughness={0.32} /></mesh>
+        <mesh><boxGeometry args={[0.42, 1.38, 0.78]} /><meshStandardMaterial color="#253239" metalness={0.62} roughness={0.32} /></mesh>
         <mesh position={[0, 0.28, 0.405]}><boxGeometry args={[0.3, 0.46, 0.025]} /><meshStandardMaterial color="#10191d" /></mesh>
         <mesh position={[0, 0.3, 0.425]}><boxGeometry args={[0.24, 0.34, 0.012]} /><meshStandardMaterial color="#76a99a" emissive="#244b3c" emissiveIntensity={0.65} /></mesh>
         {[-0.1, 0.08, 0.26].map((x, i) => <mesh key={i} position={[x, -0.28, 0.42]}><cylinderGeometry args={[0.045, 0.045, 0.05, 18]} /><meshStandardMaterial color={i === 0 ? '#d85b4b' : '#d39a4e'} /></mesh>)}
