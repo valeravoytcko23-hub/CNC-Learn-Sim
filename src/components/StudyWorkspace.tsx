@@ -74,9 +74,6 @@ export default function StudyWorkspace() {
     }
   }
   useEffect(() => {
-    setCursor({ line: 1, column: 1 })
-  }, [activeId])
-  useEffect(() => {
     if (storageStatus !== 'pending') return
     const timeout = window.setTimeout(() => {
       try {
@@ -100,6 +97,7 @@ export default function StudyWorkspace() {
     if (!project) return
     setProjects(items => [...items, project])
     setActiveId(project.id)
+    setCursor({ line: 1, column: 1 })
     setStorageStatus('pending')
   }
   function deleteProject() {
@@ -107,6 +105,7 @@ export default function StudyWorkspace() {
     const next = projects.filter(project => project.id !== active.id)
     setProjects(next)
     setActiveId(next[0].id)
+    setCursor({ line: 1, column: 1 })
     setStorageStatus('pending')
   }
   function saveNow() {
@@ -131,7 +130,7 @@ export default function StudyWorkspace() {
     <p className="study-workspace-lead">Отдельная среда для изучения структуры управляющих документов: заметки, учебные маркеры, проверка формата и сохранение проектов.</p>
     <div className="study-safety-note"><strong>Только учебный формат</strong><span>Это не редактор исполняемого G-code. Здесь нет координатных команд, управления оборудованием, экспорта или запуска программ.</span></div>
     <div className="study-project-bar">
-      <label>Проект<select value={active?.id ?? ''} onChange={event => setActiveId(event.target.value)}>{projects.map(project => <option key={project.id} value={project.id}>{project.name || 'Без названия'}</option>)}</select></label>
+      <label>Проект<select value={active?.id ?? ''} onChange={event => { setActiveId(event.target.value); setCursor({ line: 1, column: 1 }) }}>{projects.map(project => <option key={project.id} value={project.id}>{project.name || 'Без названия'}</option>)}</select></label>
       <button type="button" onClick={createProject} disabled={projects.length >= 30}>＋ Новый</button>
       <button type="button" className="study-danger" onClick={deleteProject} disabled={projects.length <= 1}>Удалить</button>
     </div>
