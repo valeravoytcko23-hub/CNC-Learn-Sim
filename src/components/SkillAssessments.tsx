@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type Skill = { id: string; name: string; percent: number; status: string; completed: number; total: number }
 type Question = { question: string; options: string[]; correct: number; why: string }
