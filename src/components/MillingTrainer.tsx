@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { Grid, Line, OrbitControls } from '@react-three/drei'
 import { parseMillingGCode } from '../cnc/millingGcode'
 import GCodeDiagnostics from './GCodeDiagnostics'
+import ProgramInsights from './ProgramInsights'
 import './MillingTrainer.css'
 
 const example = `%
@@ -273,6 +274,8 @@ export default function MillingTrainer() {
         <span>{step?.note ?? 'Нет выполняемых команд'}</span>
         <code>{step?.source ?? '—'}</code>
       </div>
+      <ProgramInsights steps={result.steps} currentIndex={safeCurrent} errors={result.errors} axes={['x', 'y', 'z']} />
+
       <GCodeDiagnostics
         errors={result.errors}
         onJumpToLine={jumpToLine}

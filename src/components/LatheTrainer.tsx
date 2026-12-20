@@ -4,6 +4,7 @@ import { Grid, OrbitControls } from '@react-three/drei'
 import { LatheGeometry, Vector2 } from 'three'
 import { parseGCode } from '../cnc/gcode'
 import GCodeDiagnostics from './GCodeDiagnostics'
+import ProgramInsights from './ProgramInsights'
 import './LatheTrainer.css'
 
 const example = `%
@@ -373,6 +374,8 @@ export default function LatheTrainer() {
         <code>{step?.source ?? '—'}</code>
         <small>Строка программы: {step?.line ?? '—'}</small>
       </div>
+
+      <ProgramInsights steps={result.steps} currentIndex={safeCurrent} errors={result.errors} axes={['x', 'z']} />
 
       <GCodeDiagnostics
         errors={result.errors}
