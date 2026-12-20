@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import './Academy.css'
+import LessonGuide from './LessonGuide'
 const LessonScene3D = lazy(() => import('./LessonScene3D'))
 
 type Lesson = { id:string; title:string; text:string[]; question:string; options:string[]; correct:number; why:string }
@@ -142,6 +143,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
   <button type="button" className="academy-back" onClick={()=>{setCourseIndex(null);resetAnswer()}}>← Все курсы</button>
   <div className="academy-lesson-head"><span className="eyebrow">МОДУЛЬ {String(courseIndex!+1).padStart(2,'0')} · УРОК {lessonIndex+1}</span><h2>{lesson.title}</h2><p>{course.title}</p></div>
   <LessonMotion courseIndex={courseIndex!} lessonId={lesson.id}/><div className="academy-lesson-copy">{lesson.text.map((p,i)=><p key={i}>{p}</p>)}</div>
+  <LessonGuide lessonId={lesson.id}/>
   <div className="academy-quiz"><span className="eyebrow">ПРОВЕРЬ СЕБЯ</span><h3>{lesson.question}</h3>
    <div className="academy-answers">{lesson.options.map((option,i)=><button type="button" key={option} disabled={checked} className={`academy-answer ${answer===i?'selected':''} ${checked&&i===lesson.correct?'correct':''} ${checked&&answer===i&&answer!==lesson.correct?'wrong':''}`} onClick={()=>setAnswer(i)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
    {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
