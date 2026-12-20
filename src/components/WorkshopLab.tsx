@@ -61,7 +61,7 @@ const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
 }
 const explodedPartOffsets: Record<MachinePartId, number> = { bed: 0, head: 0.72, chuck: 1.05, jaws: 1.34, stock: 1.18, carriage: 0.72, tool: 1.08, tail: 0.82, guard: 1.48, control: 0.9 }
 
-function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false): [number, number, number] {
+function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false, explodeAmount = 1): [number, number, number] {
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
@@ -78,7 +78,7 @@ function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, 
     control: [2.9, 0.25, -0.35],
   }
   const target = targets[part]
-  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] : 0), target[2]]
+  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] * explodeAmount : 0), target[2]]
 }
 
 
@@ -135,10 +135,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide, explodeAmount }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean
+  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -170,7 +170,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
   const isPartVisible = (part: MachinePartId) => !isolateMode || selectedPart === part || machinePartRelations[selectedPart].includes(part)
-  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] : 0), position[2]]
+  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] * explodeAmount : 0), position[2]]
   const material = (part: MachinePartId, color: string, metalness = 0.55, roughness = 0.38) => (
     <meshStandardMaterial color={selectedPart === part ? '#ffb35f' : color}
       emissive={selectedPart === part ? '#9a4d16' : '#000000'}
@@ -374,6 +374,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
   const [cameraZoom, setCameraZoom] = useState(1)
+  const [explodeAmount, setExplodeAmount] = useState(1)
   const [isolateMode, setIsolateMode] = useState(false)
   const [explodedMode, setExplodedMode] = useState(false)
   const assemblySteps: MachinePartId[] = ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control']
@@ -408,7 +409,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
     setExpanded(false)
   }, [backRequest])
 
-  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode), [selectedPart, kind, size, explodedMode])
+  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode, explodeAmount), [selectedPart, kind, size, explodedMode, explodeAmount])
   const panelStatus = getLabPanelStatus({ guardClosed, workLight, selectedPart: machinePartLabels[selectedPart] })
   const workLightIntensity = workLight ? lightLevel / 100 * 2.4 : 0
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -431,7 +432,8 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <button type="button" className={view === 'rear' ? 'active' : ''} aria-pressed={view === 'rear'} onClick={() => setView('rear')}>Сзади</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
         <button type="button" className={isolateMode ? 'active' : ''} aria-pressed={isolateMode} onClick={() => setIsolateMode(value => !value)}>{isolateMode ? 'Вся модель' : 'Изучать узел'}</button>
-        <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
+        <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false); setExplodeAmount(1) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
+        {explodedMode && <label className="lab-explode-control"><span>Расстояние между узлами</span><input aria-label="Расстояние между узлами" type="range" min="40" max="160" step="5" value={Math.round(explodeAmount * 100)} onChange={event => setExplodeAmount(Number(event.target.value) / 100)} /><output>{Math.round(explodeAmount * 100)}%</output></label>}
         <div className="lab-zoom-controls" aria-label="Масштаб модели">
           <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Отдалить модель">−</button>
           <span>{Math.round(cameraZoom * 100)}%</span>
@@ -447,7 +449,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
