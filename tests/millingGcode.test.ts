@@ -71,3 +71,18 @@ test('applies modal units and distance mode before coordinates regardless of wor
     [50.8, -50.8, 25.4],
   )
 })
+
+
+test('ignores standalone N/O labels and validates their values', () => {
+  const result = parseMillingGCode('O1000\nN10\nN20 G01 X2 Y1 Z3\nN30')
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.steps.length, 1)
+  assert.equal(result.steps[0].line, 3)
+  assert.equal(result.steps[0].state.x, 2)
+
+  for (const label of ['N-1', 'N1.5', 'O-2', 'O3.2']) {
+    const invalid = parseMillingGCode(`G01 X1 Y1 Z1\n${label}`)
+    assert.equal(invalid.steps.length, 1)
+    assert.match(invalid.errors[0], /номер строки или программы/)
+  }
+})

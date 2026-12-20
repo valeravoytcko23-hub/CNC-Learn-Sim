@@ -91,7 +91,14 @@ export function parseMillingGCode(program: string): MillingParseResult {
         failed = true
         break
       }
-      if (letter === 'N' || letter === 'O') continue
+      if (letter === 'N' || letter === 'O') {
+        if (!Number.isInteger(value) || value < 0) {
+          errors.push(`Строка ${index + 1}: номер строки или программы должен быть неотрицательным целым числом`)
+          failed = true
+          break
+        }
+        continue
+      }
 
       if (letter === 'G') {
         if (value === 0) {
@@ -146,6 +153,8 @@ export function parseMillingGCode(program: string): MillingParseResult {
     }
 
     if (failed) return
+    // A standalone N/O label is metadata, not a simulation step.
+    if (words.every(word => word.letter === 'N' || word.letter === 'O')) return
     Object.assign(state, next)
     if (words.some(word => word.letter === 'M' && word.value === 30)) programEnded = true
     steps.push({

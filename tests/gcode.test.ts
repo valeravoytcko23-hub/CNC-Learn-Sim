@@ -76,3 +76,18 @@ test('applies modal units and distance mode before coordinates regardless of wor
   assert.equal(result.steps[1].state.x, 50.8)
   assert.equal(result.steps[1].state.feed, 50.8)
 })
+
+
+test('ignores standalone N/O labels and validates their values', () => {
+  const result = parseGCode('O1000\nN10\nN20 G01 X2 Z1\nN30')
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.steps.length, 1)
+  assert.equal(result.steps[0].line, 3)
+  assert.equal(result.steps[0].state.x, 2)
+
+  for (const label of ['N-1', 'N1.5', 'O-2', 'O3.2']) {
+    const invalid = parseGCode(`G01 X1 Z1\n${label}`)
+    assert.equal(invalid.steps.length, 1)
+    assert.match(invalid.errors[0], /номер строки или программы/)
+  }
+})
