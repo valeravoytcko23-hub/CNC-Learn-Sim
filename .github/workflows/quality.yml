@@ -27,6 +27,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Report dependency security advisories
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e "const report = require('./npm-audit-report.json'); const items = Object.entries(report.vulnerabilities ?? {}).map(([name, item]) => ({ name, severity: item.severity, direct: item.isDirect, range: item.range, via: item.via, fixAvailable: item.fixAvailable })); console.log(JSON.stringify({ metadata: report.metadata?.vulnerabilities, vulnerabilities: items }, null, 2))"
       - name: Build
         run: npm run build
       - name: Test G-code parser
