@@ -484,3 +484,28 @@
 .lab-quality-control select:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
 @media(max-width:420px){.lab-quality-control{grid-template-columns:1fr;gap:7px}.lab-quality-control select{min-height:44px}.lab-quality-control small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.lab-quality-control *{scroll-behavior:auto}}
+
+
+/* Interactive inspection studio: component focus, related-node navigation and cutaway mode. */
+.lab-inspection-studio{display:grid;gap:12px;padding:15px;border:1px solid #53604f;border-radius:10px;background:linear-gradient(145deg,#202820,#121c20);box-shadow:inset 0 1px #ffffff0a}
+.lab-inspection-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lab-inspection-heading h3{margin:4px 0 0;color:#edf2ed;font-size:16px}
+.lab-inspection-index{padding:7px 9px;border:1px solid #5b654e;border-radius:5px;background:#1a271f;color:#d9bd8c;font:700 11px ui-monospace,monospace}
+.lab-inspection-progress{height:4px;overflow:hidden;border-radius:9px;background:#35413b}
+.lab-inspection-progress span{display:block;height:100%;background:linear-gradient(90deg,#9c7547,#e6b879);transition:width .25s ease}
+.lab-inspection-content{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.lab-inspection-copy{display:grid;gap:6px;min-width:0}
+.lab-inspection-kicker,.lab-inspection-related>span{color:#9eaaa2;font-size:9px;font-weight:850;letter-spacing:1.1px}
+.lab-inspection-copy>strong{color:#ffd09b;font-size:17px}
+.lab-inspection-copy p{margin:0;color:#d1d9d4;font-size:11px;line-height:1.6}
+.lab-inspection-copy small{color:#a7b5ac;font-size:10px;line-height:1.5}
+.lab-inspection-actions{display:grid;gap:7px;min-width:122px}
+.lab-inspection-actions button{min-height:42px;padding:0 10px;border:1px solid #65746a;border-radius:6px;background:#26352e;color:#dce9df;font-size:10px;font-weight:750}
+.lab-inspection-actions button.active{border-color:#d29a5b;background:#46331f;color:#ffdbad}
+.lab-inspection-related{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #39483e}
+.lab-inspection-related>span{width:100%;margin-bottom:2px}
+.lab-inspection-related button{min-height:34px;padding:0 9px;border:1px solid #485b50;border-radius:5px;background:#1a2922;color:#c9d8cd;font-size:10px}
+.lab-inspection-related button b{color:#e0ad70;margin-left:4px}
+.lab-inspection-note{margin:0;padding:9px 10px;border-left:2px solid #c18b50;background:#28231c;color:#e3c9a7;font-size:10px;line-height:1.55}
+@media(max-width:430px){.lab-inspection-content{grid-template-columns:1fr}.lab-inspection-actions{grid-template-columns:1fr 1fr}.lab-inspection-actions button{min-height:44px}.lab-inspection-copy>strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.lab-inspection-progress span{transition:none}}
