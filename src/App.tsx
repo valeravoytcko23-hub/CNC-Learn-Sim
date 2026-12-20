@@ -12,26 +12,22 @@ const Practice = lazy(() => import('./components/Practice'))
 import { getLearningStats, VALID_LESSON_IDS, VALID_PRACTICE_IDS } from './learning/stats'
 import { getNextLearningStep } from './learning/route'
 import { COURSES as courses, LEARNING_ROUTE } from './learning/catalog'
+import { LEARNING_MODULE_IDS } from './learning/catalog'
+import { loadProgressIds, saveProgressIds } from './storage/progressStorage'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
 type WorkshopView = 'trainer' | 'lab'
 
 function App() {
-  const [completedPractice, setCompletedPractice] = useState<string[]>(() => {
-    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-practice') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
-  })
-  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-practice', JSON.stringify(completedPractice)) } catch { /* Storage may be unavailable. */ } }, [completedPractice])
+  const [completedPractice, setCompletedPractice] = useState<string[]>(() => loadProgressIds('cnc-learn-sim:completed-practice', VALID_PRACTICE_IDS))
+  useEffect(() => { saveProgressIds('cnc-learn-sim:completed-practice', completedPractice) }, [completedPractice])
   const completePractice = (id: string) => setCompletedPractice(items => items.includes(id) ? items : [...items, id])
-  const [completedModules, setCompletedModules] = useState<string[]>(() => {
-    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-modules') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
-  })
-  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-modules', JSON.stringify(completedModules)) } catch { /* Storage may be unavailable. */ } }, [completedModules])
+  const [completedModules, setCompletedModules] = useState<string[]>(() => loadProgressIds('cnc-learn-sim:completed-modules', LEARNING_MODULE_IDS))
+  useEffect(() => { saveProgressIds('cnc-learn-sim:completed-modules', completedModules) }, [completedModules])
   const completeModule = (id: string) => setCompletedModules(items => items.includes(id) ? items : [...items, id])
-  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
-    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
-  })
-  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-lessons', JSON.stringify(completedLessons)) } catch { /* Storage may be unavailable. */ } }, [completedLessons])
+  const [completedLessons, setCompletedLessons] = useState<string[]>(() => loadProgressIds('cnc-learn-sim:completed-lessons', VALID_LESSON_IDS))
+  useEffect(() => { saveProgressIds('cnc-learn-sim:completed-lessons', completedLessons) }, [completedLessons])
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
