@@ -1,8 +1,9 @@
 name: Build and lint
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "integration/**"]
   pull_request:
     branches: [main]
 
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   quality:
-    name: TypeScript build and lint
+    name: TypeScript build, tests and lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,7 +35,7 @@ jobs:
           npm explain tar || true
       - name: Build
         run: npm run build
-      - name: Test G-code parser
+      - name: Run test suite
         run: npm test
       - name: Lint
         run: npm run lint
