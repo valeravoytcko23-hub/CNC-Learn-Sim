@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Report dependency security advisories
         run: |
           npm audit --json > npm-audit-report.json || true
