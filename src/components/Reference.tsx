@@ -41,12 +41,13 @@ const entries:Entry[] = [
 const groups=['Все','Движение','Координаты','Единицы','Плоскости','Шпиндель','Инструмент','Охлаждение','Вспомогательные','Завершение','Терминология']
 const FAVORITES_KEY='cnc-learn-sim:reference-favorites:v1'
 const HISTORY_KEY='cnc-learn-sim:reference-history:v1'
+function loadReferenceIds(key:string,allowed:string[],limit=100):string[]{try{return parseReferenceIds(localStorage.getItem(key),allowed,limit)}catch{return []}}
 export default function Reference({onOpenTrainer}:{onOpenTrainer:()=>void}) {
  const [query,setQuery]=useState('')
  const [group,setGroup]=useState('Все')
  const [selected,setSelected]=useState<string|null>(null)
- const [favorites,setFavorites]=useState<string[]>(()=>parseReferenceIds(localStorage.getItem(FAVORITES_KEY),entries.map(e=>e.code)))
- const [history,setHistory]=useState<string[]>(()=>parseReferenceIds(localStorage.getItem(HISTORY_KEY),entries.map(e=>e.code),8))
+ const [favorites,setFavorites]=useState<string[]>(()=>loadReferenceIds(FAVORITES_KEY,entries.map(e=>e.code)))
+ const [history,setHistory]=useState<string[]>(()=>loadReferenceIds(HISTORY_KEY,entries.map(e=>e.code),8))
  const [favoritesOnly,setFavoritesOnly]=useState(false)
  useEffect(()=>{try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites))}catch{/* Storage is optional. */}},[favorites])
  useEffect(()=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history))}catch{/* Storage is optional. */}},[history])
