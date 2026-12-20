@@ -86,3 +86,16 @@
 .quiz-feedback.correct{color:#a9e0c4}
 .quiz-feedback.incorrect{color:#f0b7a6}
 @media(prefers-reduced-motion:reduce){.machine-part-quiz button{transition:none}}
+
+
+/* Expand the invisible tap targets: the drawn geometry stays compact, but every
+   component can be selected comfortably on a phone without relying on precision taps. */
+.diagram-node .diagram-hit-area{
+  fill:transparent!important;
+  stroke:transparent!important;
+  stroke-width:0!important;
+  opacity:0!important;
+  filter:none!important;
+  pointer-events:all;
+}
+.machine-diagram svg{touch-action:pan-y}
