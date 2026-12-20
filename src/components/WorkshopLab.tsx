@@ -135,10 +135,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean
+  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -203,6 +203,16 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <spotLight position={[0, 3.8, 0.2]} angle={0.58} penumbra={0.72} intensity={workLightIntensity} distance={9} color="#f5d6a5" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
+      {showCoordinateGuide && <group position={[0, 0.08, 0.95]}>
+        <mesh position={[1.28, 0, 0]}><boxGeometry args={[2.56, 0.018, 0.018]} /><meshBasicMaterial color="#62b8e8" /></mesh>
+        <mesh position={[2.62, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.075, 0.2, 16]} /><meshBasicMaterial color="#62b8e8" /></mesh>
+        <mesh position={[0, 0, 1.42]}><boxGeometry args={[0.018, 0.018, 2.84]} /><meshBasicMaterial color="#e7a65c" /></mesh>
+        <mesh position={[0, 0, 2.9]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.075, 0.2, 16]} /><meshBasicMaterial color="#e7a65c" /></mesh>
+        <mesh><sphereGeometry args={[0.07, 16, 12]} /><meshBasicMaterial color="#f3e5c7" /></mesh>
+        <Html position={[2.82, 0.08, 0]} center distanceFactor={9}><span className="lab-axis-label axis-x">X · РАДИАЛЬНО</span></Html>
+        <Html position={[0, 0.08, 3.12]} center distanceFactor={9}><span className="lab-axis-label axis-z">Z · ВДОЛЬ ОСИ</span></Html>
+        <Html position={[-0.18, 0.2, -0.18]} center distanceFactor={9}><span className="lab-axis-origin">O · УСЛОВНЫЙ НОЛЬ</span></Html>
+      </group>}
       {/* Floating touch labels can be hidden when they overlap the model on a small screen. */}
       {showMarkers && <>
         {isPartVisible('bed') && marker('bed', 'Станина', [0, -0.08, 1.35])}
@@ -372,6 +382,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [showInternals, setShowInternals] = useState(() => readBoolean('internals', false))
   const [showFineDetail, setShowFineDetail] = useState(() => readBoolean('fine-detail', true))
+  const [showCoordinateGuide, setShowCoordinateGuide] = useState(() => readBoolean('coordinate-guide', false))
   const [workLight, setWorkLight] = useState(() => readBoolean('panel-light', true))
   const [guardClosed, setGuardClosed] = useState(() => readBoolean('guard-sensor', true))
   const [lightLevel, setLightLevel] = useState(() => { try { const n = Number(localStorage.getItem('cnc-lab:light-level')); return Number.isFinite(n) ? Math.max(20, Math.min(100, n)) : 72 } catch { return 72 } })
@@ -434,7 +445,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
@@ -458,6 +469,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-console-controls">
           <label className="lab-console-switch"><span><b>Внутренние узлы корпуса</b><small>Условный разрез: вал, опоры и элементы передачи</small></span><input type="checkbox" role="switch" checked={showInternals} onChange={event => { setShowInternals(event.target.checked); remember('internals', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Мелкие детали конструкции</b><small>Крепёж, посадочные элементы и направляющие</small></span><input type="checkbox" role="switch" checked={showFineDetail} onChange={event => { setShowFineDetail(event.target.checked); remember('fine-detail', String(event.target.checked)) }} /><i /></label>
+          <label className="lab-console-switch"><span><b>Координатные оси X / Z</b><small>Условная радиальная и осевая ориентация токарной модели</small></span><input type="checkbox" role="switch" checked={showCoordinateGuide} onChange={event => { setShowCoordinateGuide(event.target.checked); remember('coordinate-guide', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Подсветка рабочей зоны</b><small>Меняет освещение 3D-сцены</small></span><input type="checkbox" role="switch" checked={workLight} onChange={event => { setWorkLight(event.target.checked); remember('panel-light', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Датчик ограждения</b><small>Учебная индикация защитного контура</small></span><input type="checkbox" role="switch" checked={guardClosed} onChange={event => { setGuardClosed(event.target.checked); remember('guard-sensor', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Метки на 3D-модели</b><small>Подписи основных компонентов</small></span><input type="checkbox" role="switch" checked={showMarkers} onChange={event => { setShowMarkers(event.target.checked); remember('markers', String(event.target.checked)) }} /><i /></label>
@@ -472,6 +484,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
+      {showCoordinateGuide && <div className="lab-coordinate-legend"><span className="eyebrow">СИСТЕМА КООРДИНАТ · УЧЕБНАЯ СХЕМА</span><div><b className="axis-x-text">X</b><span>Радиальное направление — условно от оси заготовки к её наружной поверхности.</span></div><div><b className="axis-z-text">Z</b><span>Осевая ориентация — вдоль центральной оси заготовки.</span></div><small>Показана только ориентация осей в этой модели. Начало координат и направления в реальном задании определяются принятой системой отсчёта и документацией.</small></div>}
       <section className="lab-recognition-quiz" aria-labelledby="lab-recognition-title">
         <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА ПАМЯТИ</span><h3 id="lab-recognition-title">Узнай узел по назначению</h3></div><span className="lab-recognition-score">Верно: {quizScore} / {quizAnsweredCount}</span></div>
         <p className="lab-recognition-progress">Вопрос {quizIndex + 1} из {recognitionQuiz.length}</p>
