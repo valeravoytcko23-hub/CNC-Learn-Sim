@@ -278,7 +278,7 @@ export default function LatheTrainer() {
         </div>
         <div className={expanded ? "lathe-viewport expanded" : "lathe-viewport"}>
           <button type="button" className="lathe-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
-          <Canvas key={view} camera={{ position: view === 'front' ? [0, 1.5, 9] : view === 'top' ? [0, 9, 0.02] : [5.2, 3.4, 6.2], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} shadows dpr={[1, 1.35]} frameloop="demand">
+          <Canvas key={view} camera={{ position: view === 'front' ? [0, 1.5, 9] : view === 'top' ? [0, 9, 0.02] : [5.2, 3.4, 6.2], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.15]} frameloop="demand">
             <LatheScene
               step={{ x: state.x, z: state.z, motion: state.motion }}
               profile={profile}
