@@ -41,9 +41,10 @@ const partConnections: Record<PartId, { relation: string; related: PartId[]; dis
   control: { relation: 'Пульт отображает состояние системы и служит интерфейсом взаимодействия; он связан с приводами и датчиками станка.', related: ['head', 'carriage', 'guard'], distinction: 'Пульт — интерфейс оператора, а не сам механизм перемещения или вращения.' },
 }
 
-export default function MachineParts({ active: controlledActive, onSelect }: {
+export default function MachineParts({ active: controlledActive, onSelect, onIsolate }: {
   active?: (typeof parts)[number]['id']
   onSelect?: (id: (typeof parts)[number]['id']) => void
+  onIsolate?: (id: (typeof parts)[number]['id']) => void
 } = {}) {
   const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
   const [quizChoice, setQuizChoice] = useState<string | null>(null)
@@ -89,6 +90,7 @@ export default function MachineParts({ active: controlledActive, onSelect }: {
     <article className="machine-part-detail" aria-live="polite">
       <span className="eyebrow">ВЫБРАННЫЙ УЗЕЛ · {String(activeIndex+1).padStart(2,'0')}</span>
       <h4>{part.name}</h4>
+      <div className="machine-part-detail-actions"><button type="button" onClick={() => onIsolate?.(part.id)} disabled={!onIsolate}>Показать отдельно в 3D <span>↗</span></button><span>Выделение и связи доступны на интерактивной модели</span></div>
       <div className={`part-motion-scene motion-${part.id}`} role="img" aria-label={`Учебная анимационная схема: ${part.name}`}>
         <div className="part-motion-machine">
           <span className="motion-bed" /><span className="motion-head" /><span className="motion-chuck" /><span className="motion-stock" /><span className="motion-carriage" /><span className="motion-tool" /><span className="motion-tail" /><span className="motion-guard" /><span className="motion-control" />
