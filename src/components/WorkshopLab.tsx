@@ -378,11 +378,11 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <span className="lab-live">● LIVE 3D</span>
       </div>
       <p className="lab-lead">Собирай учебную конфигурацию, вращай модель, сравнивай геометрию и запоминай назначение каждой детали. Настройки сохраняются на телефоне.</p>
-      <div className="lab-view-toolbar" aria-label="Ракурс 3D-модели">
+      <div className="lab-view-toolbar" role="group" aria-label="Ракурс 3D-модели">
         <span>РАКУРС</span>
-        <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
-        <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
-        <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        <button type="button" className={view === 'iso' ? 'active' : ''} aria-pressed={view === 'iso'} onClick={() => setView('iso')}>3D</button>
+        <button type="button" className={view === 'front' ? 'active' : ''} aria-pressed={view === 'front'} onClick={() => setView('front')}>Спереди</button>
+        <button type="button" className={view === 'top' ? 'active' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Сверху</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
         <button type="button" className={isolateMode ? 'active' : ''} aria-pressed={isolateMode} onClick={() => setIsolateMode(value => !value)}>{isolateMode ? 'Вся модель' : 'Изучать узел'}</button>
         <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
@@ -394,7 +394,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
-        <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
+        <button type="button" className="lab-expand" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} />

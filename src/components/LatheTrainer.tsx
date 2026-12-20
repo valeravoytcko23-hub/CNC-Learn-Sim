@@ -271,13 +271,13 @@ export default function LatheTrainer() {
 
       <div className="trainer-machine">
         <div className="machine-label">3D-ЗАГОТОВКА · УЧЕБНАЯ МОДЕЛЬ СНЯТИЯ МАТЕРИАЛА</div>
-        <div className="lathe-view-toolbar" aria-label="Ракурс модели">
-          <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
-          <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
-          <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        <div className="lathe-view-toolbar" role="group" aria-label="Ракурс модели">
+          <button type="button" className={view === 'iso' ? 'active' : ''} aria-pressed={view === 'iso'} onClick={() => setView('iso')}>3D</button>
+          <button type="button" className={view === 'front' ? 'active' : ''} aria-pressed={view === 'front'} onClick={() => setView('front')}>Спереди</button>
+          <button type="button" className={view === 'top' ? 'active' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Сверху</button>
         </div>
         <div className={expanded ? "lathe-viewport expanded" : "lathe-viewport"}>
-          <button type="button" className="lathe-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
+          <button type="button" className="lathe-expand" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
           <Canvas key={view} camera={{ position: view === 'front' ? [0, 1.5, 9] : view === 'top' ? [0, 9, 0.02] : [5.2, 3.4, 6.2], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.15]} frameloop="demand">
             <LatheScene
               step={{ x: state.x, z: state.z, motion: state.motion }}

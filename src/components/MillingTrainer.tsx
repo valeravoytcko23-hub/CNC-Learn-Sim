@@ -195,13 +195,13 @@ export default function MillingTrainer() {
 
       <div className="milling-machine">
         <div className="milling-label">УЧЕБНАЯ ТРАЕКТОРИЯ · ОСИ X / Y / Z</div>
-        <div className="milling-view-toolbar" aria-label="Ракурс модели">
-          <button type="button" className={view === 'iso' ? 'active' : ''} onClick={() => setView('iso')}>3D</button>
-          <button type="button" className={view === 'front' ? 'active' : ''} onClick={() => setView('front')}>Спереди</button>
-          <button type="button" className={view === 'top' ? 'active' : ''} onClick={() => setView('top')}>Сверху</button>
+        <div className="milling-view-toolbar" role="group" aria-label="Ракурс модели">
+          <button type="button" className={view === 'iso' ? 'active' : ''} aria-pressed={view === 'iso'} onClick={() => setView('iso')}>3D</button>
+          <button type="button" className={view === 'front' ? 'active' : ''} aria-pressed={view === 'front'} onClick={() => setView('front')}>Спереди</button>
+          <button type="button" className={view === 'top' ? 'active' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Сверху</button>
         </div>
         <div className={expanded ? "milling-viewport expanded" : "milling-viewport"}>
-          <button type="button" className="milling-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
+          <button type="button" className="milling-expand" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
           <Canvas key={view} camera={{ position: view === 'front' ? [0, 2, 9] : view === 'top' ? [0, 9, 0.02] : [5, 4, 6], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.15]} frameloop="demand">
             <MillingScene point={point} segments={segments} />
           </Canvas>
