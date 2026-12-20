@@ -99,3 +99,14 @@
   pointer-events:all;
 }
 .machine-diagram svg{touch-action:pan-y}
+
+
+.machine-part-detail-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.machine-part-detail-actions button{display:inline-flex;align-items:center;gap:12px;min-height:42px;padding:0 16px;border:1px solid rgba(112,190,178,.45);border-radius:11px;background:linear-gradient(135deg,rgba(45,116,107,.28),rgba(27,48,53,.72));color:#d8f6ef;font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.machine-part-detail-actions button:hover:not(:disabled){background:rgba(56,135,122,.35);border-color:#76c8b7;transform:translateY(-1px)}
+.machine-part-detail-actions button:focus-visible{outline:2px solid #9de3d5;outline-offset:3px}
+.machine-part-detail-actions button:disabled{opacity:.55;cursor:not-allowed}
+.machine-part-detail-actions button span{font-size:18px}
+.machine-part-detail-actions>span{color:#8e9da2;font-size:12px}
+@media(max-width:560px){.machine-part-detail-actions{align-items:stretch;flex-direction:column;gap:8px}.machine-part-detail-actions button{justify-content:center;width:100%}}
+@media(prefers-reduced-motion:reduce){.machine-part-detail-actions button{transition:none}}
