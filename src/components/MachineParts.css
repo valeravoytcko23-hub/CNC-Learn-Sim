@@ -130,3 +130,28 @@
 .machine-part-compare-note b{color:#ffd09b}
 @media(max-width:390px){.machine-part-compare-grid{grid-template-columns:1fr}.machine-part-compare{padding:10px}}
 @media(prefers-reduced-motion:reduce){.machine-part-compare *{scroll-behavior:auto}}
+
+
+/* Expandable assembly hierarchy: a compact, thumb-friendly navigation tree. */
+.assembly-tree-panel{display:grid;gap:12px;margin:14px 0;padding:14px;border:1px solid #354b52;border-radius:13px;background:linear-gradient(145deg,#19262c,#111a1f)}
+.assembly-tree-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.assembly-tree-heading>div:first-child{min-width:0}
+.assembly-tree-heading h4{margin:5px 0;color:#e8eff0;font-size:14px}
+.assembly-tree-heading p{margin:0;color:#98aab0;font-size:10px;line-height:1.55}
+.assembly-tree-actions{display:flex;flex-wrap:wrap;gap:5px;flex:none}
+.assembly-tree-actions button{min-height:34px;padding:0 9px;border:1px solid #40565d;border-radius:7px;background:#1c2a30;color:#b9c9cd;font-size:9px;font-weight:750}
+.assembly-tree{display:grid;gap:5px}
+.assembly-tree-node{min-width:0}
+.assembly-tree-entry{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:8px 10px;border:1px solid #35464c;border-radius:8px;background:#172329;color:#c7d4d7;text-align:left;touch-action:manipulation}
+.assembly-tree-entry.group-entry{border-color:#4b5c60;background:linear-gradient(100deg,#26343a,#1a262c);color:#e0c29e;font-weight:800}
+.assembly-tree-entry.part-entry{background:#121d22;color:#c4d2d6}
+.assembly-tree-entry.selected{border-color:#bd8958;background:linear-gradient(100deg,#3b2b1e,#22272a);color:#ffdcad;box-shadow:inset 2px 0 #e7a969}
+.assembly-tree-chevron{display:grid;place-items:center;flex:none;width:17px;color:#d4a36f;font-size:14px}
+.assembly-tree-label{min-width:0;flex:1;font-size:11px;font-weight:700;line-height:1.35}
+.assembly-tree-entry small{flex:none;color:#84979e;font:800 8px ui-monospace,monospace;letter-spacing:.5px}
+.assembly-tree-entry.selected small{color:#ffd09b}
+.assembly-tree-children{display:grid;gap:5px;margin:5px 0 5px 14px;padding-left:10px;border-left:1px solid #53666a}
+.assembly-tree-node.depth-2 .assembly-tree-children{margin-left:11px}
+.assembly-tree-entry:focus-visible,.assembly-tree-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:2px}
+@media(max-width:520px){.assembly-tree-panel{padding:11px}.assembly-tree-heading{flex-direction:column}.assembly-tree-actions{width:100%}.assembly-tree-actions button{flex:1;min-height:38px}.assembly-tree-entry{min-height:44px}.assembly-tree-children{margin-left:9px;padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.assembly-tree-entry{transition:none!important}}
