@@ -37,10 +37,15 @@ export function parseMillingGCode(program: string): MillingParseResult {
   const state = initialState()
   const steps: MillingStep[] = []
   const errors: string[] = []
+  let programEnded = false
 
   program.split(/\r?\n/).forEach((raw, index) => {
     const line = raw.replace(/\([^)]*\)/g, '').replace(/;.*/, '').trim().toUpperCase()
     if (!line || line === '%') return
+    if (programEnded) {
+      errors.push(`Строка ${index + 1}: команда расположена после конца программы M30`)
+      return
+    }
     if (/[()]/.test(line)) {
       errors.push(`Строка ${index + 1}: незакрытый комментарий`)
       return
@@ -142,6 +147,7 @@ export function parseMillingGCode(program: string): MillingParseResult {
 
     if (failed) return
     Object.assign(state, next)
+    if (words.some(word => word.letter === 'M' && word.value === 30)) programEnded = true
     steps.push({
       line: index + 1,
       source: line,
