@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Grid, Html, OrbitControls } from '@react-three/drei'
 import { CylinderGeometry } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import './WorkshopLab.css'
 import MachineParts from './MachineParts'
 import ToolGuide from './ToolGuide'
@@ -134,7 +135,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   focusTarget: [number, number, number]
 }) {
   const { camera, invalidate } = useThree()
-  const controlsRef = useRef<{ target: { set: (x: number, y: number, z: number) => void }; update: () => void } | null>(null)
+  const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const previousFocus = useRef(focusTarget)
   useEffect(() => {
     const controls = controlsRef.current
