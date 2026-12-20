@@ -68,7 +68,7 @@ function App() {
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
-  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id) || !completedModules.includes(item.id.slice(0, item.id.lastIndexOf('-')))) ?? null
+  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id)) ?? LEARNING_ROUTE.find(item => !completedModules.includes(item.id.slice(0, item.id.lastIndexOf('-')))) ?? null
   const routeCompleted = learningStats.completedLessons.filter(id => LEARNING_ROUTE.some(item => item.id === id)).length
   const [tab, setTab] = useState<Tab>(() => {
     try {
