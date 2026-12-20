@@ -33,13 +33,13 @@ export default function Reference({onOpenTrainer}:{onOpenTrainer:()=>void}) {
   <label className="reference-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти G01, шпиндель, координаты..." aria-label="Поиск по справочнику"/></label>
   <div className="reference-filters">{groups.map(g=><button key={g} type="button" aria-pressed={group===g} className={group===g?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
   {current ? <article className="reference-detail">
-   <button className="reference-back" onClick={()=>setSelected(null)}>← К списку команд</button>
+   <button type="button" className="reference-back" onClick={()=>setSelected(null)}>← К списку команд</button>
    <div className="reference-detail-code">{current.code}</div><span className="eyebrow">{current.group} · {current.system}</span><h2>{current.title}</h2><p>{current.description}</p>
-   <div className="reference-example"><span className="eyebrow">УЧЕБНЫЙ ПРИМЕР</span><code>{current.example}</code><button onClick={()=>navigator.clipboard?.writeText(current.example)}>Копировать</button></div>
+   <div className="reference-example"><span className="eyebrow">УЧЕБНЫЙ ПРИМЕР</span><code>{current.example}</code><button type="button" onClick={()=>navigator.clipboard?.writeText(current.example)}>Копировать</button></div>
    <div className="notice-card"><span>ⓘ</span><p>{current.note}</p></div>
-   <button className="reference-trainer-link" onClick={onOpenTrainer}>Открыть тренажёр →</button>
+   <button type="button" className="reference-trainer-link" onClick={onOpenTrainer}>Открыть тренажёр →</button>
   </article> : <div className="reference-list">
-   {filtered.map(entry=><button key={entry.code} className="reference-entry" onClick={()=>setSelected(entry.code)}><span className="reference-code">{entry.code}</span><span className="reference-entry-info"><strong>{entry.title}</strong><small>{entry.group} · {entry.system}</small></span><span>→</span></button>)}
+   {filtered.map(entry=><button type="button" key={entry.code} className="reference-entry" onClick={()=>setSelected(entry.code)}><span className="reference-code">{entry.code}</span><span className="reference-entry-info"><strong>{entry.title}</strong><small>{entry.group} · {entry.system}</small></span><span>→</span></button>)}
    {filtered.length===0&&<div className="reference-empty">Ничего не найдено. Попробуй другой запрос или категорию.</div>}
   </div>}
   <div className="notice-card"><span>ⓘ</span><p>Справочник учебный. Набор команд, формат блоков и поведение M-кодов отличаются между Fanuc, Siemens и другими системами. Примеры нельзя напрямую отправлять на реальный станок.</p></div>

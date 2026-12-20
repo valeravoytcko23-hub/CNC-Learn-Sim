@@ -166,7 +166,7 @@ function App() {
             <div className="brand-caption">PERSONAL CNC ACADEMY</div>
           </div>
         </div>
-        <button className="avatar" onClick={() => setTab('profile')}>У</button>
+        <button type="button" className="avatar" onClick={() => setTab('profile')}>У</button>
       </header>
 
       <div className="page-heading">
@@ -181,7 +181,7 @@ function App() {
               <div className="status-label">● ТВОЯ МАСТЕРСКАЯ</div>
               <h2>От новичка<br />до мастера ЧПУ.</h2>
               <p>Изучай технологию, осваивай G-код и тренируйся на виртуальных станках.</p>
-              <button className="primary-button" onClick={() => setTab('academy')}>
+              <button type="button" className="primary-button" onClick={() => setTab('academy')}>
                 Начать обучение →
               </button>
             </div>
@@ -218,7 +218,7 @@ function App() {
           <section className="learning-route-card" aria-label="Персональный учебный маршрут">
             <div className="learning-route-top"><span className="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span><span>{routeCompleted}/{LEARNING_ROUTE.length} уроков · {completedModules.length}/10 контрольных</span></div>
             <div className="learning-route-progress"><span style={{ width: `${routeCompleted / LEARNING_ROUTE.length * 100}%` }} /></div>
-            {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>{nextStep?.type === 'checkpoint' ? 'КОНТРОЛЬНЫЙ ЗАЧЁТ · ' : 'СЛЕДУЮЩИЙ УРОК · '}{nextLesson.course}</small><strong>{nextLesson.title}</strong><p>{nextStep?.type === 'checkpoint' ? 'Все уроки модуля завершены. Сдай контрольную проверку, чтобы открыть следующий этап.' : 'Последовательный путь от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.'}</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>{nextStep?.type === 'checkpoint' ? 'Открыть контрольный зачёт' : 'Продолжить обучение'} <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
+            {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>{nextStep?.type === 'checkpoint' ? 'КОНТРОЛЬНЫЙ ЗАЧЁТ · ' : 'СЛЕДУЮЩИЙ УРОК · '}{nextLesson.course}</small><strong>{nextLesson.title}</strong><p>{nextStep?.type === 'checkpoint' ? 'Все уроки модуля завершены. Сдай контрольную проверку, чтобы открыть следующий этап.' : 'Последовательный путь от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.'}</p></div></div><button type="button" className="learning-route-button" onClick={() => setTab('academy')}>{nextStep?.type === 'checkpoint' ? 'Открыть контрольный зачёт' : 'Продолжить обучение'} <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button type="button" className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
           </section>
 
           <section className="section-block">
@@ -230,14 +230,14 @@ function App() {
               <span className="soon-tag">ТРЕНАЖЁР ДОСТУПЕН</span>
             </div>
             <div className="workshop-grid">
-              <button className="workshop-card lathe" onClick={() => { setMachine('lathe'); setTab('workshop') }}>
+              <button type="button" className="workshop-card lathe" onClick={() => { setMachine('lathe'); setTab('workshop') }}>
                 <span className="workshop-icon">◉</span>
                 <span className="workshop-type">ВТОРОЙ ЭТАП ОБУЧЕНИЯ</span>
                 <strong>Токарный станок</strong>
                 <span className="workshop-description">После базы оператора-наладчика</span>
                 <span className="card-arrow">↗</span>
               </button>
-              <button className="workshop-card mill" onClick={() => { setMachine('mill'); setTab('workshop') }}>
+              <button type="button" className="workshop-card mill" onClick={() => { setMachine('mill'); setTab('workshop') }}>
                 <span className="workshop-icon">✥</span>
                 <span className="workshop-type">СЛЕДУЮЩИЕ ЭТАПЫ</span>
                 <strong>Фрезерный станок</strong>
@@ -253,16 +253,16 @@ function App() {
                 <span className="eyebrow">ТВОЙ ПУТЬ</span>
                 <h2>Программа обучения</h2>
               </div>
-              <button className="text-button" onClick={() => setTab('academy')}>Все курсы →</button>
+              <button type="button" className="text-button" onClick={() => setTab('academy')}>Все курсы →</button>
             </div>
             <div className="course-preview">
               {courses.slice(0, 3).map((course, index) => (
-                <button className="course-row" key={course.title} onClick={() => setTab('academy')}>
+                <button type="button" className="course-row" key={course.title} onClick={() => setTab('academy')}>
                   <span className="course-number">0{index + 1}</span>
                   <span className="course-icon">{course.icon}</span>
                   <span className="course-info">
                     <strong>{course.title}</strong>
-                    <small>{course.lessons} · Не начато</small>
+                    <small>{LEARNING_ROUTE.filter(item => item.course === course.title).filter(item => learningStats.completedLessons.includes(item.id)).length}/{LEARNING_ROUTE.filter(item => item.course === course.title).length} уроков пройдено</small>
                   </span>
                   <span className="row-arrow">→</span>
                 </button>
