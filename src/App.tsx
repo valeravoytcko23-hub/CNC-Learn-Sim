@@ -5,11 +5,11 @@ import './App.css'
 const LatheTrainer = lazy(() => import('./components/LatheTrainer'))
 const MillingTrainer = lazy(() => import('./components/MillingTrainer'))
 const WorkshopLab = lazy(() => import('./components/WorkshopLab'))
-import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
+import Academy from './components/Academy'
 const Reference = lazy(() => import('./components/Reference'))
 const SkillAssessments = lazy(() => import('./components/SkillAssessments'))
-import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
-import { getLearningStats } from './learning/stats'
+import Practice from './components/Practice'
+import { getLearningStats, VALID_LESSON_IDS, VALID_PRACTICE_IDS } from './learning/stats'
 import { getNextLearningStep } from './learning/route'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
@@ -307,8 +307,8 @@ function App() {
             <p>Начало профессионального пути.</p>
           </div>
           <div className="stats-grid profile-stats">
-            <div className="stat-card"><strong>{learningStats.lessonCount}/{ACADEMY_TOTAL_LESSONS}</strong><span>Уроки</span></div>
-            <div className="stat-card"><strong>{learningStats.practiceCount}/{PRACTICE_TOTAL_TASKS}</strong><span>Практика</span></div>
+            <div className="stat-card"><strong>{learningStats.lessonCount}/{VALID_LESSON_IDS.length}</strong><span>Уроки</span></div>
+            <div className="stat-card"><strong>{learningStats.practiceCount}/{VALID_PRACTICE_IDS.length}</strong><span>Практика</span></div>
             <div className="stat-card"><strong>{progressPercent}%</strong><span>Общий прогресс</span></div>
             <div className="stat-card"><strong>{learningStats.xp}</strong><span>Всего XP</span></div>
           </div>
@@ -327,9 +327,9 @@ function App() {
           </Suspense>
           <div className="profile-achievements">
             <div className={learningStats.lessonCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
-            <div className={learningStats.lessonCount >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
+            <div className={learningStats.lessonCount >= VALID_LESSON_IDS.length ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
             <div className={learningStats.practiceCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🧩</span><span><strong>Первая практика</strong><small>Реши задание</small></span></div>
-            <div className={learningStats.practiceCount >= PRACTICE_TOTAL_TASKS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🏆</span><span><strong>Практик</strong><small>Выполни все задания</small></span></div>
+            <div className={learningStats.practiceCount >= VALID_PRACTICE_IDS.length ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🏆</span><span><strong>Практик</strong><small>Выполни все задания</small></span></div>
           </div>
           <div className="notice-card">
             <span>✦</span>
