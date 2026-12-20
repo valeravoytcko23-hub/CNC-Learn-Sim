@@ -12,11 +12,11 @@ export const VALID_PRACTICE_IDS = [
 ] as const
 
 const LEVELS = [
-  { name: 'Новичок', minXp: 0 },
-  { name: 'Ученик', minXp: 50 },
-  { name: 'Практик', minXp: 120 },
-  { name: 'Продвинутый', minXp: 240 },
-  { name: 'Мастер', minXp: 340 },
+  { name: 'Новичок', minXp: 0, description: 'Знакомство с основами профессии и учебной средой.' },
+  { name: 'Ученик', minXp: 50, description: 'Разбираешь устройство станка, документацию и базовые понятия.' },
+  { name: 'Практик', minXp: 120, description: 'Закрепляешь знания в упражнениях и учебных тренажёрах.' },
+  { name: 'Продвинутый', minXp: 240, description: 'Связываешь несколько направлений и проходишь контрольные зачёты.' },
+  { name: 'Мастер', minXp: 340, description: 'Максимальный уровень учебного прогресса. Не является профессиональной квалификацией.' },
 ] as const
 
 function normalizeIds(values: string[], allowed: readonly string[]): string[] {
@@ -64,6 +64,7 @@ export function getLearningStats(lessonIds: string[], practiceIds: string[]) {
     progressPercent: Math.round((completedLessons.length + completedPractice.length) / (VALID_LESSON_IDS.length + VALID_PRACTICE_IDS.length) * 100),
     xp,
     level: level.name,
+    levelDescription: level.description,
     nextLevel: nextLevel?.name ?? null,
     xpToNextLevel: nextLevel ? nextLevel.minXp - xp : 0,
     levelProgress,
