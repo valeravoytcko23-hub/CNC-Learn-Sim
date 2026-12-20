@@ -156,13 +156,11 @@ export default function MillingTrainer() {
   }, [program, safeCurrent])
 
   useEffect(() => {
-    if (!playing) return
-    if (safeCurrent >= total - 1) {
-      setPlaying(false)
-      return
-    }
+    if (!playing || safeCurrent >= total - 1) return
     const timer = window.setInterval(() => {
-      setCurrent(value => Math.min(total - 1, value + 1))
+      const next = Math.min(total - 1, safeCurrent + 1)
+      setCurrent(next)
+      if (next >= total - 1) setPlaying(false)
     }, 1100 / speed)
     return () => window.clearInterval(timer)
   }, [playing, safeCurrent, total, speed])
