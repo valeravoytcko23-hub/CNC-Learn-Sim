@@ -8,6 +8,7 @@ export const VALID_LESSON_IDS = [
 export const VALID_PRACTICE_IDS = [
   'read-01', 'read-02', 'read-03', 'read-04',
   'axis-01', 'axis-02', 'debug-01', 'debug-02',
+  'drawing-01', 'measure-01', 'quality-01', 'fixture-01',
 ] as const
 
 const LEVELS = [
@@ -39,11 +40,19 @@ export function getLearningStats(lessonIds: string[], practiceIds: string[]) {
     completedPractice.length === VALID_PRACTICE_IDS.length,
   ].filter(Boolean).length
 
+  const skillGroups = [
+    { id: 'program', name: 'Чтение программ', ids: ['read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02'] },
+    { id: 'drawing', name: 'Чтение чертежей', ids: ['drawing-01'] },
+    { id: 'measurement', name: 'Измерения и качество', ids: ['measure-01','quality-01'] },
+    { id: 'fixture', name: 'Оснастка и базирование', ids: ['fixture-01'] },
+  ].map(group => ({ ...group, completed: group.ids.filter(id => completedPractice.includes(id)).length, total: group.ids.length, percent: Math.round(group.ids.filter(id => completedPractice.includes(id)).length / group.ids.length * 100) }))
+
   return {
     completedLessons,
     completedPractice,
     lessonCount: completedLessons.length,
     practiceCount: completedPractice.length,
+    skillProgress: skillGroups,
     totalItems: VALID_LESSON_IDS.length + VALID_PRACTICE_IDS.length,
     completedItems: completedLessons.length + completedPractice.length,
     progressPercent: Math.round((completedLessons.length + completedPractice.length) / (VALID_LESSON_IDS.length + VALID_PRACTICE_IDS.length) * 100),
