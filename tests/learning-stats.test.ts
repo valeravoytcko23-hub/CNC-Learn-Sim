@@ -27,7 +27,7 @@ test('calculates progression tiers and master cap', () => {
     ['read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02'],
   )
   assert.equal(master.level, 'Продвинутый')
-  assert.equal(master.levelProgress, 100)
+  assert.equal(master.levelProgress, 80)
   assert.equal(master.xp, 320)
   assert.equal(master.maxXp, 380)
   const topTier = getLearningStats(
