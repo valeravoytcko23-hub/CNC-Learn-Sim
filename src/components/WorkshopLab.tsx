@@ -388,6 +388,19 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [explodedMode, setExplodedMode] = useState(false)
   const assemblySteps: MachinePartId[] = ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control']
   const assemblyStep = Math.max(0, assemblySteps.indexOf(selectedPart))
+  const [studiedAssembly, setStudiedAssembly] = useState<MachinePartId[]>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('cnc-lab:assembly-studied') || '[]')
+      return Array.isArray(raw) ? assemblySteps.filter(id => raw.includes(id)) : []
+    } catch { return [] }
+  })
+  const markAssemblyStudied = (id: MachinePartId) => {
+    setStudiedAssembly(current => {
+      const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id]
+      remember('assembly-studied', JSON.stringify(next))
+      return next
+    })
+  }
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [showInternals, setShowInternals] = useState(() => readBoolean('internals', false))
@@ -498,8 +511,9 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
       </section>
       <div className="lab-assembly-tour">
         <div className="lab-assembly-tour-head"><span className="eyebrow">ПОСЛЕДОВАТЕЛЬНОЕ ИЗУЧЕНИЕ</span><strong>Устройство станка по узлам</strong><span>Этап {assemblyStep + 1} из {assemblySteps.length}</span></div>
-        <div className="lab-assembly-progress" role="progressbar" aria-valuemin={1} aria-valuemax={assemblySteps.length} aria-valuenow={assemblyStep + 1}><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
-        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small></div>
+        <div className="lab-assembly-progress" role="progressbar" aria-label="Изученные узлы" aria-valuemin={0} aria-valuemax={assemblySteps.length} aria-valuenow={studiedAssembly.length}><span style={{ width: `${(studiedAssembly.length / assemblySteps.length) * 100}%` }} /></div>
+        <div className="lab-assembly-summary"><b>{studiedAssembly.length} из {assemblySteps.length} узлов изучено</b><button type="button" onClick={() => { setStudiedAssembly([]); remember('assembly-studied', '[]') }} disabled={studiedAssembly.length === 0}>Сбросить прогресс</button></div>
+        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small><label className="lab-assembly-complete"><input type="checkbox" checked={studiedAssembly.includes(assemblySteps[assemblyStep])} onChange={() => markAssemblyStudied(assemblySteps[assemblyStep])} /><span>Я изучил этот узел</span></label></div>
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
