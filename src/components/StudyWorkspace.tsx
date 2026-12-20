@@ -64,6 +64,7 @@ export default function StudyWorkspace() {
       const start = editor.selectionStart
       const end = editor.selectionEnd
       const next = source.slice(0, start) + '  ' + source.slice(end)
+      if (next.length > 12000) return
       updateActive({ source: next })
       requestAnimationFrame(() => {
         editor.focus()
@@ -72,6 +73,9 @@ export default function StudyWorkspace() {
       })
     }
   }
+  useEffect(() => {
+    setCursor({ line: 1, column: 1 })
+  }, [activeId])
   useEffect(() => {
     if (storageStatus !== 'pending') return
     const timeout = window.setTimeout(() => {
