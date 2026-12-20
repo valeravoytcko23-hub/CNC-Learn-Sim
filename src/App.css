@@ -953,3 +953,27 @@ button:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
 .skill-progress-meta{display:grid;gap:6px}
 .skill-progress-meta p{margin:0;color:#aab6bb;font-size:10px;line-height:1.5}
 .skill-progress-meta .skill-progress-criteria{color:#d4ad82;text-align:left;line-height:1.45;white-space:normal}
+
+.skill-assessment-panel{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.skill-assessment-intro,.skill-assessment-note{margin:0;color:#aab6bb;font-size:10px;line-height:1.55}
+.skill-assessment-count{color:#e8b477;font-size:12px;font-weight:800}
+.skill-assessment-list{display:grid;gap:8px}
+.skill-assessment-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #34434a;border-radius:11px;background:#141e23}
+.skill-assessment-row>div{display:grid;gap:4px;min-width:0}
+.skill-assessment-row strong{font-size:11px}
+.skill-assessment-row small{color:var(--muted);font-size:9px}
+.skill-assessment-row button,.skill-assessment-quiz-head button{min-height:40px;padding:7px 10px;border:1px solid #725236;border-radius:9px;background:#30251d;color:#ffd09b;font-size:10px;font-weight:750}
+.skill-assessment-row button:disabled{border-color:#34434a;background:#1a2429;color:#829199}
+.skill-assessment-quiz{display:grid;gap:10px;padding:13px;border:1px solid #725236;border-radius:12px;background:#211e1a}
+.skill-assessment-quiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skill-assessment-quiz h3{margin:0;font-size:14px;line-height:1.45}
+.skill-assessment-options{display:grid;gap:7px}
+.skill-assessment-options button{min-height:44px;padding:10px;text-align:left;border:1px solid #39464b;border-radius:9px;background:#141e23;color:#e7ecee;font-size:11px;line-height:1.4}
+.skill-assessment-options button.selected{border-color:#d29a5d;background:#34291f}
+.skill-assessment-explanation{margin:0;color:#d9b98f;font-size:10px;line-height:1.5}
+.skill-assessment-primary,.skill-assessment-result button{min-height:44px;padding:10px 14px;border:1px solid #95683e;border-radius:10px;background:#503821;color:#ffe0b8;font-size:11px;font-weight:800}
+.skill-assessment-primary:disabled{opacity:.45}
+.skill-assessment-result{display:grid;gap:8px}
+.skill-assessment-result strong{font-size:15px}
+.skill-assessment-result p{margin:0;color:#bac4c7;font-size:11px;line-height:1.5}
+@media(max-width:360px){.skill-assessment-panel{padding:12px}.skill-assessment-row{align-items:flex-start;flex-direction:column}.skill-assessment-row button{width:100%}}
