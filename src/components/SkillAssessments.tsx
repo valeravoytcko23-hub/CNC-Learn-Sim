@@ -43,7 +43,6 @@ export default function SkillAssessments({ skills }: { skills: Skill[] }) {
   const [answers, setAnswers] = useState<number[]>([])
   const [finished, setFinished] = useState(false)
   const questions = active ? assessments[active] ?? [] : []
-  const score = useMemo(() => answers.reduce((sum, answer, index) => sum + (answer === questions[index]?.correct ? 1 : 0), 0), [answers, questions])
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(passed)) } catch { /* Storage may be unavailable. */ }
   }, [passed])
