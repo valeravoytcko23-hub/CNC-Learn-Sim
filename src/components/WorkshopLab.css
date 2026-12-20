@@ -173,3 +173,150 @@
 .lab-tabs button:focus-visible,.lab-choice-grid button:focus-visible,.insert-grid button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
 .lab-choice-grid button,.insert-grid button{min-height:76px;touch-action:manipulation}
 @media(max-width:380px){.insert-grid button{min-height:68px}}
+
+
+/* Workshop cockpit — technical instrument-panel treatment for the 3D learning bay. */
+.workshop-lab { gap:12px; margin-top:12px; }
+.lab-heading {
+  padding: 3px 0 8px;
+  border-bottom:1px solid #3b484e;
+}
+.lab-heading h2 { font-size:21px; letter-spacing:-.45px; }
+.lab-live {
+  border-color:#41624f;
+  background:linear-gradient(180deg,#1a3328,#14251e);
+  color:#9fe2bd;
+}
+.lab-lead { max-width:660px; color:#aebbc0; }
+.lab-view-toolbar {
+  gap:5px;
+  padding:8px;
+  border:1px solid #394850;
+  border-radius:8px;
+  background:linear-gradient(180deg,#1b272e,#11191e);
+  box-shadow:inset 0 1px #ffffff08;
+}
+.lab-view-toolbar>span { color:#a7b4b9; font-size:9px; letter-spacing:1.2px; }
+.lab-view-toolbar button {
+  min-height:39px;
+  border:1px solid #46565e;
+  border-radius:5px;
+  background:linear-gradient(180deg,#293840,#1a252b);
+  color:#d3dde0;
+  font-size:10px;
+  box-shadow:inset 0 1px #ffffff0a;
+}
+.lab-view-toolbar button.active {
+  border-color:#b78350;
+  background:linear-gradient(180deg,#57402b,#33271d);
+  color:#ffdbb2;
+}
+.lab-zoom-controls button {
+  border-radius:5px;
+  border-color:#59666b;
+  background:linear-gradient(180deg,#35434a,#202b31);
+}
+.lab-viewport {
+  height:min(58vh,500px);
+  min-height:320px;
+  border:1px solid #66747a;
+  border-radius:7px;
+  background:
+    radial-gradient(ellipse at 50% 42%,#29383d 0,#172329 46%,#0b1217 100%);
+  box-shadow:inset 0 0 0 5px #0b1115,inset 0 0 35px #000a,0 12px 28px #0007;
+}
+.lab-viewport::before {
+  content:"3D MACHINE VIEW  /  EDUCATIONAL MODEL";
+  position:absolute;
+  z-index:2;
+  top:11px;
+  left:12px;
+  padding:6px 8px;
+  border:1px solid #60717899;
+  border-radius:3px;
+  background:#0b1419d9;
+  color:#aebfc4;
+  font:700 8px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:1px;
+  pointer-events:none;
+}
+.lab-viewport-note {
+  border:1px solid #53636a;
+  border-radius:4px;
+  background:#0a1319ed;
+  color:#d0dcdf;
+  font:10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.lab-expand {
+  top:10px;
+  right:10px;
+  border-radius:5px;
+  border-color:#829197;
+  background:#18262c;
+  color:#f4c48e;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.lab-assembly-tour,.lab-recognition-quiz {
+  border-radius:8px;
+  border-color:#3e4c52;
+  background:linear-gradient(145deg,#1b272d,#11191e);
+  box-shadow:inset 0 1px #ffffff08;
+}
+.lab-assembly-tour-head strong,.lab-recognition-head h3 { letter-spacing:-.2px; }
+.lab-assembly-progress { background:#344249; }
+.lab-assembly-progress span { background:linear-gradient(90deg,#c17c42,#f0bd7e); }
+.lab-assembly-current .lab-assembly-look {
+  border-radius:5px;
+  border-color:#594a39;
+  background:#28231d;
+}
+.lab-assembly-actions button,.lab-recognition-options button,.lab-recognition-actions button {
+  border-radius:5px;
+  border-color:#53636a;
+  background:linear-gradient(180deg,#2a3940,#1b272d);
+}
+.lab-assembly-actions button:last-child,.lab-recognition-actions button:first-child {
+  border-color:#c08a54;
+  background:linear-gradient(180deg,#e9b477,#c98748);
+  color:#1c1711;
+}
+.lab-selected-part {
+  border-radius:6px;
+  border-color:#9a7148;
+  background:linear-gradient(110deg,#34281d,#1b2428);
+}
+.lab-section {
+  border-radius:7px;
+  border-color:#3a484f;
+  background:linear-gradient(145deg,#1a252b,#121a1f);
+}
+.lab-choice-grid button,.insert-grid button {
+  border-radius:5px;
+  background:linear-gradient(145deg,#26343b,#1a252b);
+}
+.lab-choice-grid button.selected,.insert-grid button.selected {
+  border-color:#d59b61;
+  background:linear-gradient(145deg,#473625,#29231d);
+  box-shadow:inset 0 0 0 1px #d59b6133;
+}
+.lab-summary {
+  border-radius:6px;
+  border-color:#705438;
+  background:linear-gradient(110deg,#30271f,#1b2225);
+}
+.lab-explain { border-radius:0 5px 5px 0; background:#202a2e; }
+.lab-relation-map,.lab-audit-claim,.lab-audit-result { border-radius:6px; }
+@media(max-width:520px) {
+  .lab-view-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .lab-view-toolbar>span { grid-column:1/-1; }
+  .lab-view-toolbar button { width:100%; min-width:0; padding-inline:5px; font-size:9px; }
+  .lab-zoom-controls { grid-column:1/-1; }
+  .lab-viewport { min-height:300px; height:52vh; }
+}
+@media(max-width:380px) {
+  .lab-viewport { min-height:275px; }
+  .lab-recognition-quiz { padding:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lab-view-toolbar button,.lab-assembly-progress span { transition:none; }
+}
