@@ -303,6 +303,7 @@ function App() {
           <div className="level-card">
             <div className="level-card-top"><div><span className="eyebrow">ТВОЙ УРОВЕНЬ</span><h3>{learningStats.level}</h3></div><strong>{learningStats.xp} XP</strong></div>
             <div className="level-progress"><span style={{ width: `${learningStats.levelProgress}%` }} /></div>
+            <div className="level-caption">{learningStats.levelDescription}</div>
             <div className="level-caption">{learningStats.nextLevel ? `${learningStats.xpToNextLevel} XP до уровня «${learningStats.nextLevel}»` : 'Максимальный уровень достигнут'}</div>
           </div>
           <section className="skill-progress-panel">
