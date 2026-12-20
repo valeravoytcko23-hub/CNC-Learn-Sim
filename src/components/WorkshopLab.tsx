@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import './WorkshopLab.css'
 import MachineParts from './MachineParts'
 import ToolGuide from './ToolGuide'
+import { getLabPanelStatus } from '../learning/labPanel'
 
 type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
@@ -134,10 +135,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]
+  focusTarget: [number, number, number]; workLightIntensity: number
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -200,6 +201,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <directionalLight position={[5, 9, 6]} intensity={2.25} />
       <pointLight position={[-4, 3, -3]} intensity={1.1} color="#ffb56e" />
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
+      <spotLight position={[0, 3.8, 0.2]} angle={0.58} penumbra={0.72} intensity={workLightIntensity} distance={9} color="#f5d6a5" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
       {/* Floating touch labels can be hidden when they overlap the model on a small screen. */}
       {showMarkers && <>
@@ -350,6 +352,10 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const assemblyStep = Math.max(0, assemblySteps.indexOf(selectedPart))
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
+  const [workLight, setWorkLight] = useState(() => readBoolean('panel-light', true))
+  const [guardClosed, setGuardClosed] = useState(() => readBoolean('guard-sensor', true))
+  const [lightLevel, setLightLevel] = useState(() => { try { const n = Number(localStorage.getItem('cnc-lab:light-level')); return Number.isFinite(n) ? Math.max(20, Math.min(100, n)) : 72 } catch { return 72 } })
+  const [panelMode, setPanelMode] = useState<'overview' | 'nodes' | 'diagnostics'>('overview')
   const [quizIndex, setQuizIndex] = useState(0)
   const [quizAnswer, setQuizAnswer] = useState<MachinePartId | null>(null)
   const [quizScore, setQuizScore] = useState(0)
@@ -372,6 +378,8 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   }, [backRequest])
 
   const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode), [selectedPart, kind, size, explodedMode])
+  const panelStatus = getLabPanelStatus({ guardClosed, workLight, selectedPart: machinePartLabels[selectedPart] })
+  const workLightIntensity = workLight ? lightLevel / 100 * 2.4 : 0
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
@@ -406,7 +414,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
@@ -415,6 +423,26 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
+      <section className="lab-control-console" aria-labelledby="lab-console-title">
+        <div className="lab-console-head"><div><span className="eyebrow">ВИРТУАЛЬНЫЙ ПУЛЬТ · ТОЛЬКО ОБУЧЕНИЕ</span><h3 id="lab-console-title">Панель состояния лаборатории</h3></div><span className="lab-console-chip">SIM / 01</span></div>
+        <div className="lab-console-screen" aria-live="polite">
+          <div className="lab-console-screen-top"><span><i className={guardClosed ? 'ok' : 'warn'} /> КОНТУР ОГРАЖДЕНИЯ</span><b className={guardClosed ? 'ok' : 'warn'}>{panelStatus.safetyLabel}</b></div>
+          <div className="lab-console-screen-main"><span>АКТИВНЫЙ УЗЕЛ</span><strong>{panelStatus.focusLabel}</strong><small>{panelStatus.message}</small></div>
+          <div className="lab-console-meters"><span><i className={workLight ? 'on' : ''} /> Подсветка {workLight ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className={showMarkers ? 'on' : ''} /> Маркеры {showMarkers ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className="static" /> Режим: учебный</span></div>
+        </div>
+        <div className="lab-console-modes" role="group" aria-label="Режим учебной панели">
+          <button type="button" className={panelMode === 'overview' ? 'active' : ''} aria-pressed={panelMode === 'overview'} onClick={() => { setPanelMode('overview'); setIsolateMode(false); setExplodedMode(false); setView('iso') }}>Обзор</button>
+          <button type="button" className={panelMode === 'nodes' ? 'active' : ''} aria-pressed={panelMode === 'nodes'} onClick={() => { setPanelMode('nodes'); setShowMarkers(true); setIsolateMode(false) }}>Узлы</button>
+          <button type="button" className={panelMode === 'diagnostics' ? 'active' : ''} aria-pressed={panelMode === 'diagnostics'} onClick={() => { setPanelMode('diagnostics'); setShowMarkers(true); setIsolateMode(true); setExplodedMode(false) }}>Диагностика</button>
+        </div>
+        <div className="lab-console-controls">
+          <label className="lab-console-switch"><span><b>Подсветка рабочей зоны</b><small>Меняет освещение 3D-сцены</small></span><input type="checkbox" role="switch" checked={workLight} onChange={event => { setWorkLight(event.target.checked); remember('panel-light', String(event.target.checked)) }} /><i /></label>
+          <label className="lab-console-switch"><span><b>Датчик ограждения</b><small>Учебная индикация защитного контура</small></span><input type="checkbox" role="switch" checked={guardClosed} onChange={event => { setGuardClosed(event.target.checked); remember('guard-sensor', String(event.target.checked)) }} /><i /></label>
+          <label className="lab-console-switch"><span><b>Метки на 3D-модели</b><small>Подписи основных компонентов</small></span><input type="checkbox" role="switch" checked={showMarkers} onChange={event => { setShowMarkers(event.target.checked); remember('markers', String(event.target.checked)) }} /><i /></label>
+        </div>
+        <label className="lab-console-dimmer"><span>Яркость учебной подсветки</span><input type="range" min="20" max="100" step="5" value={lightLevel} disabled={!workLight} onChange={event => { const value = Number(event.target.value); setLightLevel(value); remember('light-level', String(value)) }} /><output>{workLight ? lightLevel : 0}%</output></label>
+        <p className={guardClosed ? 'lab-console-note' : 'lab-console-note warning'}>{guardClosed ? 'Контур отмечен как закрытый в учебной модели. Никаких команд станку не передаётся.' : 'Внимание: учебный датчик показывает открытый контур. Это демонстрация индикации, а не проверка реального ограждения.'}</p>
+      </section>
       <div className="lab-assembly-tour">
         <div className="lab-assembly-tour-head"><span className="eyebrow">ПОСЛЕДОВАТЕЛЬНОЕ ИЗУЧЕНИЕ</span><strong>Устройство станка по узлам</strong><span>Этап {assemblyStep + 1} из {assemblySteps.length}</span></div>
         <div className="lab-assembly-progress" role="progressbar" aria-valuemin={1} aria-valuemax={assemblySteps.length} aria-valuenow={assemblyStep + 1}><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
