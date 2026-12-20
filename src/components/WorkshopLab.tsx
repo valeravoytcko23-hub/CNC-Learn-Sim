@@ -312,7 +312,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   )
 }
 
-export default function WorkshopLab() {
+export default function WorkshopLab({ backRequest, onInternalNavigationChange }: { backRequest?: number; onInternalNavigationChange?: (isOpen: boolean) => void }) {
   const [shape, setShape] = useState<InsertShape>(() => readChoice('shape', ['triangle', 'square', 'diamond80', 'diamond55', 'round'], 'triangle'))
   const [kind, setKind] = useState<ToolKind>(() => readChoice('kind', ['turning', 'boring', 'grooving', 'threading'], 'turning'))
   const [stock, setStock] = useState<Stock>(() => readChoice('stock', ['steel', 'aluminium', 'stainless', 'brass', 'plastic'], 'steel'))
@@ -345,6 +345,9 @@ export default function WorkshopLab() {
 
   const selectedTarget = getFocusTarget(selectedPart, kind, size)
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
+  useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
+  useEffect(() => { if ((backRequest ?? 0) > 0 && expanded) setExpanded(false) }, [backRequest, expanded])
+
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
 
   return (
