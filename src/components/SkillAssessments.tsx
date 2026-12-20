@@ -30,7 +30,7 @@ const STORAGE_KEY = 'cnc-learn-sim.skill-assessments.v1'
 function readPassed(): string[] {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && Object.hasOwn(assessments, id)) : []
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && id in assessments) : []
   } catch { return [] }
 }
 
@@ -77,7 +77,6 @@ export default function SkillAssessments({ skills }: { skills: Skill[] }) {
           if (checked && answers.length < 2) return
           if (!checked && answers.length === 2) return
         }}>{checked ? answers.length < 2 ? 'Следующий вопрос' : 'Завершить проверку' : 'Проверить ответ'}</button>
-        {checked && answers.length < 2 && <button type="button" className="skill-assessment-next" onClick={() => setAnswers(current => [...current, current[current.length - 1]])} hidden />}
       </> : <div className="skill-assessment-result"><strong>{score >= 2 ? 'Зачёт получен!' : 'Пока не зачтено'}</strong><p>Правильных ответов: {score} из 3. {score >= 2 ? 'Результат сохранён на этом устройстве.' : 'Повтори материал и попробуй ещё раз.'}</p><button type="button" onClick={() => { if (score < 2) open(active); else setActive(null) }}>{score >= 2 ? 'Готово' : 'Повторить проверку'}</button></div>}
     </div>}
     <p className="skill-assessment-note">Это внутренняя учебная отметка приложения, не профессиональный сертификат и не подтверждение допуска к работе на реальном оборудовании.</p>
