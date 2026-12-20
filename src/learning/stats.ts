@@ -41,11 +41,16 @@ export function getLearningStats(lessonIds: string[], practiceIds: string[]) {
   ].filter(Boolean).length
 
   const skillGroups = [
-    { id: 'program', name: 'Чтение программ', ids: ['read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02'] },
-    { id: 'drawing', name: 'Чтение чертежей', ids: ['drawing-01'] },
-    { id: 'measurement', name: 'Измерения и качество', ids: ['measure-01','quality-01'] },
-    { id: 'fixture', name: 'Оснастка и базирование', ids: ['fixture-01'] },
-  ].map(group => ({ ...group, completed: group.ids.filter(id => completedPractice.includes(id)).length, total: group.ids.length, percent: Math.round(group.ids.filter(id => completedPractice.includes(id)).length / group.ids.length * 100) }))
+    { id: 'program', name: 'Чтение программ', description: 'Понимать назначение базовых команд, координат и модальных состояний.', criteria: 'Зачёт: 3 учебных урока и 8 практических проверок.', ids: ['gcode-1','gcode-2','turn-1','read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02'] },
+    { id: 'drawing', name: 'Чтение чертежей', description: 'Распознавать размеры, обозначения и требования чертежа.', criteria: 'Зачёт: 2 урока и практическое задание по чертежу.', ids: ['draw-1','draw-2','drawing-01'] },
+    { id: 'measurement', name: 'Измерения и качество', description: 'Различать измерительный инструмент и понимать допуски.', criteria: 'Зачёт: урок по измерениям, урок по качеству и 2 практических задания.', ids: ['draw-2','quality-1','measure-01','quality-01'] },
+    { id: 'fixture', name: 'Оснастка и базирование', description: 'Различать назначение оснастки, базирование и закрепление.', criteria: 'Зачёт: 2 урока и практическая проверка.', ids: ['fixture-1','fixture-2','fixture-01'] },
+  ].map(group => {
+    const completed = group.ids.filter(id => completedLessons.includes(id) || completedPractice.includes(id)).length
+    const total = group.ids.length
+    const percent = Math.round(completed / total * 100)
+    return { ...group, completed, total, percent, status: percent === 100 ? 'Освоено' : percent > 0 ? 'В процессе' : 'Не начато' }
+  })
 
   return {
     completedLessons,
