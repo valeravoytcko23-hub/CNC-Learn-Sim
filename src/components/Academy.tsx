@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import './Academy.css'
 const LessonScene3D = lazy(() => import('./LessonScene3D'))
 
@@ -78,17 +78,35 @@ function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string
  </section>
 }
 export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId,focusCheckpointModuleId,completedModules,onCompleteModule,backRequest,onInternalNavigationChange}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string;focusCheckpointModuleId?:string;completedModules:string[];onCompleteModule:(id:string)=>void;backRequest?:number;onInternalNavigationChange?:(isOpen:boolean)=>void}) {
- const lastHandledBackRequest=useRef(backRequest??0)
- const [courseIndex,setCourseIndex]=useState<number|null>(()=>focusLessonId ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) >= 0 ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) : null : null)
+ const [courseIndex,setCourseIndex]=useState<number|null>(() => {
+  const lessonCourseIndex = focusLessonId ? courses.findIndex(item => item.lessons.some(lesson => lesson.id === focusLessonId)) : -1
+  if (lessonCourseIndex >= 0) return lessonCourseIndex
+  return focusCheckpointModuleId ? courses.findIndex(item => item.lessons[0].id.replace(/-1$/, '') === focusCheckpointModuleId) : null
+ })
  const [lessonIndex,setLessonIndex]=useState(()=>focusLessonId ? Math.max(0,courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))>=0 ? courses[courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))].lessons.findIndex(lesson=>lesson.id===focusLessonId) : 0) : 0)
  const [answer,setAnswer]=useState<number|null>(null)
  const [checked,setChecked]=useState(false)
  const [checkpointIndex,setCheckpointIndex]=useState(0)
  const [checkpointAnswers,setCheckpointAnswers]=useState<number[]>([])
  const [checkpointChecked,setCheckpointChecked]=useState(false)
- useEffect(()=>{if(!focusCheckpointModuleId)return;const index=courses.findIndex(item=>item.lessons[0].id.replace(/-1$/, '')===focusCheckpointModuleId);if(index>=0&&courseIndex!==index){setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[focusCheckpointModuleId,courseIndex])
+ const [previousCheckpointModuleId,setPreviousCheckpointModuleId]=useState(focusCheckpointModuleId)
+ const [previousBackRequest,setPreviousBackRequest]=useState(backRequest??0)
+ if (focusCheckpointModuleId !== previousCheckpointModuleId) {
+  setPreviousCheckpointModuleId(focusCheckpointModuleId)
+  if (focusCheckpointModuleId) {
+   const index = courses.findIndex(item => item.lessons[0].id.replace(/-1$/, '') === focusCheckpointModuleId)
+   if (index >= 0) {
+    setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)
+   }
+  }
+ }
+ if ((backRequest??0) !== previousBackRequest) {
+  setPreviousBackRequest(backRequest??0)
+  if (courseIndex !== null) {
+   setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)
+  }
+ }
  useEffect(()=>{onInternalNavigationChange?.(courseIndex!==null)},[courseIndex,onInternalNavigationChange])
- useEffect(()=>{const request=backRequest??0;if(request===lastHandledBackRequest.current)return;lastHandledBackRequest.current=request;if(courseIndex!==null){setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[backRequest,courseIndex])
  const done=useMemo(()=>new Set(completed),[completed])
  const passedModules=useMemo(()=>new Set(completedModules),[completedModules])
  const course=courseIndex===null?null:courses[courseIndex]
