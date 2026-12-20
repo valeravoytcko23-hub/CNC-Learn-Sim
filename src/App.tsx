@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import './App.css'
@@ -112,7 +112,13 @@ function App() {
 
   const [nestedViewOpen, setNestedViewOpen] = useState(false)
   const [academyBackRequest, setAcademyBackRequest] = useState(0)
+  const navigationRef = useRef({ tab, workshopView, nestedViewOpen })
 
+  useEffect(() => {
+    navigationRef.current = { tab, workshopView, nestedViewOpen }
+  }, [tab, workshopView, nestedViewOpen])
+
+  // Keep one native listener for the app lifetime; read the latest React navigation state via ref.
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
 
@@ -120,9 +126,10 @@ function App() {
     let removeListener: (() => void) | undefined
 
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-      if ((tab === 'academy' || (tab === 'workshop' && workshopView === 'lab')) && nestedViewOpen) {
+      const navigation = navigationRef.current
+      if ((navigation.tab === 'academy' || (navigation.tab === 'workshop' && navigation.workshopView === 'lab')) && navigation.nestedViewOpen) {
         setAcademyBackRequest(value => value + 1)
-      } else if (tab !== 'home') {
+      } else if (navigation.tab !== 'home') {
         setTab('home')
       } else if (!canGoBack) {
         void CapacitorApp.exitApp()
@@ -139,7 +146,7 @@ function App() {
       active = false
       removeListener?.()
     }
-  }, [tab, workshopView, nestedViewOpen])
+  }, [])
 
   const titles: Record<Tab, string> = {
     home: 'Главная',
