@@ -169,6 +169,19 @@ export default function LatheTrainer() {
     return () => window.clearInterval(timer)
   }, [playing, safeCurrent, total, speed])
 
+
+  useEffect(() => {
+    const pauseWhenInactive = () => {
+      if (document.visibilityState === 'hidden') setPlaying(false)
+    }
+    document.addEventListener('visibilitychange', pauseWhenInactive)
+    window.addEventListener('pagehide', pauseWhenInactive)
+    return () => {
+      document.removeEventListener('visibilitychange', pauseWhenInactive)
+      window.removeEventListener('pagehide', pauseWhenInactive)
+    }
+  }, [])
+
   const profile = useMemo(() => {
     const executed = result.steps.slice(0, safeCurrent + 1)
     const segments: {

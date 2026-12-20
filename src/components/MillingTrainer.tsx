@@ -165,6 +165,19 @@ export default function MillingTrainer() {
     return () => window.clearInterval(timer)
   }, [playing, safeCurrent, total, speed])
 
+
+  useEffect(() => {
+    const pauseWhenInactive = () => {
+      if (document.visibilityState === 'hidden') setPlaying(false)
+    }
+    document.addEventListener('visibilitychange', pauseWhenInactive)
+    window.addEventListener('pagehide', pauseWhenInactive)
+    return () => {
+      document.removeEventListener('visibilitychange', pauseWhenInactive)
+      window.removeEventListener('pagehide', pauseWhenInactive)
+    }
+  }, [])
+
   const jumpToLine = (line: number) => {
     const editor = editorRef.current
     if (!editor) return
