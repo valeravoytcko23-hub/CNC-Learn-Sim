@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import './Academy.css'
 const LessonScene3D = lazy(() => import('./LessonScene3D'))
 
@@ -89,23 +89,33 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
  const [checkpointIndex,setCheckpointIndex]=useState(0)
  const [checkpointAnswers,setCheckpointAnswers]=useState<number[]>([])
  const [checkpointChecked,setCheckpointChecked]=useState(false)
- const [previousCheckpointModuleId,setPreviousCheckpointModuleId]=useState(focusCheckpointModuleId)
- const [previousBackRequest,setPreviousBackRequest]=useState(backRequest??0)
- if (focusCheckpointModuleId !== previousCheckpointModuleId) {
-  setPreviousCheckpointModuleId(focusCheckpointModuleId)
-  if (focusCheckpointModuleId) {
-   const index = courses.findIndex(item => item.lessons[0].id.replace(/-1$/, '') === focusCheckpointModuleId)
-   if (index >= 0) {
-    setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)
-   }
-  }
- }
- if ((backRequest??0) !== previousBackRequest) {
-  setPreviousBackRequest(backRequest??0)
-  if (courseIndex !== null) {
-   setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)
-  }
- }
+ const previousCheckpointModuleId = useRef(focusCheckpointModuleId)
+ const previousBackRequest = useRef(backRequest ?? 0)
+ useEffect(() => {
+  if (focusCheckpointModuleId === previousCheckpointModuleId.current) return
+  previousCheckpointModuleId.current = focusCheckpointModuleId
+  if (!focusCheckpointModuleId) return
+  const index = courses.findIndex(item => item.lessons[0].id.replace(/-1$/, '') === focusCheckpointModuleId)
+  if (index < 0) return
+  setCourseIndex(index)
+  setLessonIndex(0)
+  setAnswer(null)
+  setChecked(false)
+  setCheckpointIndex(0)
+  setCheckpointAnswers([])
+  setCheckpointChecked(false)
+ }, [focusCheckpointModuleId])
+ useEffect(() => {
+  const request = backRequest ?? 0
+  if (request === previousBackRequest.current) return
+  previousBackRequest.current = request
+  setCourseIndex(null)
+  setAnswer(null)
+  setChecked(false)
+  setCheckpointIndex(0)
+  setCheckpointAnswers([])
+  setCheckpointChecked(false)
+ }, [backRequest])
  useEffect(()=>{onInternalNavigationChange?.(courseIndex!==null)},[courseIndex,onInternalNavigationChange])
  const done=useMemo(()=>new Set(completed),[completed])
  const passedModules=useMemo(()=>new Set(completedModules),[completedModules])
