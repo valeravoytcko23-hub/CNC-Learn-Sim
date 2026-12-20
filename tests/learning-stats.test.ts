@@ -26,7 +26,7 @@ test('calculates level transitions and master cap', () => {
     ['intro-1','intro-2','turn-1','turn-2','draw-1','draw-2','gcode-1','gcode-2','mill-1','mill-2','tech-1','tech-2','safe-1','safe-2','fixture-1','fixture-2','setup-1','setup-2','quality-1','quality-2'],
     ['read-01','read-02','read-03','read-04','axis-01','axis-02','debug-01','debug-02'],
   )
-  assert.equal(master.level, 'Мастер')
+  assert.equal(master.level, 'Продвинутый')
   assert.equal(master.levelProgress, 100)
   assert.equal(master.xp, 320)
   assert.equal(master.maxXp, 380)
