@@ -977,3 +977,12 @@ button:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
 .skill-assessment-result strong{font-size:15px}
 .skill-assessment-result p{margin:0;color:#bac4c7;font-size:11px;line-height:1.5}
 @media(max-width:360px){.skill-assessment-panel{padding:12px}.skill-assessment-row{align-items:flex-start;flex-direction:column}.skill-assessment-row button{width:100%}}
+
+.skill-assessment-summary{display:grid;gap:6px}
+.skill-assessment-summary-track{height:7px;overflow:hidden;border-radius:99px;background:#29353a}
+.skill-assessment-summary-track span{display:block;height:100%;border-radius:inherit;background:#c58b50;transition:width .2s ease}
+.skill-assessment-summary p{margin:0;color:#c1cacc;font-size:10px;line-height:1.45}
+.skill-assessment-question-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skill-assessment-question-meta>span:last-child{color:var(--muted);font-size:9px}
+.skill-assessment-explanation{display:grid;gap:4px}
+.skill-assessment-explanation p{margin:0}
