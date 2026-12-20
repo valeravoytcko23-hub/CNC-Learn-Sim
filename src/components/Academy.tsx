@@ -36,7 +36,7 @@ const courseCatalog:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[
 {id:'quality-2',title:'Если размер вне допуска',text:['Если результат измерения не соответствует требованиям, деталь не считают годной автоматически. Результат фиксируют и сообщают ответственному специалисту по правилам мастерской.','Причину ищут системно: проверяют достоверность измерения, соответствие документации и состояние процесса. Не исправляй параметры станка наугад.'],question:'Как правильно поступить при результате вне допуска?',options:['Скрыть результат и продолжить','Зафиксировать отклонение и сообщить ответственному','Самостоятельно изменить все коррекции'],correct:1,why:'Отклонение нужно зафиксировать и передать ответственному для контролируемого разбора.'}]}
 ]
 const courses = [courseCatalog[8],courseCatalog[1],courseCatalog[7],courseCatalog[2],courseCatalog[3],courseCatalog[9],courseCatalog[6],courseCatalog[0],courseCatalog[5],courseCatalog[4]]
-export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
+const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
 function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string}) {
  const lessonScenes:Record<string,{label:string;title:string;detail:string;kind:string}[]> = {
   'setup-1':[{label:'Задание',title:'Сверка документации',detail:'На учебной карточке выделены номер задания, версия документа и связь с чертежом.',kind:'docs'},{label:'Связи',title:'Согласованность компонентов',detail:'Схема показывает, что документация, виртуальная модель и справочные данные должны относиться к одному учебному заданию.',kind:'model'},{label:'Термины',title:'Различай понятия',detail:'Изучи термины «ноль», «коррекция» и «привязка» по справочным материалам без выполнения реальной наладки.',kind:'axis'},{label:'Вывод',title:'Ответственное решение',detail:'Если данные расходятся или непонятны, их уточняют у преподавателя, а не подменяют догадками.',kind:'check'}],
@@ -87,7 +87,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
  const [checkpointChecked,setCheckpointChecked]=useState(false)
  useEffect(()=>{if(!focusCheckpointModuleId)return;const index=courses.findIndex(item=>item.lessons[0].id.replace(/-1$/, '')===focusCheckpointModuleId);if(index>=0&&courseIndex!==index){setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[focusCheckpointModuleId,courseIndex])
  useEffect(()=>{onInternalNavigationChange?.(courseIndex!==null)},[courseIndex,onInternalNavigationChange])
- useEffect(()=>{if((backRequest??0)>0&&courseIndex!==null){setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[backRequest])
+ useEffect(()=>{if((backRequest??0)>0&&courseIndex!==null){setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[backRequest,courseIndex])
  const done=useMemo(()=>new Set(completed),[completed])
  const passedModules=useMemo(()=>new Set(completedModules),[completedModules])
  const course=courseIndex===null?null:courses[courseIndex]
