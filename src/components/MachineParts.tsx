@@ -48,6 +48,7 @@ export default function MachineParts({ active: controlledActive, onSelect, onIso
 } = {}) {
   const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
   const [quizChoice, setQuizChoice] = useState<string | null>(null)
+  const [comparePart, setComparePart] = useState<PartId | null>(null)
   const active = controlledActive ?? internalActive
   const activeIndex = Math.max(0, parts.findIndex(item => item.id === active))
   const part = parts[activeIndex]
@@ -101,11 +102,20 @@ export default function MachineParts({ active: controlledActive, onSelect, onIso
       <p>{part.detail}</p>
       <div className="machine-part-links">
         <b>Связи выбранного узла</b>
-        <p className="machine-part-links-hint">Нажми на компонент, чтобы перейти к нему и увидеть его собственные связи.</p><div>{partConnections[part.id].related.map(id => {
+        <p className="machine-part-links-hint">Открой связанный узел или добавь его в сравнительную карточку.</p><div>{partConnections[part.id].related.map(id => {
           const related = parts.find(item => item.id === id)!
-          return <button type="button" key={id} onClick={() => selectPart(id)}>{related.name} <span>→</span></button>
+          return <span className="machine-part-link-actions" key={id}><button type="button" onClick={() => selectPart(id)}>{related.name} <span>→</span></button><button type="button" className={comparePart === id ? 'compare-active' : ''} onClick={() => setComparePart(current => current === id ? null : id)} aria-pressed={comparePart === id}>{comparePart === id ? 'Убрать' : 'Сравнить'}</button></span>
         })}</div>
       </div>
+      {comparePart && <section className="machine-part-compare" aria-live="polite">
+        <div className="machine-part-compare-heading"><span className="eyebrow">СРАВНЕНИЕ УЗЛОВ</span><button type="button" onClick={() => setComparePart(null)} aria-label="Закрыть сравнение">×</button></div>
+        <div className="machine-part-compare-grid">
+          {[part, parts.find(item => item.id === comparePart)!].map((item, index) => <article key={item.id} className={index === 0 ? 'primary' : ''}>
+            <span>{index === 0 ? 'ТЕКУЩИЙ УЗЕЛ' : 'СВЯЗАННЫЙ УЗЕЛ'}</span><b>{item.name}</b><small>{item.short}</small><p>{item.detail}</p>
+          </article>)}
+        </div>
+        <p className="machine-part-compare-note"><b>Ключевое различие:</b> {partConnections[part.id].distinction}</p>
+      </section>}
       <div className="machine-part-distinction"><b>Не перепутай</b><span>{partConnections[part.id].distinction}</span></div>
       <div className="machine-part-note"><b>Что важно запомнить</b><span>{part.why}</span></div>
       <div className="machine-part-check"><b>Проверь себя</b><span>{part.check}</span><div className="machine-part-quiz" role="group" aria-label={`Варианты ответа: ${part.check}`}>{quizOptions[part.id].map(option => <button type="button" key={option} className={quizChoice === option ? (option === quizOptions[part.id][0] ? 'correct' : 'incorrect') : ''} aria-pressed={quizChoice === option} onClick={() => setQuizChoice(option)}>{option}</button>)}</div>{quizChoice && <p className={quizChoice === quizOptions[part.id][0] ? 'quiz-feedback correct' : 'quiz-feedback incorrect'} role="status">{quizChoice === quizOptions[part.id][0] ? 'Верно. Отлично запомнил назначение узла.' : 'Не совсем. Попробуй другой вариант.'}</p>}</div>
