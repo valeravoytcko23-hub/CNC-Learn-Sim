@@ -128,10 +128,25 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
+  focusTarget: [number, number, number]
 }) {
+  const { camera, invalidate } = useThree()
+  const controlsRef = useRef<{ target: { set: (x: number, y: number, z: number) => void }; update: () => void } | null>(null)
+  const previousFocus = useRef(focusTarget)
+  useEffect(() => {
+    const controls = controlsRef.current
+    if (!controls) return
+    const previous = previousFocus.current
+    const delta = [focusTarget[0] - previous[0], focusTarget[1] - previous[1], focusTarget[2] - previous[2]]
+    if (delta.some(value => value !== 0)) camera.position.set(camera.position.x + delta[0], camera.position.y + delta[1], camera.position.z + delta[2])
+    controls.target.set(...focusTarget)
+    controls.update()
+    previousFocus.current = focusTarget
+    invalidate()
+  }, [camera, focusTarget[0], focusTarget[1], focusTarget[2], invalidate])
   const dimensions = size === 'compact' ? [5.8, 1.25, 1.7] : size === 'large' ? [8.4, 1.8, 2.3] : [7, 1.5, 2]
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
@@ -142,7 +157,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
     if (shape === 'diamond80') geo.rotateY(Math.PI / 8)
     return geo
   }, [shape])
-  const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 96), [radius, length])
+  const stockGeometry = useMemo(() => new CylinderGeometry(radius, radius, length, 64), [radius, length])
   useEffect(() => () => { insertGeometry.dispose(); stockGeometry.dispose() }, [insertGeometry, stockGeometry])
   const stockMaterial = stockInfo[stock]
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
@@ -305,7 +320,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[0.11, -0.43, -0.23]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.095, 0.095, 0.035, 24]} /><meshStandardMaterial color="#d7dadd" metalness={0.35} roughness={0.4} /></mesh>
         <mesh position={[0.11, -0.43, 0.22]}><cylinderGeometry args={[0.035, 0.035, 0.035, 16]} /><meshStandardMaterial color="#7fb19a" emissive="#245c43" emissiveIntensity={0.3} /></mesh>
       </group>
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
+      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} rotateSpeed={0.7} zoomSpeed={0.85}
         enablePan minDistance={5.2} maxDistance={13.5} minPolarAngle={0.32} maxPolarAngle={Math.PI * 0.78}
         target={getFocusTarget(selectedPart, kind, size)} />
     </>
@@ -382,7 +397,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <button type="button" className="lab-expand" onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} />
         </Canvas>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
