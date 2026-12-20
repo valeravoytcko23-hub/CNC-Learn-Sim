@@ -43,10 +43,10 @@ test('reports skill progress from completed practice only', () => {
   assert.deepEqual(
     stats.skillProgress.map(({ id, completed, total, percent }) => ({ id, completed, total, percent })),
     [
-      { id: 'program', completed: 1, total: 8, percent: 13 },
-      { id: 'drawing', completed: 1, total: 1, percent: 100 },
-      { id: 'measurement', completed: 1, total: 2, percent: 50 },
-      { id: 'fixture', completed: 0, total: 1, percent: 0 },
+      { id: 'program', completed: 1, total: 11, percent: 9 },
+      { id: 'drawing', completed: 1, total: 3, percent: 33 },
+      { id: 'measurement', completed: 2, total: 4, percent: 50 },
+      { id: 'fixture', completed: 0, total: 3, percent: 0 },
     ],
   )
   assert.equal(stats.practiceCount, 3)
