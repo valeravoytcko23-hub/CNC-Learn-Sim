@@ -6,7 +6,7 @@ export type LearningRouteStep = { item: LearningRouteItem; type: 'lesson' | 'che
  * A module checkpoint is surfaced immediately after all its lessons are complete.
  */
 export function getNextLearningStep(
-  route: LearningRouteItem[],
+  route: readonly LearningRouteItem[],
   completedLessons: string[],
   completedModules: string[],
 ): LearningRouteStep | null {
