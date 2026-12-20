@@ -267,7 +267,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       </group>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
-        return <group key={i} visible={isPartVisible('jaws')} position={[Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78 + (explodedMode ? explodedOffsets.jaws : 0), -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
+        return <group key={i} visible={isPartVisible('jaws')} position={[Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78 + (explodedMode ? explodedPartOffsets.jaws : 0), -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
           <mesh><boxGeometry args={[0.17, 0.23, 0.48]} />{material('jaws', '#aeb9bc', 0.9, 0.25)}</mesh>
           <mesh position={[0, 0, -0.19]}><boxGeometry args={[0.13, 0.16, 0.14]} /><meshStandardMaterial color="#56636a" metalness={0.8} /></mesh>
         </group>
