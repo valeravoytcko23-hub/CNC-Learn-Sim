@@ -35,6 +35,7 @@ export function parseGCode(program: string): ParseResult {
   const state = initialState()
   const steps: GCodeStep[] = []
   const errors: string[] = []
+  let programEnded = false
 
   program.split(/\r?\n/).forEach((raw, index) => {
     const line = raw
@@ -44,6 +45,10 @@ export function parseGCode(program: string): ParseResult {
       .toUpperCase()
 
     if (!line || line === '%') return
+    if (programEnded) {
+      errors.push(`Строка ${index + 1}: команда расположена после конца программы M30`)
+      return
+    }
 
     if (/[()]/.test(line)) {
       errors.push(`Строка ${index + 1}: незакрытый комментарий`)
@@ -69,11 +74,29 @@ export function parseGCode(program: string): ParseResult {
     }))
 
     const letters = words.map(word => word.letter)
-    const unique = new Set(letters)
+    const nonModalLetters = letters.filter(letter => letter !== 'G')
+    const uniqueNonModal = new Set(nonModalLetters)
 
-    if (unique.size !== letters.length) {
+    if (uniqueNonModal.size !== nonModalLetters.length) {
       errors.push(`Строка ${index + 1}: повторяющиеся параметры`)
       return
+    }
+
+    const gGroups = new Set<string>()
+    for (const word of words.filter(item => item.letter === 'G')) {
+      const group = word.value === 0 || word.value === 1
+        ? 'motion'
+        : word.value === 90 || word.value === 91
+          ? 'distance'
+          : word.value === 20 || word.value === 21
+            ? 'units'
+            : `unsupported-${word.value}`
+
+      if (gGroups.has(group)) {
+        errors.push(`Строка ${index + 1}: конфликтующие G-коды одной группы`)
+        return
+      }
+      gGroups.add(group)
     }
 
     const next = { ...state }
@@ -81,7 +104,9 @@ export function parseGCode(program: string): ParseResult {
     let movement = false
     let failed = false
 
-    for (const word of words) {
+    // G-code words in a block are interpreted together; resolve modal state before coordinates/feed.
+    const orderedWords = [...words].sort((a, b) => Number(b.letter === 'G') - Number(a.letter === 'G'))
+    for (const word of orderedWords) {
       const { letter, value } = word
 
       if (!Number.isFinite(value)) {
@@ -89,7 +114,14 @@ export function parseGCode(program: string): ParseResult {
         break
       }
 
-      if (letter === 'N' || letter === 'O') continue
+      if (letter === 'N' || letter === 'O') {
+        if (!Number.isInteger(value) || value < 0) {
+          errors.push(`Строка ${index + 1}: номер строки или программы должен быть неотрицательным целым числом`)
+          failed = true
+          break
+        }
+        continue
+      }
 
       if (letter === 'G') {
         if (value === 0) {
@@ -148,6 +180,8 @@ export function parseGCode(program: string): ParseResult {
     }
 
     if (failed) return
+    // A standalone N/O label is metadata, not a simulation step.
+    if (words.every(word => word.letter === 'N' || word.letter === 'O')) return
 
     if (movement) {
       if (next.x < 0) {
@@ -160,6 +194,7 @@ export function parseGCode(program: string): ParseResult {
     }
 
     Object.assign(state, next)
+    if (words.some(word => word.letter === 'M' && word.value === 30)) programEnded = true
 
     steps.push({
       line: index + 1,

@@ -1,0 +1,157 @@
+.machine-parts{display:flex;flex-direction:column;gap:12px}
+.machine-parts-heading h3{font-size:15px;margin:6px 0}
+.machine-parts-heading p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.machine-parts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.machine-part{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:58px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#192126;color:var(--text);text-align:left}
+.machine-part.active{border-color:#d58b48;background:#30251c}
+.machine-part strong{font-size:11px}
+.machine-part small{font-size:9px;color:var(--muted)}
+.machine-part-detail{padding:14px;border:1px solid #59432e;border-radius:10px;background:#211e1a}
+.machine-part-detail h4{font-size:16px;margin:6px 0}
+.machine-part-detail>p,.machine-part-note span,.machine-part-check span{display:block;font-size:11px;line-height:1.7;color:#c2c9cd}
+.machine-part-note,.machine-part-check{display:flex;flex-direction:column;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #4a3b2d}
+.machine-part-note b,.machine-part-check b{font-size:10px;color:#f2c18d}
+.machine-part-check details{margin-top:5px;font-size:11px;color:#f2c18d}
+.machine-part-check summary{width:max-content;cursor:pointer;padding:6px 0}
+.machine-part-check details p{margin:5px 0 0;color:#d4dbdf;line-height:1.6}
+
+.machine-tour{padding:12px;border:1px solid #394951;border-radius:13px;background:linear-gradient(145deg,#1b282e,#131b20)}
+.machine-tour-progress{display:flex;align-items:center;gap:12px;color:#c5a17b;font-size:9px;font-weight:800;letter-spacing:1px}
+.machine-tour-progress>div{height:5px;flex:1;overflow:hidden;border-radius:8px;background:#344148}
+.machine-tour-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#bd7840,#e7b276);transition:width .25s ease}
+.machine-tour-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:12px}
+.machine-tour-controls strong{overflow:hidden;color:#f0d0a8;font-size:12px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.machine-tour-controls button{min-height:40px;padding:0 10px;border:1px solid #46565d;border-radius:9px;background:#202d33;color:#d4dfe1;font-size:10px;font-weight:700}
+.machine-part{position:relative;min-height:72px;padding:11px 10px 10px 36px}
+.machine-part-number{position:absolute;left:10px;top:11px;color:#a98561;font-size:9px;font-weight:800}
+.machine-part.active .machine-part-number{color:#ffd09b}
+.machine-part strong{font-size:11px;line-height:1.35}
+.machine-part small{font-size:9px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.machine-tour-progress i{transition:none}}
+
+
+/* Animated component map: the selected item is highlighted in a compact side-view diagram. */
+.machine-diagram{padding:12px;border:1px solid #34464e;border-radius:13px;background:radial-gradient(ellipse at 50% 40%,#203139,#111a1f 78%);overflow:hidden}
+.machine-diagram-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9eafb6;font-size:9px;font-weight:800;letter-spacing:.9px}
+.machine-diagram-heading strong{color:#ffd09b;font-size:11px;letter-spacing:0;text-align:right}
+.machine-diagram svg{display:block;width:100%;height:auto;margin:5px 0 0;overflow:visible}
+.diagram-node{fill:#52636b;stroke:#9babb1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.68;transition:fill .2s ease,stroke .2s ease,opacity .2s ease,filter .2s ease}
+.diagram-node path,.diagram-node rect,.diagram-node circle{vector-effect:non-scaling-stroke}
+.diagram-node.diagram-guard{fill:none;stroke-dasharray:5 4;opacity:.45}
+.diagram-node.diagram-tool,.diagram-node.diagram-jaws{fill:#c18b55}
+.machine-diagram[class*="focus-"] .diagram-node{opacity:.42}
+.machine-diagram.focus-bed .diagram-bed,.machine-diagram.focus-head .diagram-head,.machine-diagram.focus-chuck .diagram-chuck,.machine-diagram.focus-jaws .diagram-jaws,.machine-diagram.focus-stock .diagram-stock,.machine-diagram.focus-carriage .diagram-carriage,.machine-diagram.focus-tool .diagram-tool,.machine-diagram.focus-tail .diagram-tail,.machine-diagram.focus-guard .diagram-guard,.machine-diagram.focus-control .diagram-control{opacity:1;fill:#e6a45f;stroke:#ffe0b7;filter:drop-shadow(0 0 5px #df9655)}
+.machine-diagram-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c5d0d4;font-size:9px}
+.machine-diagram-legend span{display:flex;align-items:center;gap:6px}
+.machine-diagram-legend i{width:8px;height:8px;border-radius:50%;background:#ffc078;box-shadow:0 0 8px #ffc078}
+.machine-diagram-legend small{color:#82939a;font-size:8px}
+.machine-part:focus-visible,.machine-tour-controls button:focus-visible,.machine-part-check summary:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.machine-part{touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){.machine-diagram[class*="focus-"] .diagram-node:not(.diagram-guard){animation:node-focus-pulse 1.8s ease-in-out infinite alternate}}
+@keyframes node-focus-pulse{from{filter:drop-shadow(0 0 2px #df9655)}to{filter:drop-shadow(0 0 8px #df9655)}}
+@media(prefers-reduced-motion:reduce){.diagram-node{transition:none}.machine-diagram .diagram-node{animation:none!important}}
+@media(max-width:380px){.machine-diagram{padding:10px}.machine-diagram-legend{font-size:8px}.machine-diagram-legend small{font-size:7px}}
+
+
+/* The schematic is a second, keyboard-accessible way to select machine parts. */
+.diagram-node{cursor:pointer;pointer-events:all}
+.diagram-node:focus{outline:none}
+.diagram-node:focus-visible{filter:drop-shadow(0 0 7px #ffd09b);stroke:#fff0d9;stroke-width:3}
+@media(hover:hover){
+  .diagram-node:hover{opacity:1;filter:drop-shadow(0 0 4px #e6a45f)}
+}
+
+
+/* Relationship mode: selected component and its direct connections are distinct. */
+.diagram-node.selected{opacity:1!important;fill:#f2ad68!important;stroke:#fff0d9!important;stroke-width:2.8;filter:drop-shadow(0 0 7px #e6a45f)!important}
+.diagram-node.related{opacity:.95!important;fill:#6c9b9a!important;stroke:#b8e0d6!important;stroke-width:2.4;filter:drop-shadow(0 0 4px #69b5a5)!important}
+.machine-diagram-legend .diagram-related-key{color:#a9d7ce}
+.machine-diagram-legend .diagram-related-key i{background:#78bdb0;box-shadow:0 0 7px #78bdb0}
+.machine-part-links-hint{margin:5px 0 8px;color:#9eaaaf;font-size:10px;line-height:1.5}
+.machine-part-links>div{display:flex;flex-wrap:wrap;gap:7px}
+.machine-part-links button{min-height:42px;padding:8px 11px;border:1px solid #4b665f;border-radius:10px;background:#1b302d;color:#c6e7dc;font-size:11px;font-weight:700;touch-action:manipulation}
+.machine-part-links button span{color:#ffc078;margin-left:4px}
+.machine-part-links button:focus-visible{outline:2px solid #ffe0b7;outline-offset:3px}
+@media(max-width:380px){.machine-part-links button{flex:1 1 calc(50% - 7px);text-align:left}}
+@media(prefers-reduced-motion:reduce){.diagram-node.selected,.diagram-node.related{animation:none!important;transition:none!important}}
+
+
+/* Touch-friendly answer choices for the component knowledge check. */
+.machine-part-quiz{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
+.machine-part-quiz button{min-height:44px;padding:10px 12px;border:1px solid #46565d;border-radius:10px;background:#182329;color:#d6e0e3;text-align:left;font-size:11px;line-height:1.45;touch-action:manipulation}
+.machine-part-quiz button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.machine-part-quiz button.correct{border-color:#5d9e82;background:#1d382e;color:#c5f0dc}
+.machine-part-quiz button.incorrect{border-color:#b36c58;background:#39241f;color:#ffd0c3}
+.quiz-feedback{margin:8px 0 0;font-size:11px;line-height:1.5}
+.quiz-feedback.correct{color:#a9e0c4}
+.quiz-feedback.incorrect{color:#f0b7a6}
+@media(prefers-reduced-motion:reduce){.machine-part-quiz button{transition:none}}
+
+
+/* Expand the invisible tap targets: the drawn geometry stays compact, but every
+   component can be selected comfortably on a phone without relying on precision taps. */
+.diagram-node .diagram-hit-area{
+  fill:transparent!important;
+  stroke:transparent!important;
+  stroke-width:0!important;
+  opacity:0!important;
+  filter:none!important;
+  pointer-events:all;
+}
+.machine-diagram svg{touch-action:pan-y}
+
+
+.machine-part-detail-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.machine-part-detail-actions button{display:inline-flex;align-items:center;gap:12px;min-height:42px;padding:0 16px;border:1px solid rgba(112,190,178,.45);border-radius:11px;background:linear-gradient(135deg,rgba(45,116,107,.28),rgba(27,48,53,.72));color:#d8f6ef;font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.machine-part-detail-actions button:hover:not(:disabled){background:rgba(56,135,122,.35);border-color:#76c8b7;transform:translateY(-1px)}
+.machine-part-detail-actions button:focus-visible{outline:2px solid #9de3d5;outline-offset:3px}
+.machine-part-detail-actions button:disabled{opacity:.55;cursor:not-allowed}
+.machine-part-detail-actions button span{font-size:18px}
+.machine-part-detail-actions>span{color:#8e9da2;font-size:12px}
+@media(max-width:560px){.machine-part-detail-actions{align-items:stretch;flex-direction:column;gap:8px}.machine-part-detail-actions button{justify-content:center;width:100%}}
+@media(prefers-reduced-motion:reduce){.machine-part-detail-actions button{transition:none}}
+
+
+/* Side-by-side educational comparison of related machine components. */
+.machine-part-link-actions{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.machine-part-link-actions>button:last-child{padding:7px 9px;border:1px solid #53636a;border-radius:5px;background:#172329;color:#aebdc2;font-size:10px;font-weight:750}
+.machine-part-link-actions>button:last-child.compare-active{border-color:#b78350;background:#38291d;color:#ffd09b}
+.machine-part-compare{display:grid;gap:11px;margin:14px 0;padding:13px;border:1px solid #9a7148;border-radius:8px;background:linear-gradient(145deg,#28231d,#141e22);box-shadow:inset 0 1px #ffffff0a}
+.machine-part-compare-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.machine-part-compare-heading button{width:34px;height:34px;border:1px solid #5b5144;border-radius:5px;background:#211e19;color:#f2d2ad;font-size:21px;line-height:1}
+.machine-part-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.machine-part-compare-grid article{display:grid;align-content:start;gap:7px;min-width:0;padding:11px;border:1px solid #3c4a50;border-radius:6px;background:#172127}
+.machine-part-compare-grid article.primary{border-color:#916b46;background:#28231d}
+.machine-part-compare-grid article>span{color:#d5a16b;font:800 8px ui-monospace,monospace;letter-spacing:.8px}
+.machine-part-compare-grid article>b{color:#f0f4f5;font-size:12px;line-height:1.35}
+.machine-part-compare-grid article>small{color:#aebdc2;font-size:10px;line-height:1.4}
+.machine-part-compare-grid article>p{margin:0;color:#c0cbce;font-size:10px;line-height:1.55}
+.machine-part-compare-note{margin:0;padding:10px;border-left:2px solid #c18b55;border-radius:0 5px 5px 0;background:#211e19;color:#dfc5a5;font-size:10px;line-height:1.55}
+.machine-part-compare-note b{color:#ffd09b}
+@media(max-width:390px){.machine-part-compare-grid{grid-template-columns:1fr}.machine-part-compare{padding:10px}}
+@media(prefers-reduced-motion:reduce){.machine-part-compare *{scroll-behavior:auto}}
+
+
+/* Expandable assembly hierarchy: a compact, thumb-friendly navigation tree. */
+.assembly-tree-panel{display:grid;gap:12px;margin:14px 0;padding:14px;border:1px solid #354b52;border-radius:13px;background:linear-gradient(145deg,#19262c,#111a1f)}
+.assembly-tree-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.assembly-tree-heading>div:first-child{min-width:0}
+.assembly-tree-heading h4{margin:5px 0;color:#e8eff0;font-size:14px}
+.assembly-tree-heading p{margin:0;color:#98aab0;font-size:10px;line-height:1.55}
+.assembly-tree-actions{display:flex;flex-wrap:wrap;gap:5px;flex:none}
+.assembly-tree-actions button{min-height:34px;padding:0 9px;border:1px solid #40565d;border-radius:7px;background:#1c2a30;color:#b9c9cd;font-size:9px;font-weight:750}
+.assembly-tree{display:grid;gap:5px}
+.assembly-tree-node{min-width:0}
+.assembly-tree-entry{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:8px 10px;border:1px solid #35464c;border-radius:8px;background:#172329;color:#c7d4d7;text-align:left;touch-action:manipulation}
+.assembly-tree-entry.group-entry{border-color:#4b5c60;background:linear-gradient(100deg,#26343a,#1a262c);color:#e0c29e;font-weight:800}
+.assembly-tree-entry.part-entry{background:#121d22;color:#c4d2d6}
+.assembly-tree-entry.selected{border-color:#bd8958;background:linear-gradient(100deg,#3b2b1e,#22272a);color:#ffdcad;box-shadow:inset 2px 0 #e7a969}
+.assembly-tree-chevron{display:grid;place-items:center;flex:none;width:17px;color:#d4a36f;font-size:14px}
+.assembly-tree-label{min-width:0;flex:1;font-size:11px;font-weight:700;line-height:1.35}
+.assembly-tree-entry small{flex:none;color:#84979e;font:800 8px ui-monospace,monospace;letter-spacing:.5px}
+.assembly-tree-entry.selected small{color:#ffd09b}
+.assembly-tree-children{display:grid;gap:5px;margin:5px 0 5px 14px;padding-left:10px;border-left:1px solid #53666a}
+.assembly-tree-node.depth-2 .assembly-tree-children{margin-left:11px}
+.assembly-tree-entry:focus-visible,.assembly-tree-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:2px}
+@media(max-width:520px){.assembly-tree-panel{padding:11px}.assembly-tree-heading{flex-direction:column}.assembly-tree-actions{width:100%}.assembly-tree-actions button{flex:1;min-height:38px}.assembly-tree-entry{min-height:44px}.assembly-tree-children{margin-left:9px;padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.assembly-tree-entry{transition:none!important}}

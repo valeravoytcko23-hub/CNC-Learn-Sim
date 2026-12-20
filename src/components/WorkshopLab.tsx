@@ -12,7 +12,7 @@ type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
-type MachineView = 'iso' | 'front' | 'top'
+type MachineView = 'iso' | 'front' | 'top' | 'side' | 'rear'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
 const machinePartStudy: Record<MachinePartId, { purpose: string; lookFor: string }> = {
@@ -61,7 +61,7 @@ const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
 }
 const explodedPartOffsets: Record<MachinePartId, number> = { bed: 0, head: 0.72, chuck: 1.05, jaws: 1.34, stock: 1.18, carriage: 0.72, tool: 1.08, tail: 0.82, guard: 1.48, control: 0.9 }
 
-function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false): [number, number, number] {
+function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false, explodeAmount = 1): [number, number, number] {
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
@@ -78,7 +78,7 @@ function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, 
     control: [2.9, 0.25, -0.35],
   }
   const target = targets[part]
-  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] : 0), target[2]]
+  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] * explodeAmount : 0), target[2]]
 }
 
 
@@ -135,10 +135,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide, explodeAmount, internalLayers }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]; workLightIntensity: number
+  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number; internalLayers: { shaft: boolean; bearings: boolean; transmission: boolean }
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -170,7 +170,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
   const isPartVisible = (part: MachinePartId) => !isolateMode || selectedPart === part || machinePartRelations[selectedPart].includes(part)
-  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] : 0), position[2]]
+  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] * explodeAmount : 0), position[2]]
   const material = (part: MachinePartId, color: string, metalness = 0.55, roughness = 0.38) => (
     <meshStandardMaterial color={selectedPart === part ? '#ffb35f' : color}
       emissive={selectedPart === part ? '#9a4d16' : '#000000'}
@@ -203,6 +203,16 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <spotLight position={[0, 3.8, 0.2]} angle={0.58} penumbra={0.72} intensity={workLightIntensity} distance={9} color="#f5d6a5" />
       <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
+      {showCoordinateGuide && <group position={[0, 0.08, 0.95]}>
+        <mesh position={[1.28, 0, 0]}><boxGeometry args={[2.56, 0.018, 0.018]} /><meshBasicMaterial color="#62b8e8" /></mesh>
+        <mesh position={[2.62, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.075, 0.2, 16]} /><meshBasicMaterial color="#62b8e8" /></mesh>
+        <mesh position={[0, 0, 1.42]}><boxGeometry args={[0.018, 0.018, 2.84]} /><meshBasicMaterial color="#e7a65c" /></mesh>
+        <mesh position={[0, 0, 2.9]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.075, 0.2, 16]} /><meshBasicMaterial color="#e7a65c" /></mesh>
+        <mesh><sphereGeometry args={[0.07, 16, 12]} /><meshBasicMaterial color="#f3e5c7" /></mesh>
+        <Html position={[2.82, 0.08, 0]} center distanceFactor={9}><span className="lab-axis-label axis-x">X · РАДИАЛЬНО</span></Html>
+        <Html position={[0, 0.08, 3.12]} center distanceFactor={9}><span className="lab-axis-label axis-z">Z · ВДОЛЬ ОСИ</span></Html>
+        <Html position={[-0.18, 0.2, -0.18]} center distanceFactor={9}><span className="lab-axis-origin">O · УСЛОВНЫЙ НОЛЬ</span></Html>
+      </group>}
       {/* Floating touch labels can be hidden when they overlap the model on a small screen. */}
       {showMarkers && <>
         {isPartVisible('bed') && marker('bed', 'Станина', [0, -0.08, 1.35])}
@@ -235,6 +245,10 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
         <mesh position={[x, -0.18, 0]}><boxGeometry args={[0.16, 0.18, length + 1.1]} /><meshStandardMaterial color="#9aa8ad" metalness={0.88} roughness={0.23} /></mesh>
         <mesh position={[x, -0.075, 0]}><boxGeometry args={[0.055, 0.035, length + 1.1]} /><meshStandardMaterial color="#d1d9d9" metalness={0.92} roughness={0.2} /></mesh>
       </group>)}
+      {showFineDetail && isPartVisible('bed') && <group>
+        {[-0.34, 0.34].flatMap(x => Array.from({ length: 9 }, (_, i) => <mesh key={`${x}-${i}`} position={[x, -0.065, -length / 2 + i * (length / 8)]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.025, 6]} /><meshStandardMaterial color="#d2dcde" metalness={0.92} roughness={0.2} /></mesh>))}
+        {[-0.43, 0.43].map(x => <mesh key={x} position={[x, -0.16, 0]}><boxGeometry args={[0.035, 0.035, length + 0.9]} /><meshStandardMaterial color="#26343a" metalness={0.75} roughness={0.3} /></mesh>)}
+      </group>}
       {/* Cabinet doors, ventilation and service-panel details */}
       <group visible={isPartVisible('bed')} position={[0, -0.91, dimensions[2] / 2 + 0.012]}>
         <mesh position={[-dimensions[0] * 0.23, 0, 0]}><boxGeometry args={[dimensions[0] * 0.36, 0.34, 0.035]} /><meshStandardMaterial color="#29383e" metalness={0.48} roughness={0.55} /></mesh>
@@ -247,7 +261,24 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
 
       {/* Headstock casting */}
       <group visible={isPartVisible('head')} position={partPosition('head', [0, 0.08, -2.15])} {...pick('head')}>
-        <mesh><boxGeometry args={[1.28, 1.2, 1.45]} />{material('head', '#59676e', 0.78, 0.3)}</mesh>
+        <mesh><boxGeometry args={[1.28, 1.2, 1.45]} /><meshStandardMaterial color={selectedPart === 'head' ? '#ffb35f' : '#59676e'} metalness={0.78} roughness={0.3} transparent={showInternals} opacity={showInternals ? 0.2 : 1} depthWrite={!showInternals} /></mesh>
+        {showInternals && <group>
+          {internalLayers.shaft && <group>
+            <mesh position={[0, 0.04, -0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 1.18, 40]} /><meshStandardMaterial color="#b9c5c8" metalness={0.92} roughness={0.2} /></mesh>
+            <Html position={[0.3, 0.34, -0.02]} center distanceFactor={8}><span className="lab-internal-label">ШПИНДЕЛЬНЫЙ ВАЛ</span></Html>
+          </group>}
+          {internalLayers.bearings && <group>
+            {[-0.48, -0.22, 0.2, 0.44].map((z, i) => <group key={z} position={[0, 0.04, z]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[i % 2 ? 0.29 : 0.25, 0.055, 10, 40]} /><meshStandardMaterial color={i % 2 ? '#d2a36a' : '#9ba9ae'} metalness={0.88} roughness={0.22} /></mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.19, 0.19, 0.08, 40]} /><meshStandardMaterial color="#53636a" metalness={0.86} roughness={0.26} /></mesh>
+            </group>)}
+            <Html position={[-0.34, 0.34, 0.38]} center distanceFactor={8}><span className="lab-internal-label">ОПОРЫ / ПОДШИПНИКИ</span></Html>
+          </group>}
+          {internalLayers.transmission && <group>
+            {[-0.32, 0.31].map((z, i) => <mesh key={z} position={[0, 0.04, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.39 - i * 0.035, 0.39 - i * 0.035, 0.12, 32]} /><meshStandardMaterial color={i ? '#c28a4c' : '#83969d'} metalness={0.82} roughness={0.28} wireframe /></mesh>)}
+            <Html position={[0.34, -0.3, -0.34]} center distanceFactor={8}><span className="lab-internal-label">ЭЛЕМЕНТЫ ПЕРЕДАЧИ</span></Html>
+          </group>}
+        </group>}
         <mesh position={[0, 0.63, 0.02]}><boxGeometry args={[1.05, 0.08, 1.16]} /><meshStandardMaterial color="#87949a" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0.67, 0.12, 0.12]}><boxGeometry args={[0.06, 0.64, 0.84]} /><meshStandardMaterial color="#253239" metalness={0.5} roughness={0.35} /></mesh>
         {[-0.42, -0.2, 0.02, 0.24, 0.46].map((z) => <mesh key={z} position={[-0.66, 0.12, z]}><boxGeometry args={[0.035, 0.72, 0.12]} /><meshStandardMaterial color="#849398" metalness={0.82} roughness={0.3} /></mesh>)}
@@ -282,10 +313,16 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <group visible={isPartVisible('carriage')} position={partPosition('carriage', [toolX + 0.25, -0.02, 0.28])} {...pick('carriage')}>
         <mesh><boxGeometry args={[1.45, 0.32, 1.12]} />{material('carriage', '#68757b', 0.8, 0.32)}</mesh>
         <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.96, 0.14, 0.8]} /><meshStandardMaterial color="#9aa6a9" metalness={0.85} roughness={0.25} /></mesh>
+        <mesh position={[0, 0.31, 0]}><boxGeometry args={[0.72, 0.09, 0.62]} /><meshStandardMaterial color="#536269" metalness={0.82} roughness={0.28} /></mesh>
+        {[-0.24, 0.24].map(x => [-0.2, 0.2].map(z => <mesh key={`${x}-${z}`} position={[x, 0.4, z]}><cylinderGeometry args={[0.045, 0.045, 0.055, 16]} /><meshStandardMaterial color="#d2dadd" metalness={0.9} roughness={0.2} /></mesh>))}
         <mesh position={[0, 0.34, 0]}><boxGeometry args={[0.64, 0.18, 0.62]} /><meshStandardMaterial color="#3e4a50" metalness={0.78} /></mesh>
+        {showFineDetail && [-0.48, 0.48].map(x => [-0.34, 0.34].map(z => <group key={`${x}-${z}`} position={[x, 0.17, z]}><mesh><cylinderGeometry args={[0.052, 0.052, 0.045, 12]} /><meshStandardMaterial color="#d4dddf" metalness={0.92} roughness={0.2} /></mesh><mesh position={[0, 0.026, 0]}><cylinderGeometry args={[0.024, 0.024, 0.008, 6]} /><meshStandardMaterial color="#34434a" metalness={0.7} /></mesh></group>))}
+        {showFineDetail && <group position={[0, 0.27, 0.57]}><mesh><boxGeometry args={[0.72, 0.055, 0.08]} /><meshStandardMaterial color="#2b383e" metalness={0.78} roughness={0.28} /></mesh>{Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[-0.29 + i * 0.097, 0.031, 0]}><boxGeometry args={[0.045, 0.012, 0.09]} /><meshStandardMaterial color="#a9b5b8" metalness={0.85} /></mesh>)}</group>}
       </group>
       <group visible={isPartVisible('tool')} position={partPosition('tool', [toolX, 0.55, 0.28])} {...pick('tool')}>
         <mesh position={[0.35, 0, 0]}><boxGeometry args={[0.92, 0.2, 0.3]} />{material('tool', '#d18b43', 0.82, 0.24)}</mesh>
+        <mesh position={[0.35, 0.12, 0]}><boxGeometry args={[0.42, 0.035, 0.34]} /><meshStandardMaterial color="#e0aa67" metalness={0.84} roughness={0.24} /></mesh>
+        {[-0.22, 0.22].map(z => <mesh key={z} position={[0.35, 0.13, z]}><cylinderGeometry args={[0.035, 0.035, 0.045, 12]} /><meshStandardMaterial color="#303c42" metalness={0.86} /></mesh>)}
         <mesh position={[-0.08, -0.08, 0]} rotation={[0, 0, -0.48]}><boxGeometry args={[0.48, 0.2, 0.36]} /><meshStandardMaterial color="#8d989c" metalness={0.88} roughness={0.24} /></mesh>
         <mesh geometry={insertGeometry} position={[-0.32, -0.19, 0]} rotation={[Math.PI / 2, 0, 0]}><meshStandardMaterial color="#e6d5a9" metalness={0.72} roughness={0.2} /></mesh>
         <mesh position={[-0.32, -0.31, 0]}><cylinderGeometry args={[0.035, 0.035, 0.09, 12]} /><meshStandardMaterial color="#414b50" metalness={0.8} /></mesh>
@@ -346,12 +383,30 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
   const [cameraZoom, setCameraZoom] = useState(1)
+  const [explodeAmount, setExplodeAmount] = useState(1)
   const [isolateMode, setIsolateMode] = useState(false)
   const [explodedMode, setExplodedMode] = useState(false)
   const assemblySteps: MachinePartId[] = ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control']
   const assemblyStep = Math.max(0, assemblySteps.indexOf(selectedPart))
+  const [studiedAssembly, setStudiedAssembly] = useState<MachinePartId[]>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('cnc-lab:assembly-studied') || '[]')
+      return Array.isArray(raw) ? assemblySteps.filter(id => raw.includes(id)) : []
+    } catch { return [] }
+  })
+  const markAssemblyStudied = (id: MachinePartId) => {
+    setStudiedAssembly(current => {
+      const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id]
+      remember('assembly-studied', JSON.stringify(next))
+      return next
+    })
+  }
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
+  const [showInternals, setShowInternals] = useState(() => readBoolean('internals', false))
+  const [internalLayers, setInternalLayers] = useState(() => ({ shaft: readBoolean('internal-shaft', true), bearings: readBoolean('internal-bearings', true), transmission: readBoolean('internal-transmission', true) }))
+  const [showFineDetail, setShowFineDetail] = useState(() => readBoolean('fine-detail', true))
+  const [showCoordinateGuide, setShowCoordinateGuide] = useState(() => readBoolean('coordinate-guide', false))
   const [workLight, setWorkLight] = useState(() => readBoolean('panel-light', true))
   const [guardClosed, setGuardClosed] = useState(() => readBoolean('guard-sensor', true))
   const [lightLevel, setLightLevel] = useState(() => { try { const n = Number(localStorage.getItem('cnc-lab:light-level')); return Number.isFinite(n) ? Math.max(20, Math.min(100, n)) : 72 } catch { return 72 } })
@@ -377,7 +432,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
     setExpanded(false)
   }, [backRequest])
 
-  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode), [selectedPart, kind, size, explodedMode])
+  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode, explodeAmount), [selectedPart, kind, size, explodedMode, explodeAmount])
   const panelStatus = getLabPanelStatus({ guardClosed, workLight, selectedPart: machinePartLabels[selectedPart] })
   const workLightIntensity = workLight ? lightLevel / 100 * 2.4 : 0
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -396,9 +451,12 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <button type="button" className={view === 'iso' ? 'active' : ''} aria-pressed={view === 'iso'} onClick={() => setView('iso')}>3D</button>
         <button type="button" className={view === 'front' ? 'active' : ''} aria-pressed={view === 'front'} onClick={() => setView('front')}>Спереди</button>
         <button type="button" className={view === 'top' ? 'active' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Сверху</button>
+        <button type="button" className={view === 'side' ? 'active' : ''} aria-pressed={view === 'side'} onClick={() => setView('side')}>Сбоку</button>
+        <button type="button" className={view === 'rear' ? 'active' : ''} aria-pressed={view === 'rear'} onClick={() => setView('rear')}>Сзади</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
         <button type="button" className={isolateMode ? 'active' : ''} aria-pressed={isolateMode} onClick={() => setIsolateMode(value => !value)}>{isolateMode ? 'Вся модель' : 'Изучать узел'}</button>
-        <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
+        <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false); setExplodeAmount(1) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
+        {explodedMode && <label className="lab-explode-control"><span>Расстояние между узлами</span><input aria-label="Расстояние между узлами" type="range" min="40" max="160" step="5" value={Math.round(explodeAmount * 100)} onChange={event => setExplodeAmount(Number(event.target.value) / 100)} /><output>{Math.round(explodeAmount * 100)}%</output></label>}
         <div className="lab-zoom-controls" aria-label="Масштаб модели">
           <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Отдалить модель">−</button>
           <span>{Math.round(cameraZoom * 100)}%</span>
@@ -412,14 +470,14 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <span className="lab-hud-live"><i /> 3D · УЧЕБНАЯ СЦЕНА</span>
           <span className="lab-hud-mode">{isolateMode ? 'ИЗУЧЕНИЕ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ СХЕМА' : 'ОБЩИЙ ОБЗОР'}</span>
         </div>
-        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
+        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
           <strong>{machinePartLabels[selectedPart]}</strong>
-          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : 'СВЕРХУ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
+          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : view === 'top' ? 'СВЕРХУ' : view === 'side' ? 'СБОКУ' : 'СЗАДИ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
         </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
@@ -428,7 +486,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-console-screen" aria-live="polite">
           <div className="lab-console-screen-top"><span><i className={guardClosed ? 'ok' : 'warn'} /> КОНТУР ОГРАЖДЕНИЯ</span><b className={guardClosed ? 'ok' : 'warn'}>{panelStatus.safetyLabel}</b></div>
           <div className="lab-console-screen-main"><span>АКТИВНЫЙ УЗЕЛ</span><strong>{panelStatus.focusLabel}</strong><small>{panelStatus.message}</small></div>
-          <div className="lab-console-meters"><span><i className={workLight ? 'on' : ''} /> Подсветка {workLight ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className={showMarkers ? 'on' : ''} /> Маркеры {showMarkers ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className="static" /> Режим: учебный</span></div>
+          <div className="lab-console-meters"><span><i className={workLight ? 'on' : ''} /> Подсветка {workLight ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className={showMarkers ? 'on' : ''} /> Маркеры {showMarkers ? 'ВКЛ' : 'ВЫКЛ'}</span><span><i className={showFineDetail ? 'on' : ''} /> Детали {showFineDetail ? 'ВКЛ' : 'ВЫКЛ'}</span></div>
         </div>
         <div className="lab-console-modes" role="group" aria-label="Режим учебной панели">
           <button type="button" className={panelMode === 'overview' ? 'active' : ''} aria-pressed={panelMode === 'overview'} onClick={() => { setPanelMode('overview'); setIsolateMode(false); setExplodedMode(false); setView('iso') }}>Обзор</button>
@@ -436,6 +494,14 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <button type="button" className={panelMode === 'diagnostics' ? 'active' : ''} aria-pressed={panelMode === 'diagnostics'} onClick={() => { setPanelMode('diagnostics'); setShowMarkers(true); setIsolateMode(true); setExplodedMode(false) }}>Диагностика</button>
         </div>
         <div className="lab-console-controls">
+          <label className="lab-console-switch"><span><b>Внутренние узлы корпуса</b><small>Условный разрез: вал, опоры и элементы передачи</small></span><input type="checkbox" role="switch" checked={showInternals} onChange={event => { setShowInternals(event.target.checked); remember('internals', String(event.target.checked)) }} /><i /></label>
+          <div className="lab-internal-layer-panel"><div><b>Слои внутренней сборки</b><small>Отдельные элементы условного разреза шпиндельной бабки</small></div><div className="lab-internal-layer-grid">
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.shaft} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, shaft: event.target.checked })); remember('internal-shaft', String(event.target.checked)) }} /><span><b>Шпиндельный вал</b><small>Центральный элемент узла</small></span></label>
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.bearings} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, bearings: event.target.checked })); remember('internal-bearings', String(event.target.checked)) }} /><span><b>Опоры и подшипники</b><small>Условные опорные элементы</small></span></label>
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.transmission} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, transmission: event.target.checked })); remember('internal-transmission', String(event.target.checked)) }} /><span><b>Элементы передачи</b><small>Схематичные ступени внутри корпуса</small></span></label>
+        </div></div>
+          <label className="lab-console-switch"><span><b>Мелкие детали конструкции</b><small>Крепёж, посадочные элементы и направляющие</small></span><input type="checkbox" role="switch" checked={showFineDetail} onChange={event => { setShowFineDetail(event.target.checked); remember('fine-detail', String(event.target.checked)) }} /><i /></label>
+          <label className="lab-console-switch"><span><b>Координатные оси X / Z</b><small>Условная радиальная и осевая ориентация токарной модели</small></span><input type="checkbox" role="switch" checked={showCoordinateGuide} onChange={event => { setShowCoordinateGuide(event.target.checked); remember('coordinate-guide', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Подсветка рабочей зоны</b><small>Меняет освещение 3D-сцены</small></span><input type="checkbox" role="switch" checked={workLight} onChange={event => { setWorkLight(event.target.checked); remember('panel-light', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Датчик ограждения</b><small>Учебная индикация защитного контура</small></span><input type="checkbox" role="switch" checked={guardClosed} onChange={event => { setGuardClosed(event.target.checked); remember('guard-sensor', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Метки на 3D-модели</b><small>Подписи основных компонентов</small></span><input type="checkbox" role="switch" checked={showMarkers} onChange={event => { setShowMarkers(event.target.checked); remember('markers', String(event.target.checked)) }} /><i /></label>
@@ -445,11 +511,13 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
       </section>
       <div className="lab-assembly-tour">
         <div className="lab-assembly-tour-head"><span className="eyebrow">ПОСЛЕДОВАТЕЛЬНОЕ ИЗУЧЕНИЕ</span><strong>Устройство станка по узлам</strong><span>Этап {assemblyStep + 1} из {assemblySteps.length}</span></div>
-        <div className="lab-assembly-progress" role="progressbar" aria-valuemin={1} aria-valuemax={assemblySteps.length} aria-valuenow={assemblyStep + 1}><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
-        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small></div>
+        <div className="lab-assembly-progress" role="progressbar" aria-label="Изученные узлы" aria-valuemin={0} aria-valuemax={assemblySteps.length} aria-valuenow={studiedAssembly.length}><span style={{ width: `${(studiedAssembly.length / assemblySteps.length) * 100}%` }} /></div>
+        <div className="lab-assembly-summary"><b>{studiedAssembly.length} из {assemblySteps.length} узлов изучено</b><button type="button" onClick={() => { setStudiedAssembly([]); remember('assembly-studied', '[]') }} disabled={studiedAssembly.length === 0}>Сбросить прогресс</button></div>
+        <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small><label className="lab-assembly-complete"><input type="checkbox" checked={studiedAssembly.includes(assemblySteps[assemblyStep])} onChange={() => markAssemblyStudied(assemblySteps[assemblyStep])} /><span>Я изучил этот узел</span></label></div>
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
+      {showCoordinateGuide && <div className="lab-coordinate-legend"><span className="eyebrow">СИСТЕМА КООРДИНАТ · УЧЕБНАЯ СХЕМА</span><div><b className="axis-x-text">X</b><span>Радиальное направление — условно от оси заготовки к её наружной поверхности.</span></div><div><b className="axis-z-text">Z</b><span>Осевая ориентация — вдоль центральной оси заготовки.</span></div><small>Показана только ориентация осей в этой модели. Начало координат и направления в реальном задании определяются принятой системой отсчёта и документацией.</small></div>}
       <section className="lab-recognition-quiz" aria-labelledby="lab-recognition-title">
         <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА ПАМЯТИ</span><h3 id="lab-recognition-title">Узнай узел по назначению</h3></div><span className="lab-recognition-score">Верно: {quizScore} / {quizAnsweredCount}</span></div>
         <p className="lab-recognition-progress">Вопрос {quizIndex + 1} из {recognitionQuiz.length}</p>
@@ -477,7 +545,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-audit-result"><span>ИТОГ МИССИИ</span><strong>{auditAnsweredCount === modelAuditTasks.length ? `${auditScore} из ${modelAuditTasks.length} верно` : `${modelAuditTasks.length - auditAnsweredCount} заданий впереди`}</strong><small>{auditAnsweredCount === modelAuditTasks.length ? auditScore === modelAuditTasks.length ? 'Отлично: все условные подписи проверены.' : 'Миссия завершена. Повтори объяснения и попробуй ещё раз.' : 'После последнего ответа появится итоговая оценка.'}</small></div>
         <div className="lab-recognition-actions"><button type="button" onClick={() => { setAuditIndex(index => (index + 1) % modelAuditTasks.length); setAuditAnswer(null) }} disabled={auditAnswer === null}>{auditIndex === modelAuditTasks.length - 1 ? 'Завершить / сначала' : 'Следующее задание'} →</button><button type="button" className="secondary" onClick={() => { setAuditIndex(0); setAuditAnswer(null); setAuditScore(0); setAuditAnsweredCount(0) }}>Начать заново</button></div>
       </section>
-      <MachineParts active={selectedPart} onSelect={setSelectedPart} />
+      <MachineParts active={selectedPart} onSelect={setSelectedPart} onIsolate={part => { setSelectedPart(part); setIsolateMode(true); setExplodedMode(false); setPanelMode('nodes'); setShowMarkers(true) }} />
       <ToolGuide />
       <div className="lab-tabs" role="group" aria-label="Раздел конструктора">
         <button type="button" className={tab === 'tools' ? 'active' : ''} aria-pressed={tab === 'tools'} onClick={() => setTab('tools')}>Резцы и заготовки</button>

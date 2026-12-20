@@ -776,3 +776,318 @@ button.workshop-card:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 4px;
 }
+
+
+.machine-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #151e22;
+}
+
+.machine-switcher button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.machine-switcher button.active {
+  border-color: #6a4b31;
+  color: #ffc078;
+  background: #30251c;
+}
+
+
+/* Practical learning and achievement system */
+.practice-panel{margin-top:24px;padding:18px;border:1px solid #40372e;border-radius:14px;background:linear-gradient(145deg,#211e1a,#15191e 78%)}
+.practice-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.practice-heading h2{margin:6px 0 0;font-size:19px}
+.practice-score{padding:7px 10px;border:1px solid #70502f;border-radius:8px;color:#ffc078;font-size:12px;font-weight:800}
+.practice-intro{color:#a8aeb5;font-size:11px;line-height:1.7}
+.practice-progress{height:6px;overflow:hidden;margin-top:15px;border-radius:9px;background:#30353b}
+.practice-progress span{display:block;height:100%;border-radius:9px;background:#ff9b43;transition:width .2s}
+.practice-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#929ba5;font-size:9px}
+.practice-question{margin-top:17px;padding:15px;border:1px solid #343b42;border-radius:11px;background:#11151a}
+.practice-question h3{margin:8px 0 14px;font-size:15px;line-height:1.5}
+.practice-options{display:grid;gap:8px}
+.practice-option{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px;border:1px solid #343b42;border-radius:8px;background:#1a2026;color:#e8eaed;text-align:left;font-size:11px}
+.practice-option b{display:grid;place-items:center;flex:0 0 23px;height:23px;border-radius:6px;background:#303943;color:#ffb36b}
+.practice-option.selected{border-color:#bd793e;background:#2a211a}
+.practice-option.correct{border-color:#39865c;background:#17291f}
+.practice-option.wrong{border-color:#a6534a;background:#2c1c1b}
+.practice-option:disabled{cursor:default;opacity:1}
+.practice-feedback{margin-top:12px;padding:11px;border-radius:8px;font-size:11px}
+.practice-feedback p{margin:5px 0 0;color:#c1c7cd;line-height:1.6}
+.practice-feedback.success{background:#17291f;color:#8bd4a5}
+.practice-feedback.retry{background:#2c1c1b;color:#e5a098}
+.practice-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.practice-primary{min-height:40px;padding:0 15px;border:0;border-radius:8px;background:#ff9b43;color:#21150c;font-size:11px;font-weight:800}
+.practice-primary:disabled{opacity:.4;cursor:not-allowed}
+.practice-footer{margin-top:12px;color:#89929c;font-size:9px;line-height:1.5}
+.practice-complete{margin-top:14px;color:#ffc078;font-size:12px;font-weight:800}
+.profile-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.achievement-card{display:flex;align-items:center;gap:9px;min-height:67px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.achievement-card.locked{opacity:.45;filter:grayscale(1)}
+.achievement-icon{font-size:21px}
+.achievement-card strong{display:block;font-size:10px}
+.achievement-card small{display:block;margin-top:4px;color:var(--muted);font-size:8px}
+
+
+/* Unified learning level and responsive progress cards */
+.stats-grid:not(.profile-stats) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.level-card { margin-top: 15px; padding: 17px; border: 1px solid #59432e; border-radius: 12px; background: linear-gradient(135deg, #2a211a, #17191c 78%); }
+.level-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.level-card-top h3 { margin: 5px 0 0; font-size: 20px; }
+.level-card-top > strong { color: var(--orange-light); font-size: 15px; }
+.level-progress { height: 7px; overflow: hidden; margin-top: 15px; border-radius: 9px; background: #35383b; }
+.level-progress span { display: block; height: 100%; border-radius: inherit; background: var(--orange); transition: width .2s ease; }
+.level-caption { margin-top: 8px; color: var(--muted); font-size: 10px; }
+@media (max-width: 480px) {
+  .stats-grid:not(.profile-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* Code walkthrough practice cards */
+.practice-prompt { margin: 12px 0 10px; color: #c2c8ce; font-size: 11px; line-height: 1.65; }
+.practice-code { overflow-x: auto; margin: 0 0 14px; padding: 14px; border: 1px solid #3b454e; border-radius: 9px; background: #0c1116; color: #a9e2c1; font: 600 12px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; tab-size: 2; }
+.practice-code code { font: inherit; }
+.practice-question h3 { margin-top: 9px; }
+.practice-footer { line-height: 1.65; }
+.practice-complete + .practice-footer { margin-bottom: 0; }
+@media (max-width: 380px) {
+  .practice-panel { padding: 13px; }
+  .practice-question { padding: 11px; }
+  .practice-code { padding: 11px; font-size: 11px; }
+  .practice-meta { font-size: 8px; }
+}
+
+.workshop-mode-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#151e22}
+.workshop-mode-switcher button{min-width:0;min-height:42px;padding:5px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:10px;font-weight:700}
+.workshop-mode-switcher button.active{border-color:#6a4b31;background:#30251c;color:#ffc078}
+@media(max-width:380px){.workshop-mode-switcher button{font-size:9px;padding:4px}}
+
+
+/* Mobile-first product polish — CNC Learn Sim */
+:root{font-family:Inter,Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color:#eef2f4;background:#090d10;--bg:#090d10;--panel:#12191e;--line:#27343b;--muted:#91a0a8;--orange:#f2a04a;--orange-light:#ffc27d;--surface-raised:#182229;--green:#78d7a5}
+html,body,#root{min-height:100%;background:var(--bg)}
+body{font-family:inherit;overscroll-behavior-y:contain}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
+button:active{transform:scale(.985)}
+.app-shell{width:100%;max-width:760px;min-height:100dvh;margin:0 auto;padding:0 16px calc(104px + env(safe-area-inset-bottom));}
+.topbar{height:68px;position:sticky;top:0;z-index:30;margin:0 -16px;padding:0 16px;background:rgba(9,13,16,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(126,151,163,.13)}
+.brand{gap:10px}.brand-icon{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#242b2d,#11181b);border-color:#76502f;box-shadow:inset 0 1px rgba(255,255,255,.08),0 5px 18px #0005}
+.brand-name{font-size:13px;letter-spacing:1.05px}.brand-caption{font-size:8px;letter-spacing:1.45px}
+.avatar{width:40px;height:40px;border-radius:14px;background:#201b16;border-color:#59432e;font-size:14px}
+.page-heading{padding:22px 0 16px}.page-heading h1{font-size:clamp(25px,6vw,31px);letter-spacing:-.8px;font-weight:780}
+.eyebrow{font-size:9px;letter-spacing:1.35px}
+.welcome-panel{min-height:270px;border-radius:22px;padding:24px 20px;background:radial-gradient(ellipse at 82% 45%,#49301d 0,#252019 31%,#171e22 72%);box-shadow:0 14px 36px #0003}
+.welcome-content{width:68%}.welcome-content h2{font-size:clamp(27px,7vw,36px);letter-spacing:-1.2px;line-height:1.1}.welcome-content p{font-size:13px;line-height:1.6;color:#b5bdc1}
+.status-label{font-size:9px;letter-spacing:1.2px}
+.primary-button{min-height:48px;padding:0 17px;border-radius:12px;font-size:13px;box-shadow:0 7px 18px #e18b3b30}
+.machine-art{right:0;width:39%;opacity:.92}
+.stats-grid{gap:9px;margin:14px 0 26px}.stat-card{min-height:92px;padding:13px;border-radius:15px;background:linear-gradient(145deg,#182127,#11171b);border-color:#29373e}
+.stat-card strong{font-size:clamp(21px,5vw,25px);letter-spacing:-.5px}.stat-card>span:last-child{font-size:11px;line-height:1.35;color:#9eabb1}
+.section-block{margin-top:25px}.section-title{align-items:end;margin-bottom:12px}.section-title h2{font-size:19px;letter-spacing:-.35px}.soon-tag{font-size:8px;padding:7px 9px;border-radius:99px;background:#1a2923;color:#8ad9ae;border:1px solid #315442}
+.workshop-grid{gap:10px}.workshop-card{min-height:160px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#1c272d,#12191e);border:1px solid #2a3940;box-shadow:0 8px 20px #0002}
+.workshop-card.mill{background:linear-gradient(145deg,#20262c,#141a20)}
+.workshop-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#2a241d;color:#f5b36c;font-size:21px}
+.workshop-type{margin-top:14px;font-size:8px;letter-spacing:1px;color:#c89b70}.workshop-card strong{font-size:15px;margin-top:6px}.workshop-description{font-size:10px;color:#a5b0b5;line-height:1.45}
+.course-preview{gap:8px}.course-row{min-height:70px;padding:12px;border-radius:14px;background:#131b20;border:1px solid #26343b}
+.course-number{font-size:11px;color:#d7a36e}.course-icon{font-size:19px}.course-info strong{font-size:12px}.course-info small{font-size:10px;color:#94a2a9}
+.page-content{margin-top:4px}
+.bottom-nav{position:fixed;z-index:50;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #29353b;background:rgba(13,19,23,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 -10px 30px #0004}
+.nav-item{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:1px solid transparent;border-radius:13px;background:transparent;color:#829199;font-size:9px;font-weight:650;white-space:nowrap}
+.nav-icon{font-size:20px;line-height:1.1}.nav-item.active{color:#ffc27d;background:linear-gradient(180deg,#30251b,#211d19);border-color:#5c432d}.nav-item.active .nav-icon{filter:drop-shadow(0 0 7px #f2a04a55)}
+.app-footer{padding:20px 0 10px;gap:5px;font-size:8px;color:#72818a}
+.profile-card,.level-card,.notice-card,.intro-card{border-radius:17px}
+.profile-card{padding:23px 18px;background:linear-gradient(145deg,#22221e,#141b1f);border:1px solid #3b382f}
+.profile-avatar{width:56px;height:56px;border-radius:18px;background:#30251c;border:1px solid #725033;font-size:22px}
+.profile-card h2{font-size:22px}.profile-card p{font-size:12px;color:#a4b0b6}
+.level-card{padding:18px;background:linear-gradient(135deg,#292219,#141b1f 80%);border-color:#5b442d}
+.achievement-card{min-height:76px;border-radius:13px;padding:12px;background:#141d22}.achievement-card strong{font-size:11px}.achievement-card small{font-size:9px}
+.notice-card{padding:13px 14px;background:#172127;border:1px solid #2b3c44}.notice-card p{font-size:11px;line-height:1.6;color:#aab6bb}
+.workshop-mode-switcher{position:sticky;top:68px;z-index:20;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:5px;border-radius:14px;background:rgba(19,27,32,.96);backdrop-filter:blur(12px);border-color:#2b3940}
+.workshop-mode-switcher button{min-height:46px;padding:6px 4px;border-radius:10px;font-size:10px;line-height:1.25}
+.workshop-mode-switcher button.active{background:#33271d;border-color:#775333;color:#ffd09b;box-shadow:inset 0 1px #ffffff12}
+button:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
+@media(min-width:700px){.app-shell{padding-left:24px;padding-right:24px}.topbar{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}.welcome-panel{min-height:300px}.bottom-nav{border:1px solid #29353b;border-bottom:0;border-radius:18px 18px 0 0}}
+@media(max-width:480px){.app-shell{padding-left:14px;padding-right:14px}.topbar{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}.welcome-panel{min-height:330px;align-items:flex-start;padding:22px 18px}.welcome-content{width:100%;max-width:280px}.welcome-content h2{max-width:260px;margin-top:14px}.welcome-content p{max-width:245px}.machine-art{width:47%;height:170px;top:auto;bottom:5px;right:-5px;transform:none;opacity:.55}.machine-body{height:120px;top:8px}.machine-door{height:70px}.machine-caption{font-size:6px}.stats-grid{gap:8px}.stat-card{min-height:82px;padding:11px}.workshop-grid{grid-template-columns:1fr}.workshop-card{min-height:138px}.section-title h2{font-size:18px}.bottom-nav{padding-left:5px;padding-right:5px}.nav-item{font-size:8px}.nav-icon{font-size:19px}}
+@media(max-width:360px){.brand-caption{letter-spacing:1px}.brand-name{font-size:12px}.page-heading h1{font-size:24px}.welcome-panel{min-height:345px}.welcome-content h2{font-size:27px}.nav-item{font-size:9px}.nav-icon{font-size:18px}.workshop-mode-switcher button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+.trainer-loading{display:grid;min-height:180px;place-items:center;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);font-size:13px;text-align:center}
+
+
+.learning-route-card{display:grid;gap:13px;margin:18px 0 26px;padding:17px;border:1px solid #5a4632;border-radius:18px;background:linear-gradient(145deg,#29231d,#171f23 72%);box-shadow:0 12px 28px #0002}
+.learning-route-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c3a17c;font-size:10px;font-weight:750}
+.learning-route-top>span:last-child{color:#aab6ba;font-variant-numeric:tabular-nums}
+.learning-route-progress{height:6px;overflow:hidden;border-radius:99px;background:#343b3c}
+.learning-route-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b8793d,#f2b66e);transition:width .25s ease}
+.learning-route-next{display:flex;align-items:flex-start;gap:12px}
+.learning-route-icon{display:grid;flex:0 0 42px;height:42px;place-items:center;border:1px solid #6a5035;border-radius:13px;background:#30261d;font-size:21px}
+.learning-route-next>div{display:grid;gap:5px;min-width:0}
+.learning-route-next small{color:#d3a46e;font-size:8px;font-weight:800;letter-spacing:.8px;line-height:1.5}
+.learning-route-next strong{color:#f0f2f1;font-size:15px;line-height:1.35}
+.learning-route-next p{margin:0;color:#9eabb0;font-size:10px;line-height:1.55}
+.learning-route-button{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border:1px solid #805a36;border-radius:11px;background:#3a2b1e;color:#ffd09b;font-size:12px;font-weight:750}
+@media(max-width:380px){.learning-route-card{padding:14px}.learning-route-next strong{font-size:13px}}
+
+.skill-progress-panel{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.skill-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skill-progress-card{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid #34434a;border-radius:11px;background:#141e23}
+.skill-progress-card>div:first-child{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.skill-progress-card strong{font-size:11px;line-height:1.4}
+.skill-progress-card span,.skill-progress-card small{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.skill-progress-card small{text-align:right}
+@media(max-width:360px){.skill-progress-grid{grid-template-columns:1fr}}
+
+.skill-progress-meta{display:grid;gap:6px}
+.skill-progress-meta p{margin:0;color:#aab6bb;font-size:10px;line-height:1.5}
+.skill-progress-meta .skill-progress-criteria{color:#d4ad82;text-align:left;line-height:1.45;white-space:normal}
+
+.skill-assessment-panel{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.skill-assessment-intro,.skill-assessment-note{margin:0;color:#aab6bb;font-size:10px;line-height:1.55}
+.skill-assessment-count{color:#e8b477;font-size:12px;font-weight:800}
+.skill-assessment-list{display:grid;gap:8px}
+.skill-assessment-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #34434a;border-radius:11px;background:#141e23}
+.skill-assessment-row>div{display:grid;gap:4px;min-width:0}
+.skill-assessment-row strong{font-size:11px}
+.skill-assessment-row small{color:var(--muted);font-size:9px}
+.skill-assessment-row button,.skill-assessment-quiz-head button{min-height:40px;padding:7px 10px;border:1px solid #725236;border-radius:9px;background:#30251d;color:#ffd09b;font-size:10px;font-weight:750}
+.skill-assessment-row button:disabled{border-color:#34434a;background:#1a2429;color:#829199}
+.skill-assessment-quiz{display:grid;gap:10px;padding:13px;border:1px solid #725236;border-radius:12px;background:#211e1a}
+.skill-assessment-quiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skill-assessment-quiz h3{margin:0;font-size:14px;line-height:1.45}
+.skill-assessment-options{display:grid;gap:7px}
+.skill-assessment-options button{min-height:44px;padding:10px;text-align:left;border:1px solid #39464b;border-radius:9px;background:#141e23;color:#e7ecee;font-size:11px;line-height:1.4}
+.skill-assessment-options button.selected{border-color:#d29a5d;background:#34291f}
+.skill-assessment-explanation{margin:0;color:#d9b98f;font-size:10px;line-height:1.5}
+.skill-assessment-primary,.skill-assessment-result button{min-height:44px;padding:10px 14px;border:1px solid #95683e;border-radius:10px;background:#503821;color:#ffe0b8;font-size:11px;font-weight:800}
+.skill-assessment-primary:disabled{opacity:.45}
+.skill-assessment-result{display:grid;gap:8px}
+.skill-assessment-result strong{font-size:15px}
+.skill-assessment-result p{margin:0;color:#bac4c7;font-size:11px;line-height:1.5}
+@media(max-width:360px){.skill-assessment-panel{padding:12px}.skill-assessment-row{align-items:flex-start;flex-direction:column}.skill-assessment-row button{width:100%}}
+
+.skill-assessment-summary{display:grid;gap:6px}
+.skill-assessment-summary-track{height:7px;overflow:hidden;border-radius:99px;background:#29353a}
+.skill-assessment-summary-track span{display:block;height:100%;border-radius:inherit;background:#c58b50;transition:width .2s ease}
+.skill-assessment-summary p{margin:0;color:#c1cacc;font-size:10px;line-height:1.45}
+.skill-assessment-question-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skill-assessment-question-meta>span:last-child{color:var(--muted);font-size:9px}
+.skill-assessment-explanation{display:grid;gap:4px}
+.skill-assessment-explanation p{margin:0}
+
+
+/* Industrial interface pass — unified graphite, steel and amber visual language. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0f13;
+  --panel: #141c22;
+  --line: #35434b;
+  --muted: #9aa8ae;
+  --orange: #e8a35c;
+  --orange-light: #ffd09a;
+  --surface-raised: #1b272e;
+  --green: #83d4ad;
+}
+html, body, #root { background: #0a0f13; }
+body {
+  background-image: radial-gradient(ellipse at 50% -18%, #23323a 0, transparent 48%);
+  color: #e9eef0;
+}
+.app-shell {
+  max-width: 820px;
+  padding-right: 14px;
+  padding-left: 14px;
+}
+.topbar {
+  border-bottom-color: #34434a;
+  background: linear-gradient(180deg, rgba(13,20,25,.98), rgba(10,15,19,.94));
+}
+.brand-icon {
+  border-color: #6e573e;
+  background: linear-gradient(145deg,#35434a,#121a1f 70%);
+  box-shadow: inset 0 1px 0 #ffffff20, 0 5px 16px #0008;
+}
+.brand-name { letter-spacing: 1.35px; }
+.page-heading { padding-top: 19px; padding-bottom: 13px; }
+.page-heading h1 { font-size: clamp(23px,5vw,29px); letter-spacing: -.7px; }
+.eyebrow { color: #d8a36c; letter-spacing: 1.45px; }
+.welcome-panel {
+  min-height: 300px;
+  border-color: #48545a;
+  border-radius: 13px;
+  background:
+    linear-gradient(105deg,rgba(10,16,20,.98) 0%,rgba(17,25,30,.95) 44%,rgba(27,34,37,.72) 100%),
+    radial-gradient(ellipse at 78% 48%,#7d6547 0,#2d3435 35%,#151c20 72%);
+  box-shadow: inset 0 1px 0 #ffffff0b, 0 14px 35px #0005;
+}
+.welcome-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg,transparent 0 31px,#ffffff05 32px),linear-gradient(90deg,transparent 58%,#d5a36b0a);
+}
+.welcome-content { width: 62%; }
+.welcome-content h2 { font-size: clamp(27px,6.2vw,40px); letter-spacing: -1.2px; }
+.welcome-content p { color: #b0bbc0; }
+.status-label { color: #9bd3b6; }
+.primary-button {
+  min-height: 46px;
+  border: 1px solid #f4bd80;
+  border-radius: 6px;
+  background: linear-gradient(180deg,#f1b875,#d88c43);
+  box-shadow: 0 5px 16px #0005,inset 0 1px #fff6;
+  color: #1b1712;
+}
+.machine-body {
+  border-color: #8d989b;
+  border-radius: 7px;
+  background: linear-gradient(135deg,#778287,#353f44 42%,#171e22 82%);
+  box-shadow: 12px 16px 26px #000a,inset 0 1px #ffffff35;
+}
+.machine-door { border-color:#a0aaad; background:linear-gradient(145deg,#26343a,#11191e); }
+.machine-window { border-color:#a1adb0; background:radial-gradient(ellipse at 50% 42%,#53666b,#142027 75%); }
+.workpiece { background:linear-gradient(180deg,#f0f1e9,#7c898d 48%,#d8dedb); box-shadow:0 0 13px #b5c5c344; }
+.machine-screen { border-color:#647e7c; background:#091512; color:#a4e6bd; }
+.stat-card,.course-preview,.academy-course,.reference-card,.profile-card {
+  border-color:#35434a;
+  border-radius:9px;
+  background:linear-gradient(145deg,#19232a,#11181d);
+  box-shadow:inset 0 1px #ffffff08;
+}
+.workshop-card {
+  border-color:#4a463d;
+  border-radius:9px;
+  background:linear-gradient(145deg,#283239,#151d22 78%);
+  box-shadow:inset 0 1px #ffffff0b,0 8px 18px #0003;
+}
+.workshop-card.mill { border-color:#3c4b58; background:linear-gradient(145deg,#263746,#141c22 78%); }
+.course-row { min-height:76px; }
+.course-icon,.reference-icon { color:#eab276; }
+.bottom-nav {
+  border-top-color:#3a474e;
+  background:rgba(12,18,22,.97);
+  box-shadow:0 -9px 28px #0005;
+}
+.nav-item { font-size:9px; }
+.nav-item.active { color:#f0b777; }
+button { -webkit-tap-highlight-color:transparent; }
+@media(max-width:420px) {
+  .app-shell { padding-right:12px; padding-left:12px; }
+  .topbar { margin-left:-12px; margin-right:-12px; padding-left:12px; padding-right:12px; }
+  .welcome-panel { min-height:278px; }
+  .welcome-content { width:68%; }
+  .machine-art { right:-1%; width:43%; opacity:.92; }
+}

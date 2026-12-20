@@ -1,0 +1,21 @@
+.lesson-guide{display:grid;gap:16px;margin:18px 0 22px;padding:18px;border:1px solid rgba(119,190,174,.18);border-radius:20px;background:linear-gradient(145deg,rgba(24,39,43,.92),rgba(15,25,30,.96));color:#e8eeeb}
+.lesson-guide-heading h3{margin:6px 0 8px;font-size:clamp(19px,5vw,24px);letter-spacing:-.035em}
+.lesson-guide-heading>p,.lesson-guide-section p,.lesson-guide-term p,.lesson-guide-takeaway p,.lesson-guide-reflection p{margin:7px 0 0;color:#b6c5c1;line-height:1.62;font-size:14px}
+.lesson-guide-sections{display:grid;gap:10px}
+.lesson-guide-section{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:14px;border:1px solid rgba(177,201,193,.1);border-radius:14px;background:rgba(255,255,255,.025)}
+.lesson-guide-index{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(104,190,164,.12);color:#8fd5bd;font-size:11px;font-weight:800}
+.lesson-guide-section h4{margin:3px 0 0;font-size:15px;color:#f1f4ef}
+.lesson-guide-section p+p{margin-top:9px}
+.lesson-guide-terms,.lesson-guide-pitfalls,.lesson-guide-takeaway,.lesson-guide-reflection{padding:14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(177,201,193,.1)}
+.lesson-guide-term{padding:10px 0;border-bottom:1px solid rgba(177,201,193,.1)}
+.lesson-guide-term:last-child{border-bottom:0;padding-bottom:0}
+.lesson-guide-term strong{font-size:13px;color:#e8c18e}
+.lesson-guide-term p{margin-top:4px;font-size:13px}
+.lesson-guide-pitfalls ul{margin:9px 0 0;padding-left:19px;color:#c7d1cd;font-size:13px;line-height:1.65}
+.lesson-guide-pitfalls li+li{margin-top:5px}
+.lesson-guide-takeaway{border-color:rgba(119,190,174,.25);background:rgba(78,147,126,.09)}
+.lesson-guide-takeaway p{color:#e2eee8;font-weight:600}
+.lesson-guide-reflection{background:rgba(214,164,104,.07);border-color:rgba(214,164,104,.2)}
+.lesson-guide-reflection p{color:#f0d9b8}
+.lesson-guide-disclaimer{margin:0;color:#879b96;font-size:11px;line-height:1.55}
+@media(min-width:700px){.lesson-guide{padding:22px}.lesson-guide-sections{gap:12px}.lesson-guide-section{padding:17px}}
