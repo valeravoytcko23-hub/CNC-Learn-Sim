@@ -7,6 +7,7 @@ const MillingTrainer = lazy(() => import('./components/MillingTrainer'))
 const WorkshopLab = lazy(() => import('./components/WorkshopLab'))
 import Academy, { ACADEMY_TOTAL_LESSONS } from './components/Academy'
 const Reference = lazy(() => import('./components/Reference'))
+const SkillAssessments = lazy(() => import('./components/SkillAssessments'))
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 import { getLearningStats } from './learning/stats'
 
@@ -306,6 +307,9 @@ function App() {
             <div className="section-title"><div><span className="eyebrow">КАРТА КОМПЕТЕНЦИЙ</span><h2>Освоение навыков</h2></div></div>
             <div className="skill-progress-grid">{learningStats.skillProgress.map(skill => <div className="skill-progress-card" key={skill.id}><div><strong>{skill.name}</strong><span>{skill.completed}/{skill.total}</span></div><div className="academy-progress-track"><span style={{width:`${skill.percent}%`}}/></div><div className="skill-progress-meta"><small>{skill.percent}% · {skill.status}</small><p>{skill.description}</p><small className="skill-progress-criteria">{skill.criteria}</small></div></div>)}</div>
           </section>
+          <Suspense fallback={<div className="trainer-loading">Подготовка контрольных проверок…</div>}>
+            <SkillAssessments skills={learningStats.skillProgress} />
+          </Suspense>
           <div className="profile-achievements">
             <div className={learningStats.lessonCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
             <div className={learningStats.lessonCount >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
