@@ -5,6 +5,7 @@ import './App.css'
 const LatheTrainer = lazy(() => import('./components/LatheTrainer'))
 const MillingTrainer = lazy(() => import('./components/MillingTrainer'))
 const WorkshopLab = lazy(() => import('./components/WorkshopLab'))
+const StudyWorkspace = lazy(() => import('./components/StudyWorkspace'))
 const Academy = lazy(() => import('./components/Academy'))
 const Reference = lazy(() => import('./components/Reference'))
 const SkillAssessments = lazy(() => import('./components/SkillAssessments'))
@@ -17,7 +18,7 @@ import { loadProgressIds, saveProgressIds } from './storage/progressStorage'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
-type WorkshopView = 'trainer' | 'lab'
+type WorkshopView = 'trainer' | 'lab' | 'workspace'
 
 function App() {
   const [completedPractice, setCompletedPractice] = useState<string[]>(() => loadProgressIds('cnc-learn-sim:completed-practice', VALID_PRACTICE_IDS))
@@ -248,9 +249,10 @@ function App() {
             <button type="button" aria-pressed={workshopView === 'trainer' && machine === 'lathe'} className={workshopView === 'trainer' && machine === 'lathe' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('lathe') }}>Токарный тренажёр</button>
             <button type="button" aria-pressed={workshopView === 'trainer' && machine === 'mill'} className={workshopView === 'trainer' && machine === 'mill' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('mill') }}>Фрезерный</button>
             <button type="button" aria-pressed={workshopView === 'lab'} className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
+            <button type="button" aria-pressed={workshopView === 'workspace'} className={workshopView === 'workspace' ? 'active' : ''} onClick={() => setWorkshopView('workspace')}>Учебная программа</button>
           </div>
           <Suspense fallback={<div className="trainer-loading" role="status">Загружаем 3D-пространство…</div>}>
-            {workshopView === 'lab' ? <WorkshopLab backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
+            {workshopView === 'lab' ? <WorkshopLab backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} /> : workshopView === 'workspace' ? <StudyWorkspace /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
           </Suspense>
         </section>
       )}
