@@ -58,7 +58,9 @@ const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
   tool: ['carriage', 'stock', 'control'], tail: ['bed', 'head', 'stock'], guard: ['stock', 'control'], control: ['head', 'carriage', 'guard'],
 }
-function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize): [number, number, number] {
+const explodedPartOffsets: Record<MachinePartId, number> = { bed: 0, head: 0.72, chuck: 1.05, jaws: 1.34, stock: 1.18, carriage: 0.72, tool: 1.08, tail: 0.82, guard: 1.48, control: 0.9 }
+
+function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false): [number, number, number] {
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
@@ -74,7 +76,8 @@ function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize):
     guard: [0, 0.95, 0.05],
     control: [2.9, 0.25, -0.35],
   }
-  return targets[part]
+  const target = targets[part]
+  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] : 0), target[2]]
 }
 
 
@@ -166,8 +169,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
   const isPartVisible = (part: MachinePartId) => !isolateMode || selectedPart === part || machinePartRelations[selectedPart].includes(part)
-  const explodedOffsets: Record<MachinePartId, number> = { bed: 0, head: 0.72, chuck: 1.05, jaws: 1.34, stock: 1.18, carriage: 0.72, tool: 1.08, tail: 0.82, guard: 1.48, control: 0.9 }
-  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedOffsets[part] : 0), position[2]]
+  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] : 0), position[2]]
   const material = (part: MachinePartId, color: string, metalness = 0.55, roughness = 0.38) => (
     <meshStandardMaterial color={selectedPart === part ? '#ffb35f' : color}
       emissive={selectedPart === part ? '#9a4d16' : '#000000'}
@@ -366,7 +368,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [auditScore, setAuditScore] = useState(0)
   const [auditAnsweredCount, setAuditAnsweredCount] = useState(0)
 
-  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size), [selectedPart, kind, size])
+  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode), [selectedPart, kind, size, explodedMode])
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
