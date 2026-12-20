@@ -1,0 +1,276 @@
+.milling-trainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.milling-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.milling-heading h2 {
+  margin: 7px 0 0;
+  font-size: 19px;
+}
+
+.milling-status {
+  color: #7de4ae;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.milling-machine,
+.milling-playback {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12181b;
+}
+
+.milling-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.milling-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 68vw, 390px);
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid #34434a;
+  border-radius: 8px;
+  background: #101719;
+  touch-action: pan-y;
+}
+
+.milling-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.milling-hint {
+  position: absolute;
+  left: 9px;
+  bottom: 8px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  color: #aab7bb;
+  background: #101719c9;
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.milling-readout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #1b2529;
+}
+
+.milling-readout div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.milling-readout small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.milling-readout strong {
+  color: #7de4ae;
+  font-size: 16px;
+}
+
+.milling-playback {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  background: #151e22;
+}
+
+.milling-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.milling-actions button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #202b30;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.milling-actions button:disabled {
+  opacity: .35;
+}
+
+.milling-actions .milling-start {
+  border-color: #247e59;
+  background: #247e59;
+}
+
+.milling-progress-title,
+.milling-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #dce4e6;
+  font-size: 11px;
+}
+
+.milling-progress-title span,
+.milling-speed label {
+  color: var(--muted);
+}
+
+.milling-playback input[type="range"] {
+  width: 100%;
+  accent-color: #7de4ae;
+}
+
+.milling-step-note {
+  color: #7de4ae;
+  font-size: 12px;
+}
+
+.milling-speed select {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: white;
+  background: #202b30;
+}
+
+@media (max-width: 380px) {
+  .milling-actions {
+    gap: 4px;
+  }
+
+  .milling-actions button {
+    font-size: 9px;
+  }
+}
+
+.milling-readout.milling-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.milling-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.milling-editor-heading span {
+  color: var(--muted);
+}
+
+.milling-editor {
+  width: 100%;
+  min-height: 205px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 13px;
+  color: #a5edc4;
+  background: #101719;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 13px/1.8 monospace;
+  outline: none;
+  tab-size: 2;
+}
+
+.milling-editor:focus {
+  border-color: #7de4ae;
+}
+
+.milling-step-info,
+.milling-diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #151e22;
+  font-size: 12px;
+}
+
+.milling-step-info span {
+  color: #7de4ae;
+}
+
+.milling-step-info code {
+  color: #d9e9e1;
+  overflow-wrap: anywhere;
+}
+
+.milling-diagnostics p {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+
+/* Mobile control deck and readable milling trainer */
+.milling-trainer{gap:14px;margin-top:15px}
+.milling-heading h2{font-size:20px;letter-spacing:-.35px}.milling-status{padding:7px 10px;border:1px solid #315442;border-radius:99px;background:#17271f;font-size:9px}
+.milling-machine,.milling-playback{padding:13px;border-radius:16px;background:linear-gradient(145deg,#172126,#10171b);border-color:#2b3940}
+.milling-label{font-size:10px;letter-spacing:.8px}
+.milling-viewport{height:min(48vh,390px);min-height:250px;border-radius:13px;background:radial-gradient(ellipse at 50% 35%,#1b292e,#0c1317 75%);touch-action:none}
+.milling-viewport canvas{touch-action:none}
+.milling-hint{left:10px;bottom:10px;padding:8px 10px;border:1px solid #405057;border-radius:9px;background:#0b1216e8;font-size:10px}
+.milling-readout{gap:8px;padding:12px;border:1px solid #2b3c43;border-radius:12px;background:#172329}
+.milling-readout strong{font-size:18px}.milling-readout small{font-size:10px}
+.milling-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.milling-actions button{min-height:48px;border-radius:11px;font-size:12px}
+.milling-playback{gap:14px;background:#141e23}
+.milling-progress-title,.milling-speed{font-size:12px}
+.milling-playback input[type=range]{height:28px;accent-color:#f2a04a}
+.milling-speed select{min-height:42px;border-radius:10px;font-size:12px}
+.milling-editor{min-height:190px;max-height:42vh;resize:vertical;padding:14px;border-radius:12px;font-size:13px;line-height:1.8}
+.milling-step-info,.milling-diagnostics{padding:14px;border-radius:13px;font-size:12px;line-height:1.55}
+@media(max-width:380px){.milling-readout{padding:10px}.milling-readout strong{font-size:16px}.milling-actions button{font-size:11px}}
+
+
+
+.milling-view-toolbar{margin-bottom:9px}
+.milling-viewport{height:min(52vh,430px);min-height:275px}
+
+
+
+.milling-expand{top:calc(10px + env(safe-area-inset-top))}
+.milling-viewport.expanded{position:fixed;inset:0;z-index:300;width:100vw;height:100dvh;min-height:100dvh;max-height:none;border:0;border-radius:0;background:#0b1216;overscroll-behavior:contain}
+
+
+
+/* Keep camera and playback controls usable on narrow Android screens. */
+.milling-view-toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.milling-view-toolbar button{min-height:44px;touch-action:manipulation}
+.milling-actions button{touch-action:manipulation}
+.milling-view-toolbar button:focus-visible,.milling-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}

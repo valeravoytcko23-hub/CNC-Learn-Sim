@@ -1,0 +1,17 @@
+.gcode-diagnostics {
+  display: flex; flex-direction: column; gap: 10px; padding: 13px;
+  border: 1px solid var(--line); border-radius: 9px; background: #151e22; font-size: 12px;
+}
+.gcode-diagnostics-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gcode-diagnostics-heading span { font-weight: 700; }
+.gcode-diagnostics-heading .has-errors { color: #ff9b83; }
+.gcode-diagnostics-heading .no-errors, .gcode-diagnostics-success { color: #7de4ae; }
+.gcode-diagnostics-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gcode-diagnostics-list li { display: flex; align-items: flex-start; gap: 9px; color: #e5edef; line-height: 1.5; overflow-wrap: anywhere; }
+.gcode-diagnostics-list button {
+  flex: 0 0 auto; min-height: 28px; padding: 3px 7px; border: 1px solid #805044;
+  border-radius: 6px; color: #ffb39e; background: #382823; font: inherit; font-size: 10px; font-weight: 800;
+}
+.gcode-diagnostics-location { flex: 0 0 auto; color: var(--muted); font-size: 10px; font-weight: 700; }
+.gcode-diagnostics small { color: var(--muted); }
+.gcode-diagnostics-success { margin: 0; }
