@@ -110,6 +110,9 @@ function App() {
   }, [machine])
 
 
+  const [academyDetailOpen, setAcademyDetailOpen] = useState(false)
+  const [academyBackRequest, setAcademyBackRequest] = useState(0)
+
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
 
@@ -117,7 +120,9 @@ function App() {
     let removeListener: (() => void) | undefined
 
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-      if (tab !== 'home') {
+      if (tab === 'academy' && academyDetailOpen) {
+        setAcademyBackRequest(value => value + 1)
+      } else if (tab !== 'home') {
         setTab('home')
       } else if (!canGoBack) {
         void CapacitorApp.exitApp()
@@ -134,7 +139,7 @@ function App() {
       active = false
       removeListener?.()
     }
-  }, [tab])
+  }, [tab, academyDetailOpen])
 
   const titles: Record<Tab, string> = {
     home: 'Главная',
@@ -262,7 +267,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
+          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} backRequest={academyBackRequest} onInternalNavigationChange={setAcademyDetailOpen} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
           <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
