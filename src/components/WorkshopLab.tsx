@@ -333,7 +333,6 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
 }
 
 export default function WorkshopLab({ backRequest, onInternalNavigationChange }: { backRequest?: number; onInternalNavigationChange?: (isOpen: boolean) => void }) {
-  const [previousBackRequest, setPreviousBackRequest] = useState(backRequest ?? 0)
   const [shape, setShape] = useState<InsertShape>(() => readChoice('shape', ['triangle', 'square', 'diamond80', 'diamond55', 'round'], 'triangle'))
   const [kind, setKind] = useState<ToolKind>(() => readChoice('kind', ['turning', 'boring', 'grooving', 'threading'], 'turning'))
   const [stock, setStock] = useState<Stock>(() => readChoice('stock', ['steel', 'aluminium', 'stainless', 'brass', 'plastic'], 'steel'))
@@ -348,12 +347,8 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [isolateMode, setIsolateMode] = useState(false)
   const [explodedMode, setExplodedMode] = useState(false)
   const assemblySteps: MachinePartId[] = ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control']
-  const [assemblyStep, setAssemblyStep] = useState(0)
+  const assemblyStep = Math.max(0, assemblySteps.indexOf(selectedPart))
   const [expanded, setExpanded] = useState(false)
-  if ((backRequest ?? 0) !== previousBackRequest) {
-    setPreviousBackRequest(backRequest ?? 0)
-    if (expanded) setExpanded(false)
-  }
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [quizIndex, setQuizIndex] = useState(0)
   const [quizAnswer, setQuizAnswer] = useState<MachinePartId | null>(null)
@@ -367,6 +362,14 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [auditAnswer, setAuditAnswer] = useState<MachinePartId | null>(null)
   const [auditScore, setAuditScore] = useState(0)
   const [auditAnsweredCount, setAuditAnsweredCount] = useState(0)
+
+  const lastBackRequest = useRef(backRequest ?? 0)
+  useEffect(() => {
+    const request = backRequest ?? 0
+    if (request === lastBackRequest.current) return
+    lastBackRequest.current = request
+    setExpanded(false)
+  }, [backRequest])
 
   const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode), [selectedPart, kind, size, explodedMode])
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
@@ -392,7 +395,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <button type="button" onClick={() => setCameraZoom(value => Math.max(0.72, Math.round((value - 0.12) * 100) / 100))} aria-label="Отдалить модель">−</button>
           <span>{Math.round(cameraZoom * 100)}%</span>
           <button type="button" onClick={() => setCameraZoom(value => Math.min(1.36, Math.round((value + 0.12) * 100) / 100))} aria-label="Приблизить модель">+</button>
-          <button type="button" onClick={() => { setCameraZoom(1); setView('iso'); setSelectedPart('bed'); setIsolateMode(false); setExplodedMode(false); setAssemblyStep(0) }}>Общий вид</button>
+          <button type="button" onClick={() => { setCameraZoom(1); setView('iso'); setSelectedPart('bed'); setIsolateMode(false); setExplodedMode(false) }}>Общий вид</button>
         </div>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
@@ -407,7 +410,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-assembly-tour-head"><span className="eyebrow">ПОСЛЕДОВАТЕЛЬНОЕ ИЗУЧЕНИЕ</span><strong>Устройство станка по узлам</strong><span>Этап {assemblyStep + 1} из {assemblySteps.length}</span></div>
         <div className="lab-assembly-progress" role="progressbar" aria-valuemin={1} aria-valuemax={assemblySteps.length} aria-valuenow={assemblyStep + 1}><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
         <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small></div>
-        <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setAssemblyStep(next); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
+        <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
       <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
       <section className="lab-recognition-quiz" aria-labelledby="lab-recognition-title">
