@@ -400,10 +400,19 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
+        <div className="lab-hud-top" aria-hidden="true">
+          <span className="lab-hud-live"><i /> 3D · УЧЕБНАЯ СЦЕНА</span>
+          <span className="lab-hud-mode">{isolateMode ? 'ИЗУЧЕНИЕ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ СХЕМА' : 'ОБЩИЙ ОБЗОР'}</span>
+        </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} />
         </Canvas>
+        <div className="lab-hud-readout" aria-live="polite">
+          <span>АКТИВНЫЙ УЗЕЛ</span>
+          <strong>{machinePartLabels[selectedPart]}</strong>
+          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : 'СВЕРХУ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
+        </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
       <div className="lab-assembly-tour">
