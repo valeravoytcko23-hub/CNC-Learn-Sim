@@ -87,7 +87,7 @@ export default function StudyWorkspace() {
   function insertMarker() {
     if (!active) return
     const editor = editorRef.current
-    const position = editor?.selectionStart ?? source.length
+    const position = editor && document.activeElement === editor ? editor.selectionStart : source.length
     const marker = `${selectedMarker} "${markerExamples[selectedMarker]}"`
     const before = source.slice(0, position)
     const after = source.slice(editor?.selectionEnd ?? position)
