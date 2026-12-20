@@ -135,7 +135,7 @@ const tasks: Task[] = [
   },
 ]
 
-export const PRACTICE_TOTAL_TASKS = tasks.length
+const PRACTICE_TOTAL_TASKS = tasks.length
 
 export default function Practice({ completed, onComplete }: { completed: string[]; onComplete: (id: string) => void }) {
   const [answer, setAnswer] = useState<number | null>(null)
