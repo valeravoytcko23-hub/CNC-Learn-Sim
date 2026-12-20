@@ -49,3 +49,6 @@ export const LEARNING_ROUTE: readonly LearningRouteItem[] = [
   { id: 'mill-1', title: 'Оси фрезерного станка', course: 'Фрезерная обработка', icon: '🔩' },
   { id: 'mill-2', title: 'Фреза и заготовка', course: 'Фрезерная обработка', icon: '🔩' },
 ]
+
+/** Stable module identifiers used by checkpoint progress storage. */
+export const LEARNING_MODULE_IDS = [...new Set(LEARNING_ROUTE.map(item => item.id.slice(0, item.id.lastIndexOf('-'))))]
