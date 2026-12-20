@@ -110,7 +110,7 @@ function App() {
   }, [machine])
 
 
-  const [academyDetailOpen, setAcademyDetailOpen] = useState(false)
+  const [nestedViewOpen, setNestedViewOpen] = useState(false)
   const [academyBackRequest, setAcademyBackRequest] = useState(0)
 
   useEffect(() => {
@@ -120,7 +120,7 @@ function App() {
     let removeListener: (() => void) | undefined
 
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-      if (tab === 'academy' && academyDetailOpen) {
+      if (tab === 'academy' && nestedViewOpen) {
         setAcademyBackRequest(value => value + 1)
       } else if (tab !== 'home') {
         setTab('home')
@@ -139,7 +139,7 @@ function App() {
       active = false
       removeListener?.()
     }
-  }, [tab, academyDetailOpen])
+  }, [tab, nestedViewOpen])
 
   const titles: Record<Tab, string> = {
     home: 'Главная',
@@ -267,7 +267,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} backRequest={academyBackRequest} onInternalNavigationChange={setAcademyDetailOpen} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
+          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
           <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
@@ -280,7 +280,7 @@ function App() {
             <button className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
           </div>
           <Suspense fallback={<div className="trainer-loading" role="status">Загружаем 3D-пространство…</div>}>
-            {workshopView === 'lab' ? <WorkshopLab /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
+            {workshopView === 'lab' ? <WorkshopLab backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
           </Suspense>
         </section>
       )}
