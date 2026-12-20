@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './MachineParts.css'
+import { ASSEMBLY_TREE } from '../learning/assemblyTree'
 
 const parts = [
   { id: 'bed', name: 'Станина', short: 'Основание', detail: 'Несущая основа станка. На ней размещаются и направляются основные узлы. В учебной модели это длинная нижняя часть.', why: 'Запомни: станина задаёт взаимное расположение узлов и служит базой конструкции.', check: 'Какая роль у станины?', answer: 'Несущая основа и база для размещения узлов.' },
@@ -49,6 +50,24 @@ export default function MachineParts({ active: controlledActive, onSelect, onIso
   const [internalActive, setInternalActive] = useState<(typeof parts)[number]['id']>('bed')
   const [quizChoice, setQuizChoice] = useState<string | null>(null)
   const [comparePart, setComparePart] = useState<PartId | null>(null)
+  const [expandedAssembly, setExpandedAssembly] = useState<string[]>(['structure', 'spindle-group', 'chuck', 'working-zone', 'protection'])
+  const allAssemblyGroups = ['structure', 'spindle-group', 'chuck', 'working-zone', 'protection']
+  const renderAssemblyNode = (node: (typeof ASSEMBLY_TREE)[number], depth = 0) => {
+    const hasChildren = Boolean(node.children?.length)
+    const isExpanded = expandedAssembly.includes(node.id)
+    const isSelected = node.partId === active
+    return <div className={`assembly-tree-node depth-${Math.min(depth, 3)}`} key={node.id}>
+      <button type="button" className={`assembly-tree-entry ${isSelected ? 'selected' : ''} ${node.partId ? 'part-entry' : 'group-entry'}`} aria-expanded={hasChildren ? isExpanded : undefined} aria-current={isSelected ? 'true' : undefined} onClick={() => {
+        if (node.partId) selectPart(node.partId)
+        if (hasChildren) setExpandedAssembly(current => current.includes(node.id) ? current.filter(id => id !== node.id) : [...current, node.id])
+      }}>
+        <span className="assembly-tree-chevron">{hasChildren ? (isExpanded ? '▾' : '▸') : '·'}</span>
+        <span className="assembly-tree-label">{node.label}</span>
+        {node.partId && <small>{isSelected ? 'ВЫБРАНО' : 'УЗЕЛ'}</small>}
+      </button>
+      {hasChildren && isExpanded && <div className="assembly-tree-children">{node.children!.map(child => renderAssemblyNode(child, depth + 1))}</div>}
+    </div>
+  }
   const active = controlledActive ?? internalActive
   const activeIndex = Math.max(0, parts.findIndex(item => item.id === active))
   const part = parts[activeIndex]
@@ -83,6 +102,10 @@ export default function MachineParts({ active: controlledActive, onSelect, onIso
       </svg>
       <div className="machine-diagram-legend"><span><i/>Выбранный узел</span><span className="diagram-related-key"><i/>Связанные узлы</span><small>Схема учебная, не чертёж</small></div>
     </div>
+    <section className="assembly-tree-panel" aria-label="Иерархия узлов станка">
+      <div className="assembly-tree-heading"><div><span className="eyebrow">СТРУКТУРА ОБОРУДОВАНИЯ</span><h4>Дерево сборочных узлов</h4><p>Раскрывай группы и выбирай компоненты. Выбор синхронизируется с карточкой и 3D-лабораторией.</p></div><div className="assembly-tree-actions"><button type="button" onClick={() => setExpandedAssembly(allAssemblyGroups)}>Раскрыть</button><button type="button" onClick={() => setExpandedAssembly([])}>Свернуть</button></div></div>
+      <div className="assembly-tree" role="tree" aria-label="Состав учебной модели станка">{ASSEMBLY_TREE.map(node => renderAssemblyNode(node))}</div>
+    </section>
     <div className="machine-parts-grid">
       {parts.map((item,i) => <button key={item.id} type="button" className={active === item.id ? 'machine-part active' : 'machine-part'} onClick={() => selectPart(item.id)} aria-pressed={active === item.id}>
         <span className="machine-part-number">{String(i+1).padStart(2,'0')}</span><strong>{item.name}</strong><small>{item.short}</small>
