@@ -302,6 +302,10 @@ function App() {
             <div className="level-progress"><span style={{ width: `${learningStats.levelProgress}%` }} /></div>
             <div className="level-caption">{learningStats.nextLevel ? `${learningStats.xpToNextLevel} XP до уровня «${learningStats.nextLevel}»` : 'Максимальный уровень достигнут'}</div>
           </div>
+          <section className="skill-progress-panel">
+            <div className="section-title"><div><span className="eyebrow">КАРТА КОМПЕТЕНЦИЙ</span><h2>Освоение навыков</h2></div></div>
+            <div className="skill-progress-grid">{learningStats.skillProgress.map(skill => <div className="skill-progress-card" key={skill.id}><div><strong>{skill.name}</strong><span>{skill.completed}/{skill.total}</span></div><div className="academy-progress-track"><span style={{width:`${skill.percent}%`}}/></div><small>{skill.percent}%</small></div>)}</div>
+          </section>
           <div className="profile-achievements">
             <div className={learningStats.lessonCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
             <div className={learningStats.lessonCount >= ACADEMY_TOTAL_LESSONS ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">🎓</span><span><strong>Выпускник</strong><small>Заверши академию</small></span></div>
