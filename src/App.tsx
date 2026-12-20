@@ -120,7 +120,7 @@ function App() {
     let removeListener: (() => void) | undefined
 
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-      if (tab === 'academy' && nestedViewOpen) {
+      if ((tab === 'academy' || (tab === 'workshop' && workshopView === 'lab')) && nestedViewOpen) {
         setAcademyBackRequest(value => value + 1)
       } else if (tab !== 'home') {
         setTab('home')
@@ -139,7 +139,7 @@ function App() {
       active = false
       removeListener?.()
     }
-  }, [tab, nestedViewOpen])
+  }, [tab, workshopView, nestedViewOpen])
 
   const titles: Record<Tab, string> = {
     home: 'Главная',
