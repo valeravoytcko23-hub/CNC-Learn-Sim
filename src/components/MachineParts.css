@@ -110,3 +110,23 @@
 .machine-part-detail-actions>span{color:#8e9da2;font-size:12px}
 @media(max-width:560px){.machine-part-detail-actions{align-items:stretch;flex-direction:column;gap:8px}.machine-part-detail-actions button{justify-content:center;width:100%}}
 @media(prefers-reduced-motion:reduce){.machine-part-detail-actions button{transition:none}}
+
+
+/* Side-by-side educational comparison of related machine components. */
+.machine-part-link-actions{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.machine-part-link-actions>button:last-child{padding:7px 9px;border:1px solid #53636a;border-radius:5px;background:#172329;color:#aebdc2;font-size:10px;font-weight:750}
+.machine-part-link-actions>button:last-child.compare-active{border-color:#b78350;background:#38291d;color:#ffd09b}
+.machine-part-compare{display:grid;gap:11px;margin:14px 0;padding:13px;border:1px solid #9a7148;border-radius:8px;background:linear-gradient(145deg,#28231d,#141e22);box-shadow:inset 0 1px #ffffff0a}
+.machine-part-compare-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.machine-part-compare-heading button{width:34px;height:34px;border:1px solid #5b5144;border-radius:5px;background:#211e19;color:#f2d2ad;font-size:21px;line-height:1}
+.machine-part-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.machine-part-compare-grid article{display:grid;align-content:start;gap:7px;min-width:0;padding:11px;border:1px solid #3c4a50;border-radius:6px;background:#172127}
+.machine-part-compare-grid article.primary{border-color:#916b46;background:#28231d}
+.machine-part-compare-grid article>span{color:#d5a16b;font:800 8px ui-monospace,monospace;letter-spacing:.8px}
+.machine-part-compare-grid article>b{color:#f0f4f5;font-size:12px;line-height:1.35}
+.machine-part-compare-grid article>small{color:#aebdc2;font-size:10px;line-height:1.4}
+.machine-part-compare-grid article>p{margin:0;color:#c0cbce;font-size:10px;line-height:1.55}
+.machine-part-compare-note{margin:0;padding:10px;border-left:2px solid #c18b55;border-radius:0 5px 5px 0;background:#211e19;color:#dfc5a5;font-size:10px;line-height:1.55}
+.machine-part-compare-note b{color:#ffd09b}
+@media(max-width:390px){.machine-part-compare-grid{grid-template-columns:1fr}.machine-part-compare{padding:10px}}
+@media(prefers-reduced-motion:reduce){.machine-part-compare *{scroll-behavior:auto}}
