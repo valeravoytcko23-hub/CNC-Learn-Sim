@@ -304,7 +304,7 @@ export default function LatheTrainer() {
           <button disabled={safeCurrent <= 0} onClick={() => { setPlaying(false); setCurrent(v => Math.max(0, v - 1)) }}>← Шаг</button>
           <button
             className="trainer-next"
-            disabled={!total}
+            disabled={total < 2}
             onClick={() => {
               if (safeCurrent >= total - 1) setCurrent(0)
               setPlaying(value => !value)
