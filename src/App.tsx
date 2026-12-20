@@ -5,10 +5,10 @@ import './App.css'
 const LatheTrainer = lazy(() => import('./components/LatheTrainer'))
 const MillingTrainer = lazy(() => import('./components/MillingTrainer'))
 const WorkshopLab = lazy(() => import('./components/WorkshopLab'))
-import Academy from './components/Academy'
+const Academy = lazy(() => import('./components/Academy'))
 const Reference = lazy(() => import('./components/Reference'))
 const SkillAssessments = lazy(() => import('./components/SkillAssessments'))
-import Practice from './components/Practice'
+const Practice = lazy(() => import('./components/Practice'))
 import { getLearningStats, VALID_LESSON_IDS, VALID_PRACTICE_IDS } from './learning/stats'
 import { getNextLearningStep } from './learning/route'
 
@@ -274,8 +274,10 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
-          <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
+          <Suspense fallback={<div className="trainer-loading" role="status">Загружаем учебную программу…</div>}>
+            <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextStep?.type === 'lesson' ? nextLesson?.id : undefined} focusCheckpointModuleId={nextStep?.type === 'checkpoint' ? nextStep.moduleId : undefined} backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
+            <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
+          </Suspense>
         </section>
       )}
 
