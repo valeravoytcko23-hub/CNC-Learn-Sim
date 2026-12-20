@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   createStudyProject,
+  getStudyCursorPosition,
   parseStudyProjects,
   STUDY_STARTER,
   validateStudyDocument,
@@ -42,4 +43,11 @@ test('reports duplicate project headings and excessive document size', () => {
   const duplicate = validateStudyDocument('PROJECT "One"\nPROJECT "Two"')
   assert.ok(duplicate.some(error => /только один маркер PROJECT/.test(error.message)))
   assert.ok(validateStudyDocument('x'.repeat(12001)).some(error => /12 000/.test(error.message)))
+})
+
+test('calculates editor cursor line and column with clamped positions', () => {
+  assert.deepEqual(getStudyCursorPosition('PROJECT "A"\nPURPOSE "B"', 0), { line: 1, column: 1 })
+  assert.deepEqual(getStudyCursorPosition('PROJECT "A"\nPURPOSE "B"', 12), { line: 2, column: 1 })
+  assert.deepEqual(getStudyCursorPosition('abc\ndef', 99), { line: 2, column: 4 })
+  assert.deepEqual(getStudyCursorPosition('abc', -5), { line: 1, column: 1 })
 })
