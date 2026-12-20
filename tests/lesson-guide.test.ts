@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { LEARNING_ROUTE } from '../src/learning/catalog.ts'
-import { getLessonGuide } from '../src/components/LessonGuide.tsx'
+import { getLessonGuide } from '../src/learning/lessonGuides.ts'
 
 test('every academy route lesson has a complete detailed guide', () => {
   for (const lesson of LEARNING_ROUTE) {
