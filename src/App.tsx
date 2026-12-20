@@ -10,6 +10,7 @@ const Reference = lazy(() => import('./components/Reference'))
 const SkillAssessments = lazy(() => import('./components/SkillAssessments'))
 import Practice, { PRACTICE_TOTAL_TASKS } from './components/Practice'
 import { getLearningStats } from './learning/stats'
+import { getNextLearningStep } from './learning/route'
 
 type Tab = 'home' | 'academy' | 'workshop' | 'reference' | 'profile'
 type Machine = 'lathe' | 'mill'
@@ -69,7 +70,8 @@ function App() {
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
-  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id)) ?? LEARNING_ROUTE.find(item => !completedModules.includes(item.id.slice(0, item.id.lastIndexOf('-')))) ?? null
+  const nextStep = getNextLearningStep(LEARNING_ROUTE, learningStats.completedLessons, completedModules)
+  const nextLesson = nextStep?.item ?? null
   const routeCompleted = learningStats.completedLessons.filter(id => LEARNING_ROUTE.some(item => item.id === id)).length
   const [tab, setTab] = useState<Tab>(() => {
     try {
@@ -204,7 +206,7 @@ function App() {
           <section className="learning-route-card" aria-label="Персональный учебный маршрут">
             <div className="learning-route-top"><span className="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span><span>{routeCompleted}/{LEARNING_ROUTE.length} уроков · {completedModules.length}/10 контрольных</span></div>
             <div className="learning-route-progress"><span style={{ width: `${routeCompleted / LEARNING_ROUTE.length * 100}%` }} /></div>
-            {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>СЛЕДУЮЩИЙ ШАГ · {nextLesson.course}</small><strong>{nextLesson.title}</strong><p>Порядок построен от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Продолжить обучение <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
+            {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>{nextStep?.type === 'checkpoint' ? 'КОНТРОЛЬНЫЙ ЗАЧЁТ · ' : 'СЛЕДУЮЩИЙ УРОК · '}{nextLesson.course}</small><strong>{nextLesson.title}</strong><p>{nextStep?.type === 'checkpoint' ? 'Все уроки модуля завершены. Сдай контрольную проверку, чтобы открыть следующий этап.' : 'Последовательный путь от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.'}</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}{nextStep?.type === 'checkpoint' ? 'Открыть контрольный зачёт' : 'Продолжить обучение'} <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
           </section>
 
           <section className="section-block">
