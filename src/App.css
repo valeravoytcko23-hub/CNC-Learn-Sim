@@ -949,3 +949,7 @@ button:focus-visible{outline:2px solid #ffc27d;outline-offset:2px}
 .skill-progress-card span,.skill-progress-card small{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
 .skill-progress-card small{text-align:right}
 @media(max-width:360px){.skill-progress-grid{grid-template-columns:1fr}}
+
+.skill-progress-meta{display:grid;gap:6px}
+.skill-progress-meta p{margin:0;color:#aab6bb;font-size:10px;line-height:1.5}
+.skill-progress-meta .skill-progress-criteria{color:#d4ad82;text-align:left;line-height:1.45;white-space:normal}
