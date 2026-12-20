@@ -499,7 +499,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-audit-result"><span>ИТОГ МИССИИ</span><strong>{auditAnsweredCount === modelAuditTasks.length ? `${auditScore} из ${modelAuditTasks.length} верно` : `${modelAuditTasks.length - auditAnsweredCount} заданий впереди`}</strong><small>{auditAnsweredCount === modelAuditTasks.length ? auditScore === modelAuditTasks.length ? 'Отлично: все условные подписи проверены.' : 'Миссия завершена. Повтори объяснения и попробуй ещё раз.' : 'После последнего ответа появится итоговая оценка.'}</small></div>
         <div className="lab-recognition-actions"><button type="button" onClick={() => { setAuditIndex(index => (index + 1) % modelAuditTasks.length); setAuditAnswer(null) }} disabled={auditAnswer === null}>{auditIndex === modelAuditTasks.length - 1 ? 'Завершить / сначала' : 'Следующее задание'} →</button><button type="button" className="secondary" onClick={() => { setAuditIndex(0); setAuditAnswer(null); setAuditScore(0); setAuditAnsweredCount(0) }}>Начать заново</button></div>
       </section>
-      <MachineParts active={selectedPart} onSelect={setSelectedPart} />
+      <MachineParts active={selectedPart} onSelect={setSelectedPart} onIsolate={part => { setSelectedPart(part); setIsolateMode(true); setExplodedMode(false); setPanelMode('nodes'); setShowMarkers(true) }} />
       <ToolGuide />
       <div className="lab-tabs" role="group" aria-label="Раздел конструктора">
         <button type="button" className={tab === 'tools' ? 'active' : ''} aria-pressed={tab === 'tools'} onClick={() => setTab('tools')}>Резцы и заготовки</button>
