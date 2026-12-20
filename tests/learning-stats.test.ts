@@ -6,8 +6,8 @@ test('combines lesson and practice XP and overall progress', () => {
   const stats = getLearningStats(['intro-1', 'intro-2'], ['read-01'])
   assert.equal(stats.xp, 35)
   assert.equal(stats.completedItems, 3)
-  assert.equal(stats.totalItems, 28)
-  assert.equal(stats.progressPercent, 11)
+  assert.equal(stats.totalItems, 32)
+  assert.equal(stats.progressPercent, 9)
   assert.equal(stats.level, 'Новичок')
   assert.equal(stats.xpToNextLevel, 15)
 })
@@ -29,7 +29,7 @@ test('calculates level transitions and master cap', () => {
   assert.equal(master.level, 'Мастер')
   assert.equal(master.levelProgress, 100)
   assert.equal(master.xp, 320)
-  assert.equal(master.maxXp, 320)
+  assert.equal(master.maxXp, 380)
 })
 
 test('counts only achievements actually earned', () => {
