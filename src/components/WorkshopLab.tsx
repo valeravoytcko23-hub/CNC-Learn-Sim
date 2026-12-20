@@ -141,10 +141,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide, explodeAmount, internalLayers }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showCutaway, showFineDetail, showCoordinateGuide, explodeAmount, internalLayers }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number; internalLayers: { shaft: boolean; bearings: boolean; transmission: boolean }
+  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showCutaway: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number; internalLayers: { shaft: boolean; bearings: boolean; transmission: boolean }
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -278,7 +278,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
 
       {/* Headstock casting */}
       <group visible={isPartVisible('head')} position={partPosition('head', [0, 0.08, -2.15])} {...pick('head')}>
-        <mesh><boxGeometry args={[1.28, 1.2, 1.45]} /><meshStandardMaterial color={selectedPart === 'head' ? '#ffb35f' : '#59676e'} metalness={0.78} roughness={0.3} transparent={showInternals} opacity={showInternals ? 0.2 : 1} depthWrite={!showInternals} /></mesh>
+        <mesh><boxGeometry args={[1.28, 1.2, 1.45]} /><meshStandardMaterial color={selectedPart === 'head' ? '#ffb35f' : '#59676e'} metalness={0.78} roughness={0.3} transparent={showInternals || showCutaway} opacity={showInternals ? 0.2 : showCutaway ? 0.14 : 1} depthWrite={!showInternals && !showCutaway} /></mesh>
         {showInternals && <group>
           {internalLayers.shaft && <group>
             <mesh position={[0, 0.04, -0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 1.18, 40]} /><meshStandardMaterial color="#b9c5c8" metalness={0.92} roughness={0.2} /></mesh>
@@ -422,6 +422,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [showInternals, setShowInternals] = useState(() => readBoolean('internals', false))
+  const [showCutaway, setShowCutaway] = useState(() => readBoolean('cutaway', false))
   const [internalLayers, setInternalLayers] = useState(() => ({ shaft: readBoolean('internal-shaft', true), bearings: readBoolean('internal-bearings', true), transmission: readBoolean('internal-transmission', true) }))
   const [showFineDetail, setShowFineDetail] = useState(() => readBoolean('fine-detail', true))
   const [showCoordinateGuide, setShowCoordinateGuide] = useState(() => readBoolean('coordinate-guide', false))
@@ -492,7 +493,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={graphicsProfile.dpr} shadows={graphicsProfile.shadows} frameloop="demand" fallback={<div className="lab-canvas-fallback" role="status"><strong>3D-графика недоступна</strong><span>Проверь поддержку WebGL и настройки графики устройства. Остальные учебные разделы доступны.</span></div>}>
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showCutaway={showCutaway} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
@@ -501,6 +502,13 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
+      <section className="lab-inspection-studio" aria-labelledby="lab-inspection-title">
+        <div className="lab-inspection-heading"><div><span className="eyebrow">ИНТЕРАКТИВНЫЙ РАЗБОР · 01</span><h3 id="lab-inspection-title">Изучение выбранного узла</h3></div><span className="lab-inspection-index">{String(assemblyStep + 1).padStart(2, '0')} / 10</span></div>
+        <div className="lab-inspection-progress"><span style={{ width: `${((assemblyStep + 1) / assemblySteps.length) * 100}%` }} /></div>
+        <div className="lab-inspection-content"><div className="lab-inspection-copy"><span className="lab-inspection-kicker">ТЕКУЩИЙ КОМПОНЕНТ</span><strong>{machinePartLabels[selectedPart]}</strong><p>{machinePartStudy[selectedPart].purpose}</p><small>{machinePartStudy[selectedPart].lookFor}</small></div><div className="lab-inspection-actions"><button type="button" className={isolateMode ? 'active' : ''} onClick={() => { setIsolateMode(value => !value); setExplodedMode(false); setShowMarkers(true) }}>{isolateMode ? 'Вернуть все узлы' : 'Выделить узел'}</button><button type="button" className={showCutaway ? 'active' : ''} onClick={() => { const next = !showCutaway; setShowCutaway(next); remember('cutaway', String(next)); if (next) { setShowInternals(true); remember('internals', 'true'); setSelectedPart('head') } }}>{showCutaway ? 'Закрыть разрез' : 'Показать разрез'}</button></div></div>
+        <div className="lab-inspection-related"><span>СВЯЗАННЫЕ КОМПОНЕНТЫ</span>{machinePartRelations[selectedPart].map(id => <button key={id} type="button" onClick={() => { setSelectedPart(id); setIsolateMode(false); setExplodedMode(false) }}>{machinePartLabels[id]} <b>↗</b></button>)}</div>
+        {showCutaway && <p className="lab-inspection-note" role="status">Показан условный полупрозрачный корпус шпиндельной бабки и внутренние учебные слои. Геометрия схематична и не является сборочным чертежом.</p>}
+      </section>
       <section className="lab-control-console" aria-labelledby="lab-console-title">
         <div className="lab-console-head"><div><span className="eyebrow">ВИРТУАЛЬНЫЙ ПУЛЬТ · ТОЛЬКО ОБУЧЕНИЕ</span><h3 id="lab-console-title">Панель состояния лаборатории</h3></div><span className="lab-console-chip">SIM / 01</span></div>
         <div className="lab-console-screen" aria-live="polite">
