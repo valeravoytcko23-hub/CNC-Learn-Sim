@@ -12,7 +12,7 @@ type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
 type Stock = 'steel' | 'aluminium' | 'stainless' | 'brass' | 'plastic'
 type MachineSize = 'compact' | 'standard' | 'large'
-type MachineView = 'iso' | 'front' | 'top'
+type MachineView = 'iso' | 'front' | 'top' | 'side' | 'rear'
 type MachinePartId = 'bed' | 'head' | 'chuck' | 'jaws' | 'stock' | 'carriage' | 'tool' | 'tail' | 'guard' | 'control'
 const machinePartLabels: Record<MachinePartId, string> = { bed: 'Станина', head: 'Шпиндельная бабка', chuck: 'Патрон', jaws: 'Кулачки', stock: 'Заготовка', carriage: 'Суппорт', tool: 'Инструментальный узел', tail: 'Задняя бабка', guard: 'Защитное ограждение', control: 'Пульт управления' }
 const machinePartStudy: Record<MachinePartId, { purpose: string; lookFor: string }> = {
@@ -427,6 +427,8 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <button type="button" className={view === 'iso' ? 'active' : ''} aria-pressed={view === 'iso'} onClick={() => setView('iso')}>3D</button>
         <button type="button" className={view === 'front' ? 'active' : ''} aria-pressed={view === 'front'} onClick={() => setView('front')}>Спереди</button>
         <button type="button" className={view === 'top' ? 'active' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Сверху</button>
+        <button type="button" className={view === 'side' ? 'active' : ''} aria-pressed={view === 'side'} onClick={() => setView('side')}>Сбоку</button>
+        <button type="button" className={view === 'rear' ? 'active' : ''} aria-pressed={view === 'rear'} onClick={() => setView('rear')}>Сзади</button>
         <button type="button" className={showMarkers ? 'active' : ''} aria-pressed={showMarkers} onClick={() => setShowMarkers(value => { remember('markers', String(!value)); return !value })}>{showMarkers ? 'Скрыть метки' : 'Показать метки'}</button>
         <button type="button" className={isolateMode ? 'active' : ''} aria-pressed={isolateMode} onClick={() => setIsolateMode(value => !value)}>{isolateMode ? 'Вся модель' : 'Изучать узел'}</button>
         <button type="button" className={explodedMode ? 'active' : ''} aria-pressed={explodedMode} onClick={() => { setExplodedMode(value => !value); setIsolateMode(false) }}>{explodedMode ? 'Собрать модель' : 'Разнести узлы'}</button>
@@ -443,14 +445,14 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <span className="lab-hud-live"><i /> 3D · УЧЕБНАЯ СЦЕНА</span>
           <span className="lab-hud-mode">{isolateMode ? 'ИЗУЧЕНИЕ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ СХЕМА' : 'ОБЩИЙ ОБЗОР'}</span>
         </div>
-        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
+        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
           <strong>{machinePartLabels[selectedPart]}</strong>
-          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : 'СВЕРХУ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
+          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : view === 'top' ? 'СВЕРХУ' : view === 'side' ? 'СБОКУ' : 'СЗАДИ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
         </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
