@@ -59,7 +59,11 @@ const machinePartRelations: Record<MachinePartId, MachinePartId[]> = {
   jaws: ['chuck', 'stock'], stock: ['chuck', 'jaws', 'tool', 'guard'], carriage: ['bed', 'tool', 'control'],
   tool: ['carriage', 'stock', 'control'], tail: ['bed', 'head', 'stock'], guard: ['stock', 'control'], control: ['head', 'carriage', 'guard'],
 }
-const explodedPartOffsets: Record<MachinePartId, number> = { bed: 0, head: 0.72, chuck: 1.05, jaws: 1.34, stock: 1.18, carriage: 0.72, tool: 1.08, tail: 0.82, guard: 1.48, control: 0.9 }
+const explodedPartOffsets: Record<MachinePartId, [number, number, number]> = {
+  bed: [0, -0.22, 0], head: [0, 0.08, -0.72], chuck: [0, 0.08, -0.92], jaws: [0, 0.42, -1.18],
+  stock: [0, 0.48, 0.82], carriage: [0.78, 0.3, 0.34], tool: [1.05, 0.72, 0.28],
+  tail: [0, 0.52, 0.92], guard: [0, 1.02, 0.72], control: [1.08, 0.48, -0.35],
+}
 
 function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, exploded = false, explodeAmount = 1): [number, number, number] {
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
@@ -78,7 +82,8 @@ function getFocusTarget(part: MachinePartId, kind: ToolKind, size: MachineSize, 
     control: [2.9, 0.25, -0.35],
   }
   const target = targets[part]
-  return [target[0], target[1] + (exploded ? explodedPartOffsets[part] * explodeAmount : 0), target[2]]
+  const offset = exploded ? explodedPartOffsets[part] : [0, 0, 0]
+  return [target[0] + offset[0] * explodeAmount, target[1] + offset[1] * explodeAmount, target[2] + offset[2] * explodeAmount]
 }
 
 
@@ -170,7 +175,10 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
   const toolX = kind === 'boring' ? -radius * 0.45 : radius + 0.42
   const pick = (part: MachinePartId) => ({ onClick: (event: { stopPropagation: () => void }) => { event.stopPropagation(); onSelectPart(part) } })
   const isPartVisible = (part: MachinePartId) => !isolateMode || selectedPart === part || machinePartRelations[selectedPart].includes(part)
-  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => [position[0], position[1] + (explodedMode ? explodedPartOffsets[part] * explodeAmount : 0), position[2]]
+  const partPosition = (part: MachinePartId, position: [number, number, number]): [number, number, number] => {
+    const offset = explodedMode ? explodedPartOffsets[part] : [0, 0, 0]
+    return [position[0] + offset[0] * explodeAmount, position[1] + offset[1] * explodeAmount, position[2] + offset[2] * explodeAmount]
+  }
   const material = (part: MachinePartId, color: string, metalness = 0.55, roughness = 0.38) => (
     <meshStandardMaterial color={selectedPart === part ? '#ffb35f' : color}
       emissive={selectedPart === part ? '#9a4d16' : '#000000'}
@@ -308,7 +316,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       </group>
       {Array.from({ length: jaws }).map((_, i) => {
         const angle = (i / jaws) * Math.PI * 2
-        return <group key={i} visible={isPartVisible('jaws')} position={[Math.cos(angle) * radius * 0.78, 0.08 + Math.sin(angle) * radius * 0.78 + (explodedMode ? explodedPartOffsets.jaws : 0), -1.18]} rotation={[0, 0, angle]} {...pick('jaws')}>
+        return <group key={i} visible={isPartVisible('jaws')} position={[Math.cos(angle) * radius * 0.78 + (explodedMode ? explodedPartOffsets.jaws[0] * explodeAmount : 0), 0.08 + Math.sin(angle) * radius * 0.78 + (explodedMode ? explodedPartOffsets.jaws[1] * explodeAmount : 0), -1.18 + (explodedMode ? explodedPartOffsets.jaws[2] * explodeAmount : 0)]} rotation={[0, 0, angle]} {...pick('jaws')}>
           <mesh><boxGeometry args={[0.17, 0.23, 0.48]} />{material('jaws', '#aeb9bc', 0.9, 0.25)}</mesh>
           <mesh position={[0, 0, -0.19]}><boxGeometry args={[0.13, 0.16, 0.14]} /><meshStandardMaterial color="#56636a" metalness={0.8} /></mesh>
         </group>
@@ -524,7 +532,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-assembly-current"><b>{machinePartLabels[assemblySteps[assemblyStep]]}</b><span>{machinePartStudy[assemblySteps[assemblyStep]].purpose}</span><span className="lab-assembly-look">{machinePartStudy[assemblySteps[assemblyStep]].lookFor}</span><small>Связанные узлы: {machinePartRelations[assemblySteps[assemblyStep]].map(id => machinePartLabels[id]).join(' · ')}</small><label className="lab-assembly-complete"><input type="checkbox" checked={studiedAssembly.includes(assemblySteps[assemblyStep])} onChange={() => markAssemblyStudied(assemblySteps[assemblyStep])} /><span>Я изучил этот узел</span></label></div>
         <div className="lab-assembly-actions"><button type="button" disabled={assemblyStep === 0} onClick={() => { const next = Math.max(0, assemblyStep - 1); setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>Назад</button><button type="button" onClick={() => { const next = (assemblyStep + 1) % assemblySteps.length; setSelectedPart(assemblySteps[next]); setExplodedMode(true); setIsolateMode(false) }}>{assemblyStep === assemblySteps.length - 1 ? 'Начать заново' : 'Следующий узел'}</button></div>
       </div>
-      <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены по вертикали для изучения их взаимного расположения. Это не монтажная схема и не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
+      <div className="lab-selected-part"><span className="eyebrow">{isolateMode ? 'РЕЖИМ ИЗУЧЕНИЯ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ УЧЕБНАЯ СХЕМА' : 'ВЫБРАНО НА 3D-МОДЕЛИ'}</span><strong>{machinePartLabels[selectedPart]}</strong><span>{isolateMode ? `Показан выбранный компонент и связанные с ним элементы: ${machinePartRelations[selectedPart].map(id => machinePartLabels[id]).join(' · ')}. Остальные части временно скрыты.` : explodedMode ? 'Компоненты условно разнесены в пространстве по разным направлениям, чтобы показать их взаимное расположение. Это визуальная учебная схема, не инструкция по сборке.' : 'Выбор узла центрирует обзор на его участке модели. Масштаб регулируется отдельно кнопками «+» и «−»; перетащи модель, чтобы осмотреть её с другого ракурса.'}</span></div>
       {showCoordinateGuide && <div className="lab-coordinate-legend"><span className="eyebrow">СИСТЕМА КООРДИНАТ · УЧЕБНАЯ СХЕМА</span><div><b className="axis-x-text">X</b><span>Радиальное направление — условно от оси заготовки к её наружной поверхности.</span></div><div><b className="axis-z-text">Z</b><span>Осевая ориентация — вдоль центральной оси заготовки.</span></div><small>Показана только ориентация осей в этой модели. Начало координат и направления в реальном задании определяются принятой системой отсчёта и документацией.</small></div>}
       <section className="lab-recognition-quiz" aria-labelledby="lab-recognition-title">
         <div className="lab-recognition-head"><div><span className="eyebrow">ТРЕНИРОВКА ПАМЯТИ</span><h3 id="lab-recognition-title">Узнай узел по назначению</h3></div><span className="lab-recognition-score">Верно: {quizScore} / {quizAnsweredCount}</span></div>
