@@ -76,3 +76,11 @@ export function validateStudyDocument(source: string) {
   if (endCount > 1) errors.push({ line: lines.length, message: 'Оставь один завершающий маркер END_NOTE.' })
   return errors
 }
+
+export function getStudyCursorPosition(source: string, rawPosition: number) {
+  const position = Math.max(0, Math.min(source.length, Number.isFinite(rawPosition) ? rawPosition : 0))
+  const before = source.slice(0, position)
+  const lineBreaks = before.match(/\n/g)?.length ?? 0
+  const lastBreak = before.lastIndexOf('\n')
+  return { line: lineBreaks + 1, column: position - lastBreak }
+}
