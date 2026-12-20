@@ -56,6 +56,11 @@ function App() {
   })
   useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-practice', JSON.stringify(completedPractice)) } catch { /* Storage may be unavailable. */ } }, [completedPractice])
   const completePractice = (id: string) => setCompletedPractice(items => items.includes(id) ? items : [...items, id])
+  const [completedModules, setCompletedModules] = useState<string[]>(() => {
+    try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-modules') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
+  })
+  useEffect(() => { try { localStorage.setItem('cnc-learn-sim:completed-modules', JSON.stringify(completedModules)) } catch { /* Storage may be unavailable. */ } }, [completedModules])
+  const completeModule = (id: string) => setCompletedModules(items => items.includes(id) ? items : [...items, id])
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem('cnc-learn-sim:completed-lessons') ?? '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [] } catch { return [] }
   })
@@ -63,7 +68,7 @@ function App() {
   const completeLesson = (id: string) => setCompletedLessons(items => items.includes(id) ? items : [...items, id])
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
-  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id)) ?? null
+  const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id) || !completedModules.includes(item.id.slice(0, item.id.lastIndexOf('-')))) ?? null
   const routeCompleted = LEARNING_ROUTE.length - (nextLesson ? LEARNING_ROUTE.findIndex(item => item.id === nextLesson.id) : LEARNING_ROUTE.length)
   const [tab, setTab] = useState<Tab>(() => {
     try {
@@ -196,7 +201,7 @@ function App() {
           </section>
 
           <section className="learning-route-card" aria-label="Персональный учебный маршрут">
-            <div className="learning-route-top"><span className="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span><span>{routeCompleted}/{LEARNING_ROUTE.length} уроков</span></div>
+            <div className="learning-route-top"><span className="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span><span>{routeCompleted}/{LEARNING_ROUTE.length} уроков · {completedModules.length}/10 контрольных</span></div>
             <div className="learning-route-progress"><span style={{ width: `${routeCompleted / LEARNING_ROUTE.length * 100}%` }} /></div>
             {nextLesson ? <><div className="learning-route-next"><span className="learning-route-icon">{nextLesson.icon}</span><div><small>СЛЕДУЮЩИЙ ШАГ · {nextLesson.course}</small><strong>{nextLesson.title}</strong><p>Порядок построен от базовой роли оператора-наладчика к токарной обработке и следующим дисциплинам.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Продолжить обучение <span>→</span></button></> : <><div className="learning-route-next"><span className="learning-route-icon">🏆</span><div><small>ОСНОВНОЙ МАРШРУТ ПРОЙДЕН</small><strong>Базовая программа завершена</strong><p>Можно повторить уроки и продолжить учебную практику.</p></div></div><button className="learning-route-button" onClick={() => setTab('academy')}>Открыть академию <span>→</span></button></>}
           </section>
@@ -254,7 +259,7 @@ function App() {
 
       {tab === 'academy' && (
         <section className="section-block page-content">
-          <Academy completed={learningStats.completedLessons} onComplete={completeLesson} focusLessonId={nextLesson?.id} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
+          <Academy completed={learningStats.completedLessons} completedModules={completedModules} onCompleteModule={completeModule} onComplete={completeLesson} focusLessonId={nextLesson?.id} onOpenTrainer={(nextMachine) => { setMachine(nextMachine); setWorkshopView('trainer'); setTab('workshop') }} />
           <Practice completed={learningStats.completedPractice} onComplete={completePractice} />
         </section>
       )}
