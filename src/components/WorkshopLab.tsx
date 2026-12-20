@@ -7,6 +7,7 @@ import './WorkshopLab.css'
 import MachineParts from './MachineParts'
 import ToolGuide from './ToolGuide'
 import { getLabPanelStatus } from '../learning/labPanel'
+import { getGraphicsProfile, type GraphicsQuality } from '../learning/graphicsQuality'
 
 type InsertShape = 'triangle' | 'square' | 'diamond80' | 'diamond55' | 'round'
 type ToolKind = 'turning' | 'boring' | 'grooving' | 'threading'
@@ -398,6 +399,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [tab, setTab] = useState<'tools' | 'machine'>('tools')
   const [selectedPart, setSelectedPart] = useState<MachinePartId>(() => readChoice('part', ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control'] as const, 'bed'))
   const [view, setView] = useState<MachineView>('iso')
+  const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>(() => readChoice('graphics-quality', ['performance', 'balanced', 'detail'] as const, 'balanced'))
   const [cameraZoom, setCameraZoom] = useState(1)
   const [explodeAmount, setExplodeAmount] = useState(1)
   const [isolateMode, setIsolateMode] = useState(false)
@@ -450,6 +452,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
 
   const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size, explodedMode, explodeAmount), [selectedPart, kind, size, explodedMode, explodeAmount])
   const panelStatus = getLabPanelStatus({ guardClosed, workLight, selectedPart: machinePartLabels[selectedPart] })
+  const graphicsProfile = useMemo(() => getGraphicsProfile(graphicsQuality), [graphicsQuality])
   const workLightIntensity = workLight ? lightLevel / 100 * 2.4 : 0
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
@@ -479,6 +482,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <button type="button" onClick={() => setCameraZoom(value => Math.min(1.36, Math.round((value + 0.12) * 100) / 100))} aria-label="Приблизить модель">+</button>
           <button type="button" onClick={() => { setCameraZoom(1); setView('iso'); setSelectedPart('bed'); setIsolateMode(false); setExplodedMode(false) }}>Общий вид</button>
         </div>
+        <label className="lab-quality-control"><span>КАЧЕСТВО 3D</span><select aria-label="Качество 3D-графики" value={graphicsQuality} onChange={event => { const value = event.target.value as GraphicsQuality; setGraphicsQuality(value); remember('graphics-quality', value) }}><option value="performance">Экономный</option><option value="balanced">Сбалансированный</option><option value="detail">Детальный</option></select><small>{graphicsProfile.description}</small></label>
       </div>
       <div className={expanded ? "lab-viewport expanded" : "lab-viewport"}>
         <button type="button" className="lab-expand" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Свернуть" : "На весь экран"}</button>
@@ -486,14 +490,14 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
           <span className="lab-hud-live"><i /> 3D · УЧЕБНАЯ СЦЕНА</span>
           <span className="lab-hud-mode">{isolateMode ? 'ИЗУЧЕНИЕ УЗЛА' : explodedMode ? 'РАЗНЕСЁННАЯ СХЕМА' : 'ОБЩИЙ ОБЗОР'}</span>
         </div>
-        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} shadows frameloop="demand" fallback={<div className="lab-canvas-fallback" role="status"><strong>3D-графика недоступна</strong><span>Проверь поддержку WebGL и настройки графики устройства. Остальные учебные разделы доступны.</span></div>}>
+        <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={graphicsProfile.dpr} shadows={graphicsProfile.shadows} frameloop="demand" fallback={<div className="lab-canvas-fallback" role="status"><strong>3D-графика недоступна</strong><span>Проверь поддержку WebGL и настройки графики устройства. Остальные учебные разделы доступны.</span></div>}>
           <CameraZoom zoom={cameraZoom} />
           <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
           <strong>{machinePartLabels[selectedPart]}</strong>
-          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : view === 'top' ? 'СВЕРХУ' : view === 'side' ? 'СБОКУ' : 'СЗАДИ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}%</small>
+          <small>РАКУРС: {view === 'iso' ? '3D' : view === 'front' ? 'СПЕРЕДИ' : view === 'top' ? 'СВЕРХУ' : view === 'side' ? 'СБОКУ' : 'СЗАДИ'} <b>·</b> МАСШТАБ: {Math.round(cameraZoom * 100)}% <b>·</b> ГРАФИКА: {graphicsProfile.label.toUpperCase()}</small>
         </div>
         <span className="lab-viewport-note">{isolateMode ? 'Режим изучения: показан выбранный узел и его связи' : 'Коснись узла для подсветки · Вращай модель пальцем'}</span>
       </div>
