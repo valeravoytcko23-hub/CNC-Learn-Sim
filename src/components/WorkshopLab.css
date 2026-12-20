@@ -167,3 +167,9 @@
 .lab-audit-result{display:grid;gap:5px;padding:12px;border:1px solid #3d514c;border-radius:11px;background:#172722}
 .lab-audit-result strong{color:#c5e9d7;font-size:14px}
 @media(max-width:390px){.lab-audit-claim{padding:11px}.lab-audit-claim strong{font-size:12px}}
+
+
+/* Explicit selection feedback and keyboard focus for every configurator control. */
+.lab-tabs button:focus-visible,.lab-choice-grid button:focus-visible,.insert-grid button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}
+.lab-choice-grid button,.insert-grid button{min-height:76px;touch-action:manipulation}
+@media(max-width:380px){.insert-grid button{min-height:68px}}

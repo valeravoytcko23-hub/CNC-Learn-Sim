@@ -437,15 +437,15 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
       </section>
       <MachineParts active={selectedPart} onSelect={setSelectedPart} />
       <ToolGuide />
-      <div className="lab-tabs" role="tablist" aria-label="Раздел конструктора">
-        <button className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')}>Резцы и заготовки</button>
-        <button className={tab === 'machine' ? 'active' : ''} onClick={() => setTab('machine')}>Модель станка</button>
+      <div className="lab-tabs" role="group" aria-label="Раздел конструктора">
+        <button type="button" className={tab === 'tools' ? 'active' : ''} aria-pressed={tab === 'tools'} onClick={() => setTab('tools')}>Резцы и заготовки</button>
+        <button type="button" className={tab === 'machine' ? 'active' : ''} aria-pressed={tab === 'machine'} onClick={() => setTab('machine')}>Модель станка</button>
       </div>
       {tab === 'tools' ? <>
         <div className="lab-section">
           <h3>1. Выбери тип инструмента</h3>
           <div className="lab-choice-grid">
-            {(Object.keys(toolInfo) as ToolKind[]).map(id => <button key={id} className={kind === id ? 'selected' : ''} onClick={() => { setKind(id); remember('kind', id) }}>
+            {(Object.keys(toolInfo) as ToolKind[]).map(id => <button type="button" key={id} className={kind === id ? 'selected' : ''} aria-pressed={kind === id} onClick={() => { setKind(id); remember('kind', id) }}>
               <strong>{toolInfo[id].name}</strong><small>{toolInfo[id].holder}</small>
             </button>)}
           </div>
@@ -454,7 +454,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-section">
           <h3>2. Выбери форму сменной пластины</h3>
           <div className="insert-grid">
-            {(Object.keys(insertInfo) as InsertShape[]).map(id => <button key={id} className={shape === id ? 'selected' : ''} onClick={() => { setShape(id); remember('shape', id) }}>
+            {(Object.keys(insertInfo) as InsertShape[]).map(id => <button type="button" key={id} className={shape === id ? 'selected' : ''} aria-pressed={shape === id} onClick={() => { setShape(id); remember('shape', id) }}>
               <span className={`insert-symbol ${id}`}></span><strong>{insertInfo[id].name}</strong><small>{insertInfo[id].code}</small>
             </button>)}
           </div>
@@ -464,7 +464,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         <div className="lab-section">
           <h3>3. Выбери материал заготовки</h3>
           <div className="lab-choice-grid">
-            {(Object.keys(stockInfo) as Stock[]).map(id => <button key={id} className={stock === id ? 'selected' : ''} onClick={() => { setStock(id); remember('stock', id) }}>
+            {(Object.keys(stockInfo) as Stock[]).map(id => <button type="button" key={id} className={stock === id ? 'selected' : ''} aria-pressed={stock === id} onClick={() => { setStock(id); remember('stock', id) }}>
               <strong>{stockInfo[id].name}</strong><small>{stockInfo[id].note}</small>
             </button>)}
           </div>
