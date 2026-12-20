@@ -115,9 +115,9 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
    {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
    <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer!==lesson.correct){resetAnswer();return}if(!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{resetAnswer();resetCheckpoint()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
   </div>
-  {(courseIndex===1||courseIndex===4||courseIndex===5)&&<div className="academy-practice-link">
-   <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===5?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
-   <button className="academy-primary" onClick={()=>onOpenTrainer(courseIndex===5?'mill':'lathe')}>Открыть тренажёр →</button>
+  {(courseIndex===1||courseIndex===9)&&<div className="academy-practice-link">
+   <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===9?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
+   <button className="academy-primary" onClick={()=>onOpenTrainer(courseIndex===9?'mill':'lathe')}>Открыть тренажёр →</button>
   </div>}
   <div className="academy-lesson-footer"><span>Урок {lessonIndex+1} из {course.lessons.length}</span><span>{done.has(lesson.id)?'Урок пройден':'Прогресс сохраняется на устройстве'}</span></div>
  </div>
