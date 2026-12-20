@@ -122,6 +122,8 @@ const stockInfo: Record<Stock, { name: string; color: string; note: string }> = 
 function CameraZoom({ zoom }: { zoom: number }) {
   const { camera, invalidate } = useThree()
   useEffect(() => {
+    // Three.js cameras are intentionally mutable; projection must be refreshed after changing zoom.
+    // oxlint-disable-next-line react-hooks/immutability
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     invalidate()
@@ -329,7 +331,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
 }
 
 export default function WorkshopLab({ backRequest, onInternalNavigationChange }: { backRequest?: number; onInternalNavigationChange?: (isOpen: boolean) => void }) {
-  const lastHandledBackRequest = useRef(backRequest ?? 0)
+  const [previousBackRequest, setPreviousBackRequest] = useState(backRequest ?? 0)
   const [shape, setShape] = useState<InsertShape>(() => readChoice('shape', ['triangle', 'square', 'diamond80', 'diamond55', 'round'], 'triangle'))
   const [kind, setKind] = useState<ToolKind>(() => readChoice('kind', ['turning', 'boring', 'grooving', 'threading'], 'turning'))
   const [stock, setStock] = useState<Stock>(() => readChoice('stock', ['steel', 'aluminium', 'stainless', 'brass', 'plastic'], 'steel'))
@@ -346,6 +348,10 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const assemblySteps: MachinePartId[] = ['bed', 'head', 'chuck', 'jaws', 'stock', 'carriage', 'tool', 'tail', 'guard', 'control']
   const [assemblyStep, setAssemblyStep] = useState(0)
   const [expanded, setExpanded] = useState(false)
+  if ((backRequest ?? 0) !== previousBackRequest) {
+    setPreviousBackRequest(backRequest ?? 0)
+    if (expanded) setExpanded(false)
+  }
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [quizIndex, setQuizIndex] = useState(0)
   const [quizAnswer, setQuizAnswer] = useState<MachinePartId | null>(null)
@@ -363,13 +369,6 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size), [selectedPart, kind, size])
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
-  useEffect(() => {
-    const request = backRequest ?? 0
-    if (request === lastHandledBackRequest.current) return
-    lastHandledBackRequest.current = request
-    if (expanded) setExpanded(false)
-  }, [backRequest, expanded])
-
   useEffect(() => { remember('part', selectedPart) }, [selectedPart])
 
   return (
