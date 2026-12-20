@@ -147,7 +147,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
     controls.update()
     previousFocus.current = focusTarget
     invalidate()
-  }, [camera, focusTarget[0], focusTarget[1], focusTarget[2], invalidate])
+  }, [camera, focusTarget, invalidate])
   const dimensions = size === 'compact' ? [5.8, 1.25, 1.7] : size === 'large' ? [8.4, 1.8, 2.3] : [7, 1.5, 2]
   const length = size === 'compact' ? 3.2 : size === 'large' ? 4.9 : 4
   const radius = size === 'compact' ? 0.48 : size === 'large' ? 0.7 : 0.58
@@ -360,7 +360,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [auditScore, setAuditScore] = useState(0)
   const [auditAnsweredCount, setAuditAnsweredCount] = useState(0)
 
-  const selectedTarget = getFocusTarget(selectedPart, kind, size)
+  const selectedTarget = useMemo(() => getFocusTarget(selectedPart, kind, size), [selectedPart, kind, size])
   const remember = (key: string, value: string) => { try { localStorage.setItem(`cnc-lab:${key}`, value) } catch { /* Optional local persistence. */ } }
   useEffect(() => { onInternalNavigationChange?.(expanded) }, [expanded, onInternalNavigationChange])
   useEffect(() => {
