@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './StudyWorkspace.css'
 import {
   createStudyProject,
+  getStudyCursorPosition,
   parseStudyProjects,
   STUDY_MARKERS,
   STUDY_STORAGE_KEY,
@@ -33,10 +34,44 @@ export default function StudyWorkspace() {
   const [activeId, setActiveId] = useState(() => loadProjects()[0]?.id ?? 'starter')
   const [storageStatus, setStorageStatus] = useState<'saved' | 'pending' | 'unavailable'>('saved')
   const [showHelp, setShowHelp] = useState(true)
+  const editorRef = useRef<HTMLTextAreaElement>(null)
+  const [cursor, setCursor] = useState({ line: 1, column: 1 })
   const [selectedMarker, setSelectedMarker] = useState<string>(STUDY_MARKERS[0])
   const active = projects.find(project => project.id === activeId) ?? projects[0]
   const errors = useMemo(() => validateStudyDocument(active?.source ?? STUDY_STARTER), [active?.source])
-  const lines = (active?.source ?? STUDY_STARTER).split('\n')
+  const source = active?.source ?? STUDY_STARTER
+  const lines = source.split('\n')
+  function syncCursor(position = editorRef.current?.selectionStart ?? 0) {
+    setCursor(getStudyCursorPosition(source, position))
+  }
+  function focusLine(line: number) {
+    const editor = editorRef.current
+    if (!editor) return
+    const position = lines.slice(0, Math.max(0, line - 1)).reduce((total, item) => total + item.length + 1, 0)
+    editor.focus()
+    editor.setSelectionRange(position, position)
+    setCursor(getStudyCursorPosition(source, position))
+  }
+  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault()
+      saveNow()
+      return
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      const editor = event.currentTarget
+      const start = editor.selectionStart
+      const end = editor.selectionEnd
+      const next = source.slice(0, start) + '  ' + source.slice(end)
+      updateActive({ source: next })
+      requestAnimationFrame(() => {
+        editor.focus()
+        editor.setSelectionRange(start + 2, start + 2)
+        setCursor(getStudyCursorPosition(next, start + 2))
+      })
+    }
+  }
   useEffect(() => {
     if (storageStatus !== 'pending') return
     const timeout = window.setTimeout(() => {
@@ -97,15 +132,15 @@ export default function StudyWorkspace() {
       <button type="button" className="study-danger" onClick={deleteProject} disabled={projects.length <= 1}>Удалить</button>
     </div>
     <div className="study-name-row"><label htmlFor="study-project-name">Название проекта</label><input id="study-project-name" value={active?.name ?? ''} maxLength={48} onChange={event => updateActive({ name: event.target.value })} /></div>
-    <div className="study-editor-head"><strong>Учебный документ</strong><span>{lines.length} строк · {(active?.source ?? '').length}/12 000 символов</span></div>
+    <div className="study-editor-head"><strong>Учебный документ</strong><span>{lines.length} строк · {source.length}/12 000 символов · строка {cursor.line}, столбец {cursor.column}</span></div>
     <div className="study-editor">
       <div className="study-line-numbers" aria-hidden="true">{lines.map((_, index) => <span key={index}>{index + 1}</span>)}</div>
-      <textarea aria-label="Текст учебного документа" spellCheck={false} maxLength={12000} value={active?.source ?? ''} onChange={event => updateActive({ source: event.target.value })} />
+      <textarea ref={editorRef} aria-label="Текст учебного документа" spellCheck={false} maxLength={12000} value={source} onChange={event => { updateActive({ source: event.target.value }); setCursor(getStudyCursorPosition(event.target.value, event.target.selectionStart)) }} onClick={() => syncCursor()} onKeyUp={() => syncCursor()} onSelect={() => syncCursor()} onKeyDown={handleEditorKeyDown} />
     </div>
     <div className="study-actions"><button type="button" onClick={saveNow}>Сохранить сейчас</button><span className={storageStatus === 'saved' ? 'study-saved' : 'study-unsaved'}>{storageStatus === 'saved' ? 'Автосохранение включено' : storageStatus === 'pending' ? 'Сохранение…' : 'Хранилище недоступно'}</span><small>{active ? `Изменён: ${new Date(active.updatedAt).toLocaleString('ru-RU')}` : ''}</small></div>
     <div className="study-insert-row"><label htmlFor="study-marker-select">Добавить учебный раздел</label><div><select id="study-marker-select" value={selectedMarker} onChange={event => setSelectedMarker(event.target.value)}>{STUDY_MARKERS.map(marker => <option key={marker} value={marker}>{marker}</option>)}</select><button type="button" onClick={appendMarker}>＋ Вставить</button></div></div>
     <section className="study-diagnostics"><div><strong>Проверка структуры</strong><span className={errors.length ? 'study-error-count' : 'study-ok-count'}>{errors.length ? `${errors.length} замеч.` : 'Формат корректен'}</span></div>
-      {errors.length ? <ul>{errors.map((error, index) => <li key={`${error.line}-${index}`}><b>Строка {error.line}</b>{error.message}</li>)}</ul> : <p>Учебный документ соответствует ограниченному формату. Проверяется только структура текста, не программа для станка.</p>}
+      {errors.length ? <ul>{errors.map((error, index) => <li key={`${error.line}-${index}`}><button type="button" onClick={() => focusLine(error.line)}><b>Строка {error.line}</b><span>{error.message}</span><small>Перейти к строке →</small></button></li>)}</ul> : <p>Учебный документ соответствует ограниченному формату. Проверяется только структура текста, не программа для станка.</p>}
     </section>
     <div className="study-help-toggle"><strong>Словарь учебных маркеров</strong><button type="button" onClick={() => setShowHelp(value => !value)}>{showHelp ? 'Свернуть' : 'Показать'}</button></div>
     {showHelp && <div className="study-marker-grid">{Object.entries(descriptions).map(([token, description]) => <article key={token}><code>{token}</code><p>{description}</p></article>)}</div>}
