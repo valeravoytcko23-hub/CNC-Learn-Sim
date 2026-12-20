@@ -167,14 +167,15 @@ export default function MillingTrainer() {
 
 
   useEffect(() => {
-    const pauseWhenInactive = () => {
+    const pauseWhenHidden = () => {
       if (document.visibilityState === 'hidden') setPlaying(false)
     }
-    document.addEventListener('visibilitychange', pauseWhenInactive)
-    window.addEventListener('pagehide', pauseWhenInactive)
+    const pauseOnPageHide = () => setPlaying(false)
+    document.addEventListener('visibilitychange', pauseWhenHidden)
+    window.addEventListener('pagehide', pauseOnPageHide)
     return () => {
-      document.removeEventListener('visibilitychange', pauseWhenInactive)
-      window.removeEventListener('pagehide', pauseWhenInactive)
+      document.removeEventListener('visibilitychange', pauseWhenHidden)
+      window.removeEventListener('pagehide', pauseOnPageHide)
     }
   }, [])
 
