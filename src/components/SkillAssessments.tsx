@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-type Skill = { id: string; name: string; percent: number; status: string }
+type Skill = { id: string; name: string; percent: number; status: string; completed: number; total: number }
 type Question = { question: string; options: string[]; correct: number; why: string }
 const assessments: Record<string, Question[]> = {
   program: [
