@@ -31,7 +31,7 @@ export default function Reference({onOpenTrainer}:{onOpenTrainer:()=>void}) {
  return <div className="reference-view">
   <div className="reference-intro"><span className="eyebrow">ТЕХНИЧЕСКАЯ БАЗА</span><h2>Справочник ЧПУ</h2><p>Команды, назначение, короткие примеры и ограничения. Используй поиск или выбери категорию.</p><div className="reference-count"><strong>{entries.length}</strong><span>команд в базе</span></div></div>
   <label className="reference-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти G01, шпиндель, координаты..." aria-label="Поиск по справочнику"/></label>
-  <div className="reference-filters">{groups.map(g=><button key={g} className={group===g?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
+  <div className="reference-filters">{groups.map(g=><button key={g} type="button" aria-pressed={group===g} className={group===g?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
   {current ? <article className="reference-detail">
    <button className="reference-back" onClick={()=>setSelected(null)}>← К списку команд</button>
    <div className="reference-detail-code">{current.code}</div><span className="eyebrow">{current.group} · {current.system}</span><h2>{current.title}</h2><p>{current.description}</p>

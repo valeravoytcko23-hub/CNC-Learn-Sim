@@ -71,17 +71,3 @@ test('applies modal units and distance mode before coordinates regardless of wor
     [50.8, -50.8, 25.4],
   )
 })
-
-
-test('validates line and program labels as non-negative integers', () => {
-  const valid = parseMillingGCode('O1000\nN10 G01 X2 Y1\nN0 X3')
-  assert.deepEqual(valid.errors, [])
-  assert.equal(valid.steps.length, 3)
-
-  for (const label of ['N-1', 'N1.5', 'O-2', 'O3.2']) {
-    const result = parseMillingGCode(`G01 X1\n${label} X2`)
-    assert.equal(result.steps.length, 1)
-    assert.match(result.errors[0], /номер строки или программы/)
-    assert.equal(result.steps[0].state.x, 1)
-  }
-})

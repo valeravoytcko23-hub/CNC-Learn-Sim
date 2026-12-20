@@ -284,9 +284,9 @@ function App() {
       {tab === 'workshop' && (
         <section className="section-block page-content">
           <div className="workshop-mode-switcher" role="group" aria-label="Раздел мастерской">
-            <button className={workshopView === 'trainer' && machine === 'lathe' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('lathe') }}>Токарный тренажёр</button>
-            <button className={workshopView === 'trainer' && machine === 'mill' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('mill') }}>Фрезерный</button>
-            <button className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
+            <button type="button" aria-pressed={workshopView === 'trainer' && machine === 'lathe'} className={workshopView === 'trainer' && machine === 'lathe' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('lathe') }}>Токарный тренажёр</button>
+            <button type="button" aria-pressed={workshopView === 'trainer' && machine === 'mill'} className={workshopView === 'trainer' && machine === 'mill' ? 'active' : ''} onClick={() => { setWorkshopView('trainer'); setMachine('mill') }}>Фрезерный</button>
+            <button type="button" aria-pressed={workshopView === 'lab'} className={workshopView === 'lab' ? 'active' : ''} onClick={() => setWorkshopView('lab')}>3D-конструктор</button>
           </div>
           <Suspense fallback={<div className="trainer-loading" role="status">Загружаем 3D-пространство…</div>}>
             {workshopView === 'lab' ? <WorkshopLab backRequest={academyBackRequest} onInternalNavigationChange={setNestedViewOpen} /> : machine === 'lathe' ? <LatheTrainer /> : <MillingTrainer />}
@@ -345,7 +345,7 @@ function App() {
         <span>ОБУЧАЮЩИЙ СИМУЛЯТОР · VERSION 0.3.0-BETA.1</span>
       </footer>
 
-      <nav className="bottom-nav">
+      <nav className="bottom-nav" aria-label="Основная навигация">
         {([
           ['home', '⌂', 'Главная'],
           ['academy', '▤', 'Академия'],
@@ -355,6 +355,8 @@ function App() {
         ] as [Tab, string, string][]).map(([id, icon, label]) => (
           <button
             key={id}
+            type="button"
+            aria-current={tab === id ? 'page' : undefined}
             className={`nav-item ${tab === id ? 'active' : ''}`}
             onClick={() => setTab(id)}
           >

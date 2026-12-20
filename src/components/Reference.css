@@ -5,12 +5,12 @@
 .reference-intro{padding:17px;border-radius:15px;background:linear-gradient(145deg,#1c292e,#12191e)}
 .reference-intro h2{font-size:21px;letter-spacing:-.4px}.reference-intro p{font-size:12px;line-height:1.65}
 .reference-search{min-height:52px;padding:0 14px;border-radius:13px;background:#141e23;border-color:#34434a}
-.reference-search input{font-size:14px}.reference-filters{gap:8px;padding:2px 0 8px;scrollbar-width:none}.reference-filters button{min-height:38px;padding:0 13px;border-radius:99px;font-size:11px;white-space:nowrap}
+.reference-search input{font-size:14px}.reference-filters{gap:8px;padding:2px 0 8px;scrollbar-width:none}.reference-filters button{min-height:44px;padding:0 13px;border-radius:99px;font-size:12px;white-space:nowrap}
 .reference-list{gap:8px}.reference-entry{min-height:66px;padding:12px;border-radius:13px;background:#141e23;border-color:#2b3940}
 .reference-code{min-width:60px;min-height:40px;border-radius:9px;font-size:14px;background:#252a2d}
 .reference-entry-info strong{font-size:13px}.reference-entry-info small{font-size:10px;line-height:1.45}
 .reference-detail{padding:16px;border-radius:15px;background:#141e23;border-color:#2b3940}
-.reference-back{min-height:40px;font-size:12px}.reference-detail-code{font-size:38px}.reference-detail h2{font-size:21px}.reference-detail>p{font-size:13px;line-height:1.7}
-.reference-example{padding:13px;border-radius:12px}.reference-example code{font-size:13px;overflow-wrap:anywhere}.reference-example button,.reference-trainer-link{min-height:42px;padding:0 13px;border-radius:10px;font-size:11px}
+.reference-back{min-height:44px;font-size:12px}.reference-detail-code{font-size:38px}.reference-detail h2{font-size:21px}.reference-detail>p{font-size:13px;line-height:1.7}
+.reference-example{padding:13px;border-radius:12px}.reference-example code{font-size:13px;overflow-wrap:anywhere}.reference-example button,.reference-trainer-link{min-height:44px;padding:0 13px;border-radius:10px;font-size:11px}
 .reference-trainer-link{min-height:48px}
 
