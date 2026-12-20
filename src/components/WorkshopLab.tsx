@@ -203,7 +203,7 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <pointLight position={[4, 2, 4]} intensity={0.55} color="#7ba5ba" />
       <spotLight position={[0, 3.8, 0.2]} angle={0.58} penumbra={0.72} intensity={workLightIntensity} distance={9} color="#f5d6a5" />
       <ContactShadows position={[0, -1.265, 0]} opacity={0.48} scale={14} blur={2.8} far={4.5} resolution={256} color="#05090c" />
-      <Grid position={[0, -1.28, 0] args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
+      <Grid position={[0, -1.28, 0]} args={[18, 16]} cellSize={0.5} cellColor="#263a42" sectionSize={2} sectionColor="#46606a" fadeDistance={19} infiniteGrid />
       {showCoordinateGuide && <group position={[0, 0.08, 0.95]}>
         <mesh position={[1.28, 0, 0]}><boxGeometry args={[2.56, 0.018, 0.018]} /><meshBasicMaterial color="#62b8e8" /></mesh>
         <mesh position={[2.62, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.075, 0.2, 16]} /><meshBasicMaterial color="#62b8e8" /></mesh>
