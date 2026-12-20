@@ -135,10 +135,10 @@ function CameraZoom({ zoom }: { zoom: number }) {
   return null
 }
 
-function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide, explodeAmount }: {
+function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, selectedPart, onSelectPart, showMarkers, isolateMode, explodedMode, focusTarget, workLightIntensity, showInternals, showFineDetail, showCoordinateGuide, explodeAmount, internalLayers }: {
   shape: InsertShape; kind: ToolKind; stock: Stock; size: MachineSize; guard: boolean; tailstock: boolean; jaws: 3 | 4
   selectedPart: MachinePartId; onSelectPart: (part: MachinePartId) => void; showMarkers: boolean; isolateMode: boolean; explodedMode: boolean
-  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number
+  focusTarget: [number, number, number]; workLightIntensity: number; showInternals: boolean; showFineDetail: boolean; showCoordinateGuide: boolean; explodeAmount: number; internalLayers: { shaft: boolean; bearings: boolean; transmission: boolean }
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -263,12 +263,21 @@ function MachineModel({ shape, kind, stock, size, guard, tailstock, jaws, select
       <group visible={isPartVisible('head')} position={partPosition('head', [0, 0.08, -2.15])} {...pick('head')}>
         <mesh><boxGeometry args={[1.28, 1.2, 1.45]} /><meshStandardMaterial color={selectedPart === 'head' ? '#ffb35f' : '#59676e'} metalness={0.78} roughness={0.3} transparent={showInternals} opacity={showInternals ? 0.2 : 1} depthWrite={!showInternals} /></mesh>
         {showInternals && <group>
-          <mesh position={[0, 0.04, -0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 1.18, 40]} /><meshStandardMaterial color="#b9c5c8" metalness={0.92} roughness={0.2} /></mesh>
-          {[-0.48, -0.22, 0.2, 0.44].map((z, i) => <group key={z} position={[0, 0.04, z]}>
-            <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[i % 2 ? 0.29 : 0.25, 0.055, 10, 40]} /><meshStandardMaterial color={i % 2 ? '#d2a36a' : '#9ba9ae'} metalness={0.88} roughness={0.22} /></mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.19, 0.19, 0.08, 40]} /><meshStandardMaterial color="#53636a" metalness={0.86} roughness={0.26} /></mesh>
-          </group>)}
-          {[-0.32, 0.31].map((z, i) => <mesh key={z} position={[0, 0.04, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.39 - i * 0.035, 0.39 - i * 0.035, 0.12, 32]} /><meshStandardMaterial color={i ? '#c28a4c' : '#83969d'} metalness={0.82} roughness={0.28} wireframe /></mesh>)}
+          {internalLayers.shaft && <group>
+            <mesh position={[0, 0.04, -0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 1.18, 40]} /><meshStandardMaterial color="#b9c5c8" metalness={0.92} roughness={0.2} /></mesh>
+            <Html position={[0.3, 0.34, -0.02]} center distanceFactor={8}><span className="lab-internal-label">ШПИНДЕЛЬНЫЙ ВАЛ</span></Html>
+          </group>}
+          {internalLayers.bearings && <group>
+            {[-0.48, -0.22, 0.2, 0.44].map((z, i) => <group key={z} position={[0, 0.04, z]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[i % 2 ? 0.29 : 0.25, 0.055, 10, 40]} /><meshStandardMaterial color={i % 2 ? '#d2a36a' : '#9ba9ae'} metalness={0.88} roughness={0.22} /></mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.19, 0.19, 0.08, 40]} /><meshStandardMaterial color="#53636a" metalness={0.86} roughness={0.26} /></mesh>
+            </group>)}
+            <Html position={[-0.34, 0.34, 0.38]} center distanceFactor={8}><span className="lab-internal-label">ОПОРЫ / ПОДШИПНИКИ</span></Html>
+          </group>}
+          {internalLayers.transmission && <group>
+            {[-0.32, 0.31].map((z, i) => <mesh key={z} position={[0, 0.04, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.39 - i * 0.035, 0.39 - i * 0.035, 0.12, 32]} /><meshStandardMaterial color={i ? '#c28a4c' : '#83969d'} metalness={0.82} roughness={0.28} wireframe /></mesh>)}
+            <Html position={[0.34, -0.3, -0.34]} center distanceFactor={8}><span className="lab-internal-label">ЭЛЕМЕНТЫ ПЕРЕДАЧИ</span></Html>
+          </group>}
         </group>}
         <mesh position={[0, 0.63, 0.02]}><boxGeometry args={[1.05, 0.08, 1.16]} /><meshStandardMaterial color="#87949a" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0.67, 0.12, 0.12]}><boxGeometry args={[0.06, 0.64, 0.84]} /><meshStandardMaterial color="#253239" metalness={0.5} roughness={0.35} /></mesh>
@@ -382,6 +391,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
   const [expanded, setExpanded] = useState(false)
   const [showMarkers, setShowMarkers] = useState(() => readBoolean('markers', true))
   const [showInternals, setShowInternals] = useState(() => readBoolean('internals', false))
+  const [internalLayers, setInternalLayers] = useState(() => ({ shaft: readBoolean('internal-shaft', true), bearings: readBoolean('internal-bearings', true), transmission: readBoolean('internal-transmission', true) }))
   const [showFineDetail, setShowFineDetail] = useState(() => readBoolean('fine-detail', true))
   const [showCoordinateGuide, setShowCoordinateGuide] = useState(() => readBoolean('coordinate-guide', false))
   const [workLight, setWorkLight] = useState(() => readBoolean('panel-light', true))
@@ -449,7 +459,7 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <Canvas key={view} camera={{ position: view === 'front' ? [selectedTarget[0], selectedTarget[1] + 2.2, selectedTarget[2] + 9] : view === 'top' ? [selectedTarget[0], selectedTarget[1] + 9, selectedTarget[2] + 0.02] : view === 'side' ? [selectedTarget[0] + 9, selectedTarget[1] + 2.6, selectedTarget[2]] : view === 'rear' ? [selectedTarget[0], selectedTarget[1] + 2.6, selectedTarget[2] - 9] : [selectedTarget[0] + 7.2, selectedTarget[1] + 4.6, selectedTarget[2] + 7.8], up: view === 'top' ? [0, 0, -1] : [0, 1, 0], fov: 42 }} dpr={[1, 1.1]} frameloop="demand">
           <CameraZoom zoom={cameraZoom} />
-          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} />
+          <MachineModel shape={shape} kind={kind} stock={stock} size={size} guard={guard} tailstock={tailstock} jaws={jaws} selectedPart={selectedPart} onSelectPart={setSelectedPart} showMarkers={showMarkers} isolateMode={isolateMode} explodedMode={explodedMode} focusTarget={selectedTarget} workLightIntensity={workLightIntensity} showInternals={showInternals} showFineDetail={showFineDetail} showCoordinateGuide={showCoordinateGuide} explodeAmount={explodeAmount} internalLayers={internalLayers} />
         </Canvas>
         <div className="lab-hud-readout" aria-live="polite">
           <span>АКТИВНЫЙ УЗЕЛ</span>
@@ -472,6 +482,11 @@ export default function WorkshopLab({ backRequest, onInternalNavigationChange }:
         </div>
         <div className="lab-console-controls">
           <label className="lab-console-switch"><span><b>Внутренние узлы корпуса</b><small>Условный разрез: вал, опоры и элементы передачи</small></span><input type="checkbox" role="switch" checked={showInternals} onChange={event => { setShowInternals(event.target.checked); remember('internals', String(event.target.checked)) }} /><i /></label>
+          <div className="lab-internal-layer-panel"><div><b>Слои внутренней сборки</b><small>Отдельные элементы условного разреза шпиндельной бабки</small></div><div className="lab-internal-layer-grid">
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.shaft} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, shaft: event.target.checked })); remember('internal-shaft', String(event.target.checked)) }} /><span><b>Шпиндельный вал</b><small>Центральный элемент узла</small></span></label>
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.bearings} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, bearings: event.target.checked })); remember('internal-bearings', String(event.target.checked)) }} /><span><b>Опоры и подшипники</b><small>Условные опорные элементы</small></span></label>
+          <label className="lab-internal-layer"><input type="checkbox" checked={internalLayers.transmission} disabled={!showInternals} onChange={event => { setInternalLayers(current => ({ ...current, transmission: event.target.checked })); remember('internal-transmission', String(event.target.checked)) }} /><span><b>Элементы передачи</b><small>Схематичные ступени внутри корпуса</small></span></label>
+        </div></div>
           <label className="lab-console-switch"><span><b>Мелкие детали конструкции</b><small>Крепёж, посадочные элементы и направляющие</small></span><input type="checkbox" role="switch" checked={showFineDetail} onChange={event => { setShowFineDetail(event.target.checked); remember('fine-detail', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Координатные оси X / Z</b><small>Условная радиальная и осевая ориентация токарной модели</small></span><input type="checkbox" role="switch" checked={showCoordinateGuide} onChange={event => { setShowCoordinateGuide(event.target.checked); remember('coordinate-guide', String(event.target.checked)) }} /><i /></label>
           <label className="lab-console-switch"><span><b>Подсветка рабочей зоны</b><small>Меняет освещение 3D-сцены</small></span><input type="checkbox" role="switch" checked={workLight} onChange={event => { setWorkLight(event.target.checked); remember('panel-light', String(event.target.checked)) }} /><i /></label>
