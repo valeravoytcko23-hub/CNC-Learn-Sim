@@ -35,7 +35,7 @@ const courseCatalog:{icon:string;title:string;subtitle:string;lessons:Lesson[]}[
 {id:'quality-1',title:'Контроль размера',text:['Измеренный размер сравнивают с номиналом и предельными отклонениями на чертеже. Важно учитывать диапазон измерения, состояние и пригодность измерительного инструмента.','Одно измерение не всегда описывает всю деталь: метод и точки контроля задаются чертежом и планом контроля.'],question:'С чем сравнивают измеренный размер?',options:['С номиналом и допустимыми отклонениями на чертеже','С размером похожей детали на глаз','Только с показанием предыдущей смены'],correct:0,why:'Результат контроля оценивают по требованиям чертежа и документации.'},
 {id:'quality-2',title:'Если размер вне допуска',text:['Если результат измерения не соответствует требованиям, деталь не считают годной автоматически. Результат фиксируют и сообщают ответственному специалисту по правилам мастерской.','Причину ищут системно: проверяют достоверность измерения, соответствие документации и состояние процесса. Не исправляй параметры станка наугад.'],question:'Как правильно поступить при результате вне допуска?',options:['Скрыть результат и продолжить','Зафиксировать отклонение и сообщить ответственному','Самостоятельно изменить все коррекции'],correct:1,why:'Отклонение нужно зафиксировать и передать ответственному для контролируемого разбора.'}]}
 ]
-const courses = [courseCatalog[8],courseCatalog[1],courseCatalog[0],courseCatalog[2],courseCatalog[3],courseCatalog[4],courseCatalog[5],courseCatalog[6],courseCatalog[7],courseCatalog[9]]
+const courses = [courseCatalog[8],courseCatalog[1],courseCatalog[7],courseCatalog[2],courseCatalog[3],courseCatalog[9],courseCatalog[6],courseCatalog[0],courseCatalog[5],courseCatalog[4]]
 export const ACADEMY_TOTAL_LESSONS = courses.reduce((n,c)=>n+c.lessons.length,0)
 function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string}) {
  const lessonScenes:Record<string,{label:string;title:string;detail:string;kind:string}[]> = {
@@ -77,15 +77,35 @@ function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string
   <div className="motion-track">{scenes.map((item,i)=><button type="button" className={`motion-step ${active===i?'active':''} ${i<active?'passed':''}`} key={item.label} onClick={()=>setActive(i)} aria-pressed={active===i}><span className="motion-node">{i<active?'✓':String(i+1).padStart(2,'0')}</span><strong>{item.label}</strong></button>)}</div>
  </section>
 }
-export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string}) {
+export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId,completedModules,onCompleteModule}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string;completedModules:string[];onCompleteModule:(id:string)=>void}) {
  const [courseIndex,setCourseIndex]=useState<number|null>(()=>focusLessonId ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) >= 0 ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) : null : null)
  const [lessonIndex,setLessonIndex]=useState(()=>focusLessonId ? Math.max(0,courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))>=0 ? courses[courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))].lessons.findIndex(lesson=>lesson.id===focusLessonId) : 0) : 0)
  const [answer,setAnswer]=useState<number|null>(null)
  const [checked,setChecked]=useState(false)
+ const [checkpointIndex,setCheckpointIndex]=useState(0)
+ const [checkpointAnswers,setCheckpointAnswers]=useState<number[]>([])
+ const [checkpointChecked,setCheckpointChecked]=useState(false)
  const done=useMemo(()=>new Set(completed),[completed])
+ const passedModules=useMemo(()=>new Set(completedModules),[completedModules])
  const course=courseIndex===null?null:courses[courseIndex]
  const lesson=course?.lessons[lessonIndex]
+ const moduleId=course?.lessons[0].id.replace(/-1$/, '') ?? ''
+ const checkpointQuestions=course ? [...course.lessons.map(item=>({question:item.question,options:item.options,correct:item.correct,why:item.why})),{question:'Если учебная модель и документация расходятся, что следует сделать?',options:['Выбрать вариант, который кажется удобнее','Остановиться и уточнить данные у преподавателя','Игнорировать расхождение'],correct:1,why:'Учебная модель условна. При расхождении ориентируются на документацию и уточнение у преподавателя.'}] : []
+ const isCheckpoint=Boolean(course && course.lessons.every(item=>done.has(item.id)) && !passedModules.has(moduleId))
  const resetAnswer=()=>{setAnswer(null);setChecked(false)}
+ const resetCheckpoint=()=>{setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}
+ const checkpointScore=checkpointAnswers.reduce((score,value,index)=>score+(value===checkpointQuestions[index]?.correct?1:0),0)
+ if(course&&isCheckpoint) return <div className="academy-view">
+  <button className="academy-back" onClick={()=>{setCourseIndex(null);resetCheckpoint()}}>← Все модули</button>
+  <div className="academy-lesson-head"><span className="eyebrow">КОНТРОЛЬНЫЙ ЭТАП · {String(courseIndex!+1).padStart(2,'0')}</span><h2>Проверка понимания</h2><p>{course.title} · 3 вопроса по материалу модуля</p></div>
+  <div className="module-checkpoint-progress"><span>ВОПРОС {checkpointIndex+1} ИЗ 3</span><div className="academy-progress-track"><span style={{width:`${(checkpointIndex+(checkpointChecked?1:0))/3*100}%`}}/></div><strong>{checkpointAnswers.length}/3</strong></div>
+  <div className="academy-quiz"><span className="eyebrow">КОНТРОЛЬ ЗНАНИЙ</span><h3>{checkpointQuestions[checkpointIndex].question}</h3>
+   <div className="academy-answers">{checkpointQuestions[checkpointIndex].options.map((option,i)=><button key={option} disabled={checkpointChecked} className={`academy-answer ${checkpointAnswers[checkpointIndex]===i?'selected':''} ${checkpointChecked&&i===checkpointQuestions[checkpointIndex].correct?'correct':''} ${checkpointChecked&&checkpointAnswers[checkpointIndex]===i&&i!==checkpointQuestions[checkpointIndex].correct?'wrong':''}`} onClick={()=>setCheckpointAnswers(values=>{const next=[...values];next[checkpointIndex]=i;return next})}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
+   {checkpointChecked&&<div className={`academy-feedback ${checkpointAnswers[checkpointIndex]===checkpointQuestions[checkpointIndex].correct?'success':'retry'}`}><strong>{checkpointAnswers[checkpointIndex]===checkpointQuestions[checkpointIndex].correct?'Верно':'Нужно повторить'}</strong><p>{checkpointQuestions[checkpointIndex].why}</p></div>}
+   <div className="academy-quiz-actions">{!checkpointChecked?<button className="academy-primary" disabled={checkpointAnswers[checkpointIndex]===undefined} onClick={()=>setCheckpointChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(checkpointIndex<2){setCheckpointIndex(i=>i+1);setCheckpointChecked(false)}else if(checkpointScore+(checkpointAnswers[2]===checkpointQuestions[2].correct?1:0)>=2){onCompleteModule(moduleId);setCourseIndex(null);resetCheckpoint()}else{resetCheckpoint()}}}>{checkpointIndex<2?'Следующий вопрос':checkpointScore+(checkpointAnswers[2]===checkpointQuestions[2].correct?1:0)>=2?'Завершить этап':'Повторить проверку'}</button>}</div>
+  </div>
+  <div className="academy-lesson-footer"><span>Для зачёта нужно 2 правильных ответа из 3</span><span>Попытки не ограничены</span></div>
+ </div>
  if(course&&lesson) return <div className="academy-view">
   <button className="academy-back" onClick={()=>{setCourseIndex(null);resetAnswer()}}>← Все курсы</button>
   <div className="academy-lesson-head"><span className="eyebrow">МОДУЛЬ {String(courseIndex!+1).padStart(2,'0')} · УРОК {lessonIndex+1}</span><h2>{lesson.title}</h2><p>{course.title}</p></div>
@@ -93,7 +113,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
   <div className="academy-quiz"><span className="eyebrow">ПРОВЕРЬ СЕБЯ</span><h3>{lesson.question}</h3>
    <div className="academy-answers">{lesson.options.map((option,i)=><button key={option} disabled={checked} className={`academy-answer ${answer===i?'selected':''} ${checked&&i===lesson.correct?'correct':''} ${checked&&answer===i&&answer!==lesson.correct?'wrong':''}`} onClick={()=>setAnswer(i)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
    {checked&&<div className={`academy-feedback ${answer===lesson.correct?'success':'retry'}`}><strong>{answer===lesson.correct?'Верно!':'Попробуй ещё раз'}</strong><p>{lesson.why}</p></div>}
-   <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer!==lesson.correct){resetAnswer();return}if(!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{setCourseIndex(null);resetAnswer()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
+   <div className="academy-quiz-actions">{!checked?<button className="academy-primary" disabled={answer===null} onClick={()=>setChecked(true)}>Проверить ответ</button>:<button className="academy-primary" onClick={()=>{if(answer!==lesson.correct){resetAnswer();return}if(!done.has(lesson.id))onComplete(lesson.id);if(lessonIndex<course.lessons.length-1){setLessonIndex(i=>i+1);resetAnswer()}else{resetAnswer();resetCheckpoint()}}}>{answer===lesson.correct?'Завершить и далее':'Продолжить'}</button>}</div>
   </div>
   {(courseIndex===1||courseIndex===4||courseIndex===5)&&<div className="academy-practice-link">
    <div><span className="eyebrow">ЗАКРЕПИ МАТЕРИАЛ</span><strong>{courseIndex===5?'Фрезерный тренажёр':'Токарный тренажёр'}</strong><p>Открой учебную 3D-среду и изучи расположение виртуальных узлов и координат.</p></div>
@@ -103,7 +123,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
  </div>
  return <div className="academy-view">
   <div className="intro-card"><span className="eyebrow">ОТ НУЛЯ ДО ПРОДВИНУТОГО УРОВНЯ</span><h2>Твоя программа подготовки</h2><p>Выбирай модуль, изучай короткие уроки и проверяй знания. Прогресс сохраняется на этом устройстве.</p><div className="academy-overall"><strong>{completed.length} / {ACADEMY_TOTAL_LESSONS}</strong><div className="academy-progress-track"><span style={{width:`${completed.length/ACADEMY_TOTAL_LESSONS*100}%`}}/></div><small>{Math.round(completed.length/ACADEMY_TOTAL_LESSONS*100)}% программы</small></div></div>
-  <div className="course-list">{courses.map((item,i)=>{const count=item.lessons.filter(l=>done.has(l.id)).length;return <button className="academy-course academy-course-button" key={item.title} onClick={()=>{setCourseIndex(i);setLessonIndex(0);resetAnswer()}}><span className="course-icon large">{item.icon}</span><span className="academy-course-info"><span className="eyebrow">МОДУЛЬ {String(i+1).padStart(2,'0')}</span><strong>{item.title}</strong><span className="academy-course-description">{item.subtitle}</span><span className="course-meta">{count} / {item.lessons.length} уроков пройдено</span></span><span className="locked-arrow">→</span></button>})}</div>
+  <div className="course-list">{courses.map((item,i)=>{const count=item.lessons.filter(l=>done.has(l.id)).length;return <button className="academy-course academy-course-button" key={item.title} disabled={i>0&&!passedModules.has(courses[i-1].lessons[0].id.replace(/-1$/, ''))} onClick={()=>{setCourseIndex(i);setLessonIndex(0);resetAnswer();resetCheckpoint()}}><span className="course-icon large">{item.icon}</span><span className="academy-course-info"><span className="eyebrow">МОДУЛЬ {String(i+1).padStart(2,'0')}</span><strong>{item.title}</strong><span className="academy-course-description">{item.subtitle}</span><span className="course-meta">{count} / {item.lessons.length} уроков · {passedModules.has(item.lessons[0].id.replace(/-1$/, ''))?'контроль пройден':count===item.lessons.length?'нужна проверка':'контроль после уроков'}</span></span><span className="locked-arrow">→</span></button>})}</div>
   <div className="notice-card"><span>ⓘ</span><p>Материалы учебные. Симулятор не заменяет инструктаж, документацию станка и контроль квалифицированного специалиста.</p></div>
  </div>
 }
