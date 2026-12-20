@@ -85,7 +85,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
  const [checkpointIndex,setCheckpointIndex]=useState(0)
  const [checkpointAnswers,setCheckpointAnswers]=useState<number[]>([])
  const [checkpointChecked,setCheckpointChecked]=useState(false)
- useEffect(()=>{if(!focusCheckpointModuleId)return;const index=courses.findIndex(item=>item.lessons[0].id.replace(/-1$/, '')===focusCheckpointModuleId);if(index>=0){setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[focusCheckpointModuleId])
+ useEffect(()=>{if(!focusCheckpointModuleId)return;const index=courses.findIndex(item=>item.lessons[0].id.replace(/-1$/, '')===focusCheckpointModuleId);if(index>=0&&courseIndex!==index){setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[focusCheckpointModuleId,courseIndex])
  useEffect(()=>{onInternalNavigationChange?.(courseIndex!==null)},[courseIndex,onInternalNavigationChange])
  useEffect(()=>{if((backRequest??0)>0&&courseIndex!==null){setCourseIndex(null);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[backRequest])
  const done=useMemo(()=>new Set(completed),[completed])
