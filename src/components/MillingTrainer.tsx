@@ -221,13 +221,13 @@ export default function MillingTrainer() {
 
       <div className="milling-playback">
         <div className="milling-actions">
-          <button onClick={reset}>Сначала</button>
-          <button disabled={safeCurrent <= 0} onClick={() => { setPlaying(false); setCurrent(v => Math.max(0, v - 1)) }}>← Шаг</button>
-          <button className="milling-start" disabled={total < 2} onClick={() => {
+          <button type="button" onClick={reset}>Сначала</button>
+          <button type="button" disabled={safeCurrent <= 0} onClick={() => { setPlaying(false); setCurrent(v => Math.max(0, v - 1)) }}>← Шаг</button>
+          <button type="button" className="milling-start" aria-label={playing ? "Приостановить демонстрацию" : "Запустить демонстрацию"} disabled={total < 2} onClick={() => {
             if (safeCurrent >= total - 1) setCurrent(0)
             setPlaying(value => !value)
           }}>{playing ? 'Ⅱ Пауза' : '▶ Старт'}</button>
-          <button disabled={safeCurrent >= total - 1} onClick={() => { setPlaying(false); setCurrent(v => Math.min(total - 1, v + 1)) }}>Шаг →</button>
+          <button type="button" disabled={safeCurrent >= total - 1} onClick={() => { setPlaying(false); setCurrent(v => Math.min(total - 1, v + 1)) }}>Шаг →</button>
         </div>
         <div className="milling-progress-title">
           <strong>Выполнение программы</strong>
@@ -254,7 +254,7 @@ export default function MillingTrainer() {
       </div>
       <textarea ref={editorRef} className="milling-editor" spellCheck={false} value={program}
         onChange={event => updateProgram(event.target.value)} aria-label="Редактор фрезерного G-кода" />
-      <div className="milling-step-info">
+      <div className="milling-step-info" aria-live="polite" aria-atomic="true">
         <strong>Строка {step?.line ?? '—'} · Шаг {total ? safeCurrent + 1 : 0} / {total}</strong>
         <span>{step?.note ?? 'Нет выполняемых команд'}</span>
         <code>{step?.source ?? '—'}</code>

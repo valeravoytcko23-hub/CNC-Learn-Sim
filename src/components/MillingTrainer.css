@@ -267,3 +267,10 @@
 .milling-expand{top:calc(10px + env(safe-area-inset-top))}
 .milling-viewport.expanded{position:fixed;inset:0;z-index:300;width:100vw;height:100dvh;min-height:100dvh;max-height:none;border:0;border-radius:0;background:#0b1216;overscroll-behavior:contain}
 
+
+
+/* Keep camera and playback controls usable on narrow Android screens. */
+.milling-view-toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.milling-view-toolbar button{min-height:44px;touch-action:manipulation}
+.milling-actions button{touch-action:manipulation}
+.milling-view-toolbar button:focus-visible,.milling-actions button:focus-visible{outline:2px solid #ffd09b;outline-offset:3px}

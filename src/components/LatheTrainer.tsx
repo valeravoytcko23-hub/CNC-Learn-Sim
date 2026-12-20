@@ -300,10 +300,12 @@ export default function LatheTrainer() {
 
       <div className="playback-panel">
         <div className="playback-actions">
-          <button onClick={reset}>Сначала</button>
-          <button disabled={safeCurrent <= 0} onClick={() => { setPlaying(false); setCurrent(v => Math.max(0, v - 1)) }}>← Шаг</button>
+          <button type="button" onClick={reset}>Сначала</button>
+          <button type="button" disabled={safeCurrent <= 0} onClick={() => { setPlaying(false); setCurrent(v => Math.max(0, v - 1)) }}>← Шаг</button>
           <button
+            type="button"
             className="trainer-next"
+            aria-label={playing ? "Приостановить симуляцию" : "Запустить симуляцию"}
             disabled={total < 2}
             onClick={() => {
               if (safeCurrent >= total - 1) setCurrent(0)
@@ -312,7 +314,7 @@ export default function LatheTrainer() {
           >
             {playing ? 'Ⅱ Пауза' : '▶ Старт'}
           </button>
-          <button disabled={safeCurrent >= total - 1} onClick={() => { setPlaying(false); setCurrent(v => Math.min(total - 1, v + 1)) }}>Шаг →</button>
+          <button type="button" disabled={safeCurrent >= total - 1} onClick={() => { setPlaying(false); setCurrent(v => Math.min(total - 1, v + 1)) }}>Шаг →</button>
         </div>
         <div className="progress-heading">
           <strong>Выполнение программы</strong>
@@ -351,7 +353,7 @@ export default function LatheTrainer() {
         aria-label="Редактор G-кода"
       />
 
-      <div className="step-info">
+      <div className="step-info" aria-live="polite" aria-atomic="true">
         <strong>Текущий шаг: {total ? safeCurrent + 1 : 0} / {total}</strong>
         <span>{step?.note ?? 'Нет выполняемых команд'}</span>
         <code>{step?.source ?? '—'}</code>
