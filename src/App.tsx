@@ -304,7 +304,7 @@ function App() {
           </div>
           <section className="skill-progress-panel">
             <div className="section-title"><div><span className="eyebrow">КАРТА КОМПЕТЕНЦИЙ</span><h2>Освоение навыков</h2></div></div>
-            <div className="skill-progress-grid">{learningStats.skillProgress.map(skill => <div className="skill-progress-card" key={skill.id}><div><strong>{skill.name}</strong><span>{skill.completed}/{skill.total}</span></div><div className="academy-progress-track"><span style={{width:`${skill.percent}%`}}/></div><small>{skill.percent}%</small></div>)}</div>
+            <div className="skill-progress-grid">{learningStats.skillProgress.map(skill => <div className="skill-progress-card" key={skill.id}><div><strong>{skill.name}</strong><span>{skill.completed}/{skill.total}</span></div><div className="academy-progress-track"><span style={{width:`${skill.percent}%`}}/></div><div className="skill-progress-meta"><small>{skill.percent}% · {skill.status}</small><p>{skill.description}</p><small className="skill-progress-criteria">{skill.criteria}</small></div></div>)}</div>
           </section>
           <div className="profile-achievements">
             <div className={learningStats.lessonCount >= 1 ? 'achievement-card' : 'achievement-card locked'}><span className="achievement-icon">📘</span><span><strong>Первый урок</strong><small>Пройди любой урок</small></span></div>
