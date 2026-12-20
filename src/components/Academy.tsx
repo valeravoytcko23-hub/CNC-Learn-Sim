@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import './Academy.css'
 const LessonScene3D = lazy(() => import('./LessonScene3D'))
 
@@ -77,7 +77,7 @@ function LessonMotion({courseIndex,lessonId}:{courseIndex:number;lessonId:string
   <div className="motion-track">{scenes.map((item,i)=><button type="button" className={`motion-step ${active===i?'active':''} ${i<active?'passed':''}`} key={item.label} onClick={()=>setActive(i)} aria-pressed={active===i}><span className="motion-node">{i<active?'✓':String(i+1).padStart(2,'0')}</span><strong>{item.label}</strong></button>)}</div>
  </section>
 }
-export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId,completedModules,onCompleteModule}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string;completedModules:string[];onCompleteModule:(id:string)=>void}) {
+export default function Academy({completed,onComplete,onOpenTrainer,focusLessonId,focusCheckpointModuleId,completedModules,onCompleteModule}:{completed:string[];onComplete:(id:string)=>void;onOpenTrainer:(machine:'lathe'|'mill')=>void;focusLessonId?:string;focusCheckpointModuleId?:string;completedModules:string[];onCompleteModule:(id:string)=>void}) {
  const [courseIndex,setCourseIndex]=useState<number|null>(()=>focusLessonId ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) >= 0 ? courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId)) : null : null)
  const [lessonIndex,setLessonIndex]=useState(()=>focusLessonId ? Math.max(0,courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))>=0 ? courses[courses.findIndex(item=>item.lessons.some(lesson=>lesson.id===focusLessonId))].lessons.findIndex(lesson=>lesson.id===focusLessonId) : 0) : 0)
  const [answer,setAnswer]=useState<number|null>(null)
@@ -85,6 +85,7 @@ export default function Academy({completed,onComplete,onOpenTrainer,focusLessonI
  const [checkpointIndex,setCheckpointIndex]=useState(0)
  const [checkpointAnswers,setCheckpointAnswers]=useState<number[]>([])
  const [checkpointChecked,setCheckpointChecked]=useState(false)
+ useEffect(()=>{if(!focusCheckpointModuleId)return;const index=courses.findIndex(item=>item.lessons[0].id.replace(/-1$/, '')===focusCheckpointModuleId);if(index>=0){setCourseIndex(index);setLessonIndex(0);setAnswer(null);setChecked(false);setCheckpointIndex(0);setCheckpointAnswers([]);setCheckpointChecked(false)}},[focusCheckpointModuleId])
  const done=useMemo(()=>new Set(completed),[completed])
  const passedModules=useMemo(()=>new Set(completedModules),[completedModules])
  const course=courseIndex===null?null:courses[courseIndex]
