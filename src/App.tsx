@@ -69,7 +69,7 @@ function App() {
   const learningStats = getLearningStats(completedLessons, completedPractice)
   const progressPercent = learningStats.progressPercent
   const nextLesson = LEARNING_ROUTE.find(item => !learningStats.completedLessons.includes(item.id) || !completedModules.includes(item.id.slice(0, item.id.lastIndexOf('-')))) ?? null
-  const routeCompleted = LEARNING_ROUTE.length - (nextLesson ? LEARNING_ROUTE.findIndex(item => item.id === nextLesson.id) : LEARNING_ROUTE.length)
+  const routeCompleted = learningStats.completedLessons.filter(id => LEARNING_ROUTE.some(item => item.id === id)).length
   const [tab, setTab] = useState<Tab>(() => {
     try {
       const saved = localStorage.getItem('cnc-learn-sim:tab')
