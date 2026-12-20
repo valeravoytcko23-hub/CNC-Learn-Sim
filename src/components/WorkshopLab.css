@@ -426,3 +426,6 @@
 .lab-view-toolbar button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #e6b47a55,0 2px 8px #0003}
 @media(max-width:520px){.lab-view-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.lab-view-toolbar>span{grid-column:1/-1}.lab-view-toolbar button{min-height:42px}.lab-zoom-controls{grid-column:1/-1}}
 @media(min-width:521px){.lab-view-toolbar{display:flex;flex-wrap:wrap}.lab-view-toolbar>span{flex:1 0 100%}}
+
+
+.lab-explode-control{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:190px;padding:8px 12px;border:1px solid #344850;border-radius:12px;background:#101b20;color:#b9c9ce;font-size:11px}.lab-explode-control span{white-space:nowrap}.lab-explode-control input{flex:1;min-width:64px;accent-color:#e5a45f}.lab-explode-control output{min-width:38px;text-align:right;color:#f0b879;font-variant-numeric:tabular-nums}@media(max-width:520px){.lab-explode-control{flex-basis:100%;order:2}.lab-explode-control span{white-space:normal;max-width:112px}}
