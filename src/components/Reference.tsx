@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './Reference.css'
+import { parseReferenceIds, toggleReferenceFavorite } from '../learning/reference'
 
 type Entry = { code:string; group:string; title:string; system:string; description:string; example:string; note:string }
 const entries:Entry[] = [
@@ -40,19 +41,17 @@ const entries:Entry[] = [
 const groups=['Все','Движение','Координаты','Единицы','Плоскости','Шпиндель','Инструмент','Охлаждение','Вспомогательные','Завершение','Терминология']
 const FAVORITES_KEY='cnc-learn-sim:reference-favorites:v1'
 const HISTORY_KEY='cnc-learn-sim:reference-history:v1'
-function readIds(key:string,allowed:string[],limit=100):string[]{try{const value:unknown=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(value)?[...new Set(value.filter((id):id is string=>typeof id==='string'&&allowed.includes(id)))].slice(0,limit):[]}catch{return []}}
-
 export default function Reference({onOpenTrainer}:{onOpenTrainer:()=>void}) {
  const [query,setQuery]=useState('')
  const [group,setGroup]=useState('Все')
  const [selected,setSelected]=useState<string|null>(null)
- const [favorites,setFavorites]=useState<string[]>(()=>readIds(FAVORITES_KEY,entries.map(e=>e.code)))
- const [history,setHistory]=useState<string[]>(()=>readIds(HISTORY_KEY,entries.map(e=>e.code),8))
+ const [favorites,setFavorites]=useState<string[]>(()=>parseReferenceIds(localStorage.getItem(FAVORITES_KEY),entries.map(e=>e.code)))
+ const [history,setHistory]=useState<string[]>(()=>parseReferenceIds(localStorage.getItem(HISTORY_KEY),entries.map(e=>e.code),8))
  const [favoritesOnly,setFavoritesOnly]=useState(false)
  useEffect(()=>{try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites))}catch{/* Storage is optional. */}},[favorites])
  useEffect(()=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history))}catch{/* Storage is optional. */}},[history])
  const openEntry=(code:string)=>{setSelected(code);setHistory(items=>[code,...items.filter(id=>id!==code)].slice(0,8))}
- const toggleFavorite=(code:string)=>setFavorites(items=>items.includes(code)?items.filter(id=>id!==code):[...items,code])
+ const toggleFavorite=(code:string)=>setFavorites(items=>toggleReferenceFavorite(items,code))
  const filtered=useMemo(()=>entries.filter(e=>(group==='Все'||e.group===group)&&(!favoritesOnly||favorites.includes(e.code))&&[e.code,e.title,e.description,e.group,e.example,e.note,e.system].join(' ').toLowerCase().includes(query.trim().toLowerCase())),[query,group,favoritesOnly,favorites])
  const current=entries.find(e=>e.code===selected)
  return <div className="reference-view">
