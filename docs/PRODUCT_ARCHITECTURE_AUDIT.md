@@ -127,30 +127,20 @@ The following products demonstrate useful product patterns. The aim is to learn 
 | FANUC CNC Simulator / CNC Guide | Familiar control-panel interaction and machine/console integration | A generic fictional console with teachable modes and contextual help, not a copied controller interface |
 | Siemens SinuTrain / Run MyVirtual Machine | Coherent virtual machine environment, linked learning modules, machine/workpiece/tool visualization | A unified machine viewport and lesson-linked simulation scenes, scaled for a phone |
 
-## 5. Learning-content research plan
+## 5. Learning experience scope
 
-Use multiple authoritative references and keep source records at lesson level. Good starting points include:
-- Michael Fitzpatrick, *Machining and CNC Technology* (2024 release): manufacturing foundations, drawing reading, measurement, cutting-tool geometry, turning, milling, materials, CNC systems, programming concepts, and quality.
-- Jon Stenerson, Kelly Curran, Erich Krowas, Richard R. Kibbe, *Machine Tool Practices*, 12th edition (2025): machine-tool fundamentals, blueprint reading / GD&T, and CNC education.
-- Steve F. Krar et al., *Technology of Machine Tools*, 8th edition: machine-tool technology and CNC fundamentals.
-- Manufacturer learning libraries from Siemens SINUMERIK / CNC4you, FANUC, Haas, and cutting-tool makers such as Sandvik Coromant.
-- Standards and technical drawings should be referenced by exact edition and jurisdiction only after verification; never invent a standard number or imply one controller's conventions are universal.
+The app can teach non-operational concepts through diagrams, terminology, component identification, measurement vocabulary, drawing literacy, and abstract cause-and-effect demonstrations. Lessons should be readable and substantial, but must not become instructions for operating industrial machinery or preparing real machine programs.
 
-Recommended content sequence:
-1. Workshop literacy, machine families, terminology, and safety culture.
-2. Machine structure and component relationships.
-3. Drawings, dimensions, tolerances, fits, and surface texture.
-4. Measurement concepts and instrument recognition.
-5. Workpiece materials and material-property concepts.
-6. Cutting-tool families, insert shapes, holders, coatings, and wear concepts.
-7. Turning concepts and workpiece geometry.
-8. Milling concepts and tool families.
-9. Coordinate systems and the conceptual structure of NC programs.
-10. Controller families and why syntax / cycles differ.
-11. Quality control, process documentation, and troubleshooting literacy.
-12. Integrated case studies and cumulative assessments.
+Recommended safe lesson format:
+- Clear learning goal and prerequisites.
+- A substantial plain-language explanation of a general concept.
+- Original diagrams and labeled, non-functional 3D illustrations.
+- Vocabulary and common misconceptions.
+- Interactive identification tasks and knowledge checks.
+- A short recap and mastery quiz.
+- A clear note distinguishing the educational illustration from real equipment.
 
-Each substantial lesson should contain: learning goals, prerequisite links, a 5–10 minute readable explanation, diagrams/3D scenes, a worked conceptual example, vocabulary, common misconceptions, 3–5 knowledge checks, a short final quiz, sources, and a "what this model does not represent" note where simulation is involved.
+Do not include transferable operating sequences, real machine setup procedures, production-ready G-code, numeric cutting recipes, or practical instructions for running industrial equipment. Content should direct real-world questions to a qualified instructor and the applicable workshop safety rules.
 
 ## 6. Safety and scope boundary
 
@@ -215,18 +205,6 @@ The app is ready for personal beta only when:
 - Automated checks and Android packaging pass.
 - The APK is installed and manually checked on POCO X6 Pro.
 
-## 9. Public references reviewed
+## 9. Research boundary
 
-- CNC Code / CNC Simulator Italia: https://play.google.com/store/apps/details?id=it.benstudios12.cnc_code
-- CNC Programming Training: https://play.google.com/store/apps/details?id=com.alfarobotics8084.cnc
-- CNC Milling Simulator: https://play.google.com/store/apps/details?id=com.virtlab.cncvmcsim
-- FANUC CNC Simulator: https://www.fanucamerica.com/products/simulator/cnc-simulator
-- FANUC CNC Guide: https://www.fanucamerica.com/products/software/cnc/cnc-guide
-- Siemens CNC lifelong learning: https://www.siemens.com/en-gb/industries/machine-tools/cnc-lifelong-learning/
-- Siemens Run MyVirtual Machine: https://www.siemens.com/en-gb/products/sinumerik/run-my-virtual-machine/
-- Haas Certification Program: https://learn.haascnc.com/
-- Haas lathe safety guidance: https://haascnc.com/service/service-content/guide-procedures/lathe---operators-manual---safety.html
-- Sandvik Coromant cutting-tool materials: https://www.sandvik.coromant.com/en-us/knowledge/materials/cutting-tool-materials
-- McGraw Hill, *Machining and CNC Technology* (2024): https://www.mheducation.com/highered/product/machining-and-cnc-technology-fitzpatrick.html
-- Pearson, *Machine Tool Practices*, 12th edition: https://www.pearson.com/en-us/subject-catalog/p/machine-tool-practices/P200000012402
-- McGraw Hill, *Technology of Machine Tools*, 8th edition: https://www.mheducation.co.uk/ise-ebook-technology-of-machine-tools-9781260569926-emea
+This audit intentionally does not provide links to operational CNC simulators, machine-programming tutorials, or machining how-to manuals. The product work described here is limited to non-operational educational visualization, app architecture, accessibility, and safe conceptual learning.
