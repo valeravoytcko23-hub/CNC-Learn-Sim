@@ -83,6 +83,29 @@ export default function App() {
         <div className="home-eyebrow">ТВОЯ УЧЕБНАЯ СРЕДА</div>
         <h1 className="home-title">Понимай устройство.<br/><span>Осваивай профессию.</span></h1>
         <p className="home-copy">Последовательное изучение станочных систем, технических чертежей, измерений и профессиональной терминологии.</p>
+        <section className="home-visual" aria-label="Обзор учебной системы">
+          <div className="home-visual-top"><span>LEARNING SYSTEM / 01</span><b>ОБЗОР СИСТЕМЫ</b></div>
+          <svg viewBox="0 0 340 142" role="img" aria-label="Условная схема основных групп станочной системы">
+            <defs>
+              <linearGradient id="home-glass-metal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b9eaff" stopOpacity=".8"/><stop offset="1" stopColor="#728ca7" stopOpacity=".2"/></linearGradient>
+              <linearGradient id="home-glass-light" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#8ed9f2"/><stop offset="1" stopColor="#a9a6ff"/></linearGradient>
+            </defs>
+            <path d="M18 111H322" stroke="#9ac8e7" strokeOpacity=".35" strokeWidth="1"/>
+            <path d="M30 96V43Q30 34 39 34H301Q310 34 310 43V96" fill="url(#home-glass-metal)" fillOpacity=".12" stroke="#b9eaff" strokeOpacity=".52" strokeWidth="1.3"/>
+            <path d="M44 91V52H94V91M102 72H242V91M251 52H296V91" fill="none" stroke="url(#home-glass-light)" strokeWidth="2"/>
+            <rect x="49" y="57" width="39" height="29" rx="5" fill="#8ed9f2" fillOpacity=".18" stroke="#8ed9f2" strokeOpacity=".75"/>
+            <rect x="110" y="76" width="126" height="10" rx="4" fill="#c4d9eb" fillOpacity=".4"/>
+            <rect x="258" y="57" width="31" height="29" rx="5" fill="#a9a6ff" fillOpacity=".18" stroke="#a9a6ff" strokeOpacity=".7"/>
+            <path d="M68 29V17M173 70V17M274 29V17" stroke="#8ed9f2" strokeOpacity=".5" strokeDasharray="3 3"/>
+            <circle cx="68" cy="15" r="3" fill="#8ed9f2"/><circle cx="173" cy="15" r="3" fill="#a9a6ff"/><circle cx="274" cy="15" r="3" fill="#8ed9f2"/>
+            <text x="68" y="9" fill="#c7eafa" fontSize="7" textAnchor="middle">УЗЛЫ</text>
+            <text x="173" y="9" fill="#d5d2ff" fontSize="7" textAnchor="middle">КОМПОНОВКА</text>
+            <text x="274" y="9" fill="#c7eafa" fontSize="7" textAnchor="middle">ЗАЩИТА</text>
+            <path d="M30 119H310" stroke="url(#home-glass-light)" strokeWidth="1" strokeOpacity=".7"/>
+            <text x="170" y="135" fill="#91a9bd" fontSize="8" textAnchor="middle" letterSpacing="1.5">КОНЦЕПТУАЛЬНАЯ УЧЕБНАЯ СХЕМА</text>
+          </svg>
+          <div className="home-visual-foot"><span><i/> 06 УЧЕБНЫХ ТЕМ</span><span>ОСНОВЫ / ТОКАРНАЯ ГРУППА</span></div>
+        </section>
         <section className="home-progress">
           <div><span>ТВОЙ МАРШРУТ</span><b>{percent}%</b></div>
           <div className="progress-track"><i style={{ width: percent + '%' }} /></div>
