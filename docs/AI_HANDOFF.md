@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-22
 Repository: https://github.com/valeravoytcko23-hub/CNC-Learn-Sim
-Current implementation PR: #12 — Precision Glass learning shell and interactive 3D study scene, draft, not merged. Latest included commit at handoff update: d52efaecf3757b36f684772d92f4a89f403f2754. PR now includes README refresh, product audit, 3D manifest and persistent handoff.
+Current implementation PR: #12 — Precision Glass learning shell and interactive 3D study scene, draft, not merged. Latest implementation head: d05211a249f9d953c0feb7366c08ced9a5c6db11. PR now includes README refresh, product audit, 3D manifest, persistent handoff and academy integrity tests.
 Planning/audit PR: #11 — product and architecture audit, docs-only, draft, not merged.
 Current implementation branch: `feat/precision-glass-workshop-foundation`.
 Target device: POCO X6 Pro (Android).
@@ -18,10 +18,12 @@ Target device: POCO X6 Pro (Android).
 - Replaced active five-tab shell with Home / Academy / 3D Studio / Reference / Progress.
 - Added a selectable procedural 3D educational lathe assembly and component inspector in `src/next/WorkshopStudio.tsx`.
 - Added a unified mobile visual layer in `src/next/precision.css` and `src/next/studio.css`.
+- Optimized the 3D scene for mobile WebView with demand rendering, capped DPR, disabled real-time shadow maps, and constrained camera panning.
+- Added `tests/lessons.test.ts` for lesson completeness, quiz answer validity and conceptual/non-operational content boundaries.
 - Replaced operationally specific starter lessons with safe foundational topics: machine systems, coordinate concepts, drawings, measurement literacy, tool terminology, safety culture.
 - Removed the active default G-code command catalog and operating-oriented lesson examples from the new primary experience.
 - The current 3D scene is still procedural placeholder geometry, not a high-fidelity authored GLB and not a digital twin.
-- CI validation for PR #12 is not yet visible for the latest head commit in the workflow-run lookup; do not treat the build as verified. Main's earlier CI runs were successful, but they do not validate this branch. No merge has been performed.
+- CI validation for PR #12 is not yet visible for the latest head commit in the workflow-run lookup; do not treat the build as verified. The PR is mergeable according to GitHub metadata but remains Draft and unmerged. No merge has been performed.
 
 ## Repository architecture baseline
 - Stack: React 19, TypeScript, Vite, Capacitor Android, Three.js, React Three Fiber, Drei. Keep this stack.
