@@ -2,6 +2,7 @@ import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import './studio.css'
 
 type PartId = 'enclosure' | 'bed' | 'headstock' | 'spindle' | 'carriage' | 'tailstock' | 'console'
 type PartInfo = { id: PartId; name: string; role: string; detail: string }
