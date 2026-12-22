@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import './studio.css'
 
@@ -25,69 +25,69 @@ function Machine({ selected, onSelect }: { selected: PartId; onSelect: (id: Part
   const common = { metalness: 0.68, roughness: 0.32 }
   return <group position={[0, -0.45, 0]} rotation={[0, -0.38, 0]}>
     <group onClick={e => { e.stopPropagation(); onSelect('bed') }}>
-      <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0.42, 0]}>
         <boxGeometry args={[6.4, 0.65, 1.45]} />
         <meshStandardMaterial color={highlight('bed') ?? shell} {...common} />
       </mesh>
-      <mesh position={[0, 0.12, 0]} castShadow>
+      <mesh position={[0, 0.12, 0]}>
         <boxGeometry args={[6.65, 0.18, 1.6]} />
         <meshStandardMaterial color="#1c252d" {...common} />
       </mesh>
-      {[-2.45, -1.25, 0, 1.25, 2.45].map(x => <mesh key={x} position={[x, 0.12, 0]} castShadow>
+      {[-2.45, -1.25, 0, 1.25, 2.45].map(x => <mesh key={x} position={[x, 0.12, 0]}>
         <boxGeometry args={[0.08, 0.12, 1.5]} />
         <meshStandardMaterial color="#65727e" {...common} />
       </mesh>)}
     </group>
     <group onClick={e => { e.stopPropagation(); onSelect('headstock') }}>
-      <mesh position={[-2.35, 1.28, 0]} castShadow>
+      <mesh position={[-2.35, 1.28, 0]}>
         <boxGeometry args={[1.35, 1.65, 1.55]} />
         <meshStandardMaterial color={highlight('headstock') ?? '#485664'} {...common} />
       </mesh>
-      <mesh position={[-2.35, 2.15, 0]} castShadow>
+      <mesh position={[-2.35, 2.15, 0]}>
         <boxGeometry args={[1.05, 0.12, 1.2]} />
         <meshStandardMaterial color="#778692" {...common} />
       </mesh>
     </group>
     <group onClick={e => { e.stopPropagation(); onSelect('spindle') }}>
-      <mesh position={[-1.57, 1.35, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+      <mesh position={[-1.57, 1.35, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.34, 0.34, 0.72, 48]} />
         <meshStandardMaterial color={highlight('spindle') ?? metal} {...common} />
       </mesh>
-      <mesh position={[-1.13, 1.35, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+      <mesh position={[-1.13, 1.35, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.48, 0.48, 0.2, 48]} />
         <meshStandardMaterial color={highlight('spindle') ?? '#697782'} {...common} />
       </mesh>
-      {[0, 1, 2].map(i => <mesh key={i} position={[-1.0, 1.35 + Math.cos(i * Math.PI * 2 / 3) * 0.28, Math.sin(i * Math.PI * 2 / 3) * 0.28]} castShadow>
+      {[0, 1, 2].map(i => <mesh key={i} position={[-1.0, 1.35 + Math.cos(i * Math.PI * 2 / 3) * 0.28, Math.sin(i * Math.PI * 2 / 3) * 0.28]}>
         <boxGeometry args={[0.24, 0.12, 0.12]} />
         <meshStandardMaterial color={accent} {...common} />
       </mesh>)}
     </group>
     <group onClick={e => { e.stopPropagation(); onSelect('carriage') }}>
-      <mesh position={[0.2, 1.0, 0]} castShadow>
+      <mesh position={[0.2, 1.0, 0]}>
         <boxGeometry args={[1.45, 0.55, 1.1]} />
         <meshStandardMaterial color={highlight('carriage') ?? '#65727e'} {...common} />
       </mesh>
-      <mesh position={[0.2, 1.42, 0]} castShadow>
+      <mesh position={[0.2, 1.42, 0]}>
         <boxGeometry args={[0.88, 0.32, 0.82]} />
         <meshStandardMaterial color="#3b4853" {...common} />
       </mesh>
-      <mesh position={[0.2, 1.72, 0]} castShadow>
+      <mesh position={[0.2, 1.72, 0]}>
         <boxGeometry args={[0.48, 0.28, 0.48]} />
         <meshStandardMaterial color={accent} {...common} />
       </mesh>
     </group>
     <group onClick={e => { e.stopPropagation(); onSelect('tailstock') }}>
-      <mesh position={[2.45, 1.08, 0]} castShadow>
+      <mesh position={[2.45, 1.08, 0]}>
         <boxGeometry args={[1.05, 1.05, 1.25]} />
         <meshStandardMaterial color={highlight('tailstock') ?? '#53616d'} {...common} />
       </mesh>
-      <mesh position={[1.83, 1.15, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+      <mesh position={[1.83, 1.15, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.16, 0.16, 0.58, 32]} />
         <meshStandardMaterial color={metal} {...common} />
       </mesh>
     </group>
     <group onClick={e => { e.stopPropagation(); onSelect('console') }}>
-      <mesh position={[3.45, 1.48, 0.65]} rotation={[0, -0.22, 0]} castShadow>
+      <mesh position={[3.45, 1.48, 0.65]} rotation={[0, -0.22, 0]}>
         <boxGeometry args={[0.72, 1.05, 0.28]} />
         <meshStandardMaterial color={highlight('console') ?? '#26343f'} {...common} />
       </mesh>
@@ -126,17 +126,17 @@ export default function WorkshopStudio() {
       <span className="studio-state">3D LAB</span>
     </header>
     <div className="studio-viewport">
-      <Canvas dpr={[1, 1.5]} camera={{ position: [8, 6, 9], fov: 38 }} shadows gl={{ antialias: true, powerPreference: 'low-power' }}>
+      <Canvas dpr={[1, 1.25]} frameloop="demand" camera={{ position: [8, 6, 9], fov: 38 }} gl={{ antialias: false, powerPreference: 'low-power', alpha: false }}>
         <color attach="background" args={['#111820']} />
         <fog attach="fog" args={['#111820', 12, 24]} />
         <ambientLight intensity={0.85} />
-        <directionalLight position={[5, 9, 7]} intensity={2.1} castShadow shadow-mapSize={[1024, 1024]} />
+        <directionalLight position={[5, 9, 7]} intensity={1.8} />
         <pointLight position={[-5, 4, -3]} intensity={0.7} color="#8fc6ff" />
         <Suspense fallback={null}>
           <Machine selected={selected} onSelect={setSelected} />
-          <ContactShadows position={[0, -0.37, 0]} opacity={0.35} scale={12} blur={2.5} far={5} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.39, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#18232c" roughness={0.96} /></mesh>
         </Suspense>
-        <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={5} maxDistance={17} maxPolarAngle={Math.PI * 0.49} />
+        <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={5} maxDistance={17} maxPolarAngle={Math.PI * 0.49} />
       </Canvas>
       <div className="studio-hint">Перетаскивай для осмотра · масштабируй двумя пальцами</div>
     </div>
