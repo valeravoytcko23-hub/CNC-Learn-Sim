@@ -1,6 +1,7 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import './studio.css'
 
@@ -16,6 +17,29 @@ const PARTS: PartInfo[] = [
   { id: 'tailstock', name: 'Задняя бабка', role: 'Узел на противоположной стороне', detail: 'Показана как отдельный корпусной элемент. Пропорции и детали условные, не предназначены для изготовления или настройки.' },
   { id: 'console', name: 'Пульт управления', role: 'Интерфейсная часть корпуса', detail: 'Визуальное представление операторского интерфейса без действующих команд, подключения к контроллеру или управления приводами.' },
 ]
+
+type CameraView = 'overview' | 'front' | 'top'
+
+function CameraPreset({ view }: { view: CameraView }) {
+  const { camera, controls, invalidate } = useThree()
+  useEffect(() => {
+    const orbit = controls as (THREE.EventDispatcher & { target: THREE.Vector3; update: () => void }) | null
+    const presets: Record<CameraView, [number, number, number]> = {
+      overview: [8, 6, 9],
+      front: [0, 3.2, 12],
+      top: [0, 13, 0.01],
+    }
+    const [x, y, z] = presets[view]
+    camera.position.set(x, y, z)
+    camera.lookAt(0, 1.3, 0)
+    if (orbit) {
+      orbit.target.set(0, 1.3, 0)
+      orbit.update()
+    }
+    invalidate()
+  }, [camera, controls, invalidate, view])
+  return null
+}
 
 function Machine({ selected, onSelect }: { selected: PartId; onSelect: (id: PartId) => void }) {
   const shell = '#303b46'
@@ -119,6 +143,7 @@ function Machine({ selected, onSelect }: { selected: PartId; onSelect: (id: Part
 
 export default function WorkshopStudio() {
   const [selected, setSelected] = useState<PartId>('bed')
+  const [cameraView, setCameraView] = useState<CameraView>('overview')
   const active = PARTS.find(p => p.id === selected) ?? PARTS[0]
   return <section className="studio">
     <header className="studio-heading">
@@ -137,7 +162,13 @@ export default function WorkshopStudio() {
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.39, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#18232c" roughness={0.96} /></mesh>
         </Suspense>
         <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={5} maxDistance={17} maxPolarAngle={Math.PI * 0.49} />
+        <CameraPreset view={cameraView} />
       </Canvas>
+      <div className="studio-camera-controls" role="group" aria-label="Ракурс модели">
+        <button type="button" aria-pressed={cameraView === 'overview'} onClick={() => setCameraView('overview')}>Обзор</button>
+        <button type="button" aria-pressed={cameraView === 'front'} onClick={() => setCameraView('front')}>Спереди</button>
+        <button type="button" aria-pressed={cameraView === 'top'} onClick={() => setCameraView('top')}>Сверху</button>
+      </div>
       <div className="studio-hint">Перетаскивай для осмотра · масштабируй двумя пальцами</div>
     </div>
     <div className="studio-layout">
