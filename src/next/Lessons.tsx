@@ -1,21 +1,70 @@
 import { useState } from 'react'
 import { LESSONS, type Art, type Lesson } from './lessons.ts'
 
+const ART_LABELS: Record<Art, string> = {
+  structure: 'СОСТАВ СИСТЕМЫ',
+  coordinates: 'КООРДИНАТНАЯ СХЕМА',
+  drawing: 'ТЕХНИЧЕСКИЙ ЧЕРТЁЖ',
+  measurement: 'ИЗМЕРЕНИЕ',
+  tools: 'ЭЛЕМЕНТЫ ИНСТРУМЕНТА',
+  safety: 'КУЛЬТУРА БЕЗОПАСНОСТИ',
+}
+
 function Picture({ art }: { art: Art }) {
-  const label = (x: number, y: number, text: string, color = '#f2f2f7') => <text x={x} y={y} fill={color} fontSize="12" textAnchor="middle">{text}</text>
-  const tool = <path d="M0 0 L14 -4 L18 -20 L4 -16 Z" fill="#e9b949" />
-  const move = (path: string, dur = '3s') => <g>{tool}<animateMotion path={path} dur={dur} repeatCount="indefinite" /></g>
-  return <svg className="art" viewBox="0 0 320 180" role="img">
-    <rect x="10" y="70" width="34" height="100" rx="4" fill="#48484a" />
-    <rect x="44" y="90" width="180" height="60" fill="#8e8e93" />
-    <line x1="20" x2="300" y1="120" y2="120" stroke="#636366" strokeDasharray="10 4 2 4" />
-    {art === 'axes' && <><path d="M224 120H290M224 120V30" stroke="#0a84ff" strokeWidth="3" />{label(296, 112, '+Z', '#0a84ff')}{label(240, 36, '+X', '#0a84ff')}<circle cx="224" cy="120" r="5" fill="#ff453a" />{label(244, 138, 'ноль', '#ff453a')}</>}
-    {art === 'moves' && <><path d="M280 40L232 78" stroke="#ff9f0a" strokeWidth="2" strokeDasharray="6 4" /><path d="M232 90H90" stroke="#30d158" strokeWidth="3" />{move('M280 40L232 78L232 90L90 90L90 70L280 40', '4s')}{label(276, 70, 'G00', '#ff9f0a')}{label(160, 82, 'G01', '#30d158')}</>}
-    {art === 'modes' && <><g transform="translate(134 120)">{[0, 1, 2].map(i => <ellipse key={i} rx="6" ry="30" cx={(i - 1) * 45} fill="none" stroke="#0a84ff" strokeDasharray="20 12"><animate attributeName="stroke-dashoffset" from="0" to="64" dur="0.8s" repeatCount="indefinite" /></ellipse>)}</g>{move('M250 90L70 90')}{label(160, 40, 'n = 1000·Vc / (π·D)')}</>}
-    {art === 'tools' && <g fill="#e9b949">{[['80°', 'M70 20L105 27L100 60L65 53Z', 84], ['35°', 'M160 18L172 22L170 66L150 40Z', 162], ['3 мм', 'M232 20H248V62H232Z', 240]].map(([name, d, x]) => <g key={name}><path d={String(d)}><animate attributeName="opacity" values="1;0.55;1" dur="2.4s" repeatCount="indefinite" /></path>{label(Number(x), 80, String(name))}</g>)}</g>}
-    {art === 'arcs' && <><path d="M44 90H194Q224 90 224 120" fill="none" stroke="#30d158" strokeWidth="4" />{move('M224 120Q224 90 194 90L80 90', '3s')}{label(246, 92, 'G03 R', '#30d158')}</>}
-    {art === 'program' && <g fontFamily="monospace" fontSize="14" fill="#f2f2f7">{['T0101', 'S1200 M03', 'G00 → G01', 'M05 M30'].map((t, i) => <text key={t} x="236" y={30 + i * 34} opacity="0.3">{t}<animate attributeName="opacity" values="0.3;1;0.3;0.3;0.3" dur="4s" begin={`${i}s`} repeatCount="indefinite" /></text>)}</g>}
-  </svg>
+  return <div className="lesson-visual">
+    <svg className="art" viewBox="0 0 320 180" role="img" aria-label={ART_LABELS[art]}>
+      <defs>
+        <linearGradient id="lesson-metal" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#71808c"/><stop offset="1" stopColor="#303d49"/></linearGradient>
+      </defs>
+      {art === 'structure' && <>
+        <rect x="28" y="45" width="264" height="100" rx="12" fill="#27333e" stroke="#8796a2"/>
+        <rect x="45" y="64" width="64" height="62" rx="6" fill="url(#lesson-metal)"/>
+        <rect x="119" y="83" width="112" height="24" rx="5" fill="#687985"/>
+        <rect x="240" y="63" width="34" height="63" rx="5" fill="#4b5b67"/>
+        <path d="M40 153H280" stroke="#d99a48" strokeWidth="3"/>
+        <text x="77" y="36" fill="#d99a48" fontSize="10" textAnchor="middle">УЗЛЫ</text>
+        <text x="176" y="73" fill="#dce5eb" fontSize="10" textAnchor="middle">КОМПОНОВКА</text>
+      </>}
+      {art === 'coordinates' && <>
+        <path d="M160 145V28M160 145H290" stroke="#d99a48" strokeWidth="3"/>
+        <path d="M160 28L154 38M160 28L166 38M290 145L280 139M290 145L280 151" stroke="#d99a48" strokeWidth="3"/>
+        <path d="M160 145L82 78" stroke="#83b6e5" strokeWidth="3" strokeDasharray="6 5"/>
+        <circle cx="160" cy="145" r="7" fill="#e5aa59"/>
+        <circle cx="220" cy="92" r="6" fill="#83b6e5"/>
+        <text x="174" y="24" fill="#dce5eb" fontSize="12">Ось</text><text x="294" y="160" fill="#dce5eb" fontSize="12">Ось</text>
+        <text x="177" y="132" fill="#e5aa59" fontSize="10">Начало</text>
+      </>}
+      {art === 'drawing' && <>
+        <rect x="48" y="22" width="224" height="136" rx="4" fill="#e7edf0"/>
+        <path d="M78 62H224V112H78Z" fill="none" stroke="#344653" strokeWidth="2"/>
+        <path d="M78 48V35M224 48V35M78 40H224M65 62H52M65 112H52M58 62V112" stroke="#d18d3e" strokeWidth="1.5"/>
+        <text x="151" y="32" fill="#344653" fontSize="10" textAnchor="middle">Размер</text>
+        <text x="160" y="137" fill="#344653" fontSize="10" textAnchor="middle">Условное изображение</text>
+      </>}
+      {art === 'measurement' && <>
+        <rect x="52" y="68" width="216" height="32" rx="7" fill="#657783"/>
+        <rect x="80" y="48" width="12" height="73" rx="4" fill="#d99a48"/>
+        <rect x="228" y="48" width="12" height="73" rx="4" fill="#d99a48"/>
+        <path d="M92 84H228" stroke="#dce5eb" strokeWidth="3"/>
+        <path d="M160 45V124" stroke="#83b6e5" strokeWidth="2" strokeDasharray="4 4"/>
+        <text x="160" y="27" fill="#dce5eb" fontSize="11" textAnchor="middle">Результат + ограничения</text>
+      </>}
+      {art === 'tools' && <>
+        <path d="M65 126L108 52L150 126Z" fill="#d99a48" stroke="#f2c783" strokeWidth="2"/>
+        <path d="M170 126L212 52L254 126Z" fill="#687985" stroke="#b9c6cf" strokeWidth="2"/>
+        <path d="M65 140H254" stroke="#dce5eb" strokeWidth="2"/>
+        <text x="108" y="155" fill="#dce5eb" fontSize="10" textAnchor="middle">Форма</text>
+        <text x="212" y="155" fill="#dce5eb" fontSize="10" textAnchor="middle">Элемент</text>
+      </>}
+      {art === 'safety' && <>
+        <path d="M160 24L250 56V105Q235 139 160 160Q85 139 70 105V56Z" fill="#344653" stroke="#d99a48" strokeWidth="3"/>
+        <path d="M160 54V104" stroke="#f1c27b" strokeWidth="8" strokeLinecap="round"/>
+        <circle cx="160" cy="124" r="5" fill="#f1c27b"/>
+        <path d="M105 86H215" stroke="#83b6e5" strokeWidth="2" strokeDasharray="5 5"/>
+      </>}
+    </svg>
+    <span>{ART_LABELS[art]}</span>
+  </div>
 }
 
 function Player({ lesson, onDone, onBack }: { lesson: Lesson; onDone: () => void; onBack: () => void }) {
@@ -24,20 +73,20 @@ function Player({ lesson, onDone, onBack }: { lesson: Lesson; onDone: () => void
   const [right, setRight] = useState(0)
   const total = lesson.points.length + lesson.quiz.length
   const quiz = lesson.quiz[step - lesson.points.length]
-  const next = () => { setStep(step + 1); setPicked(null) }
+  const next = () => { setStep(value => value + 1); setPicked(null) }
   return <>
-    <button className="back" onClick={onBack}>‹ Уроки</button>
+    <button className="back" onClick={onBack}>‹ Академия</button>
     <div className="bar"><span style={{ width: `${Math.min(step, total) / total * 100}%` }} /></div>
     <h1>{lesson.title}</h1>
     <Picture art={lesson.art} />
     {step < lesson.points.length ? <><p className="card big" key={step}>{lesson.points[step]}</p><button className="wide primary" onClick={next}>Дальше</button></>
       : quiz ? <div key={step}>
         <p className="card big">{quiz.q}</p>
-        {quiz.options.map((option, i) => <button key={option} disabled={picked !== null} className={`wide answer ${picked === null ? '' : i === quiz.answer ? 'good' : i === picked ? 'wrong' : ''}`} onClick={() => { setPicked(i); if (i === quiz.answer) setRight(right + 1) }}>{option}</button>)}
-        {picked !== null && <><p className="card">{quiz.why}</p><button className="wide primary" onClick={() => { if (step === total - 1 && right === lesson.quiz.length) onDone(); next() }}>Дальше</button></>}
+        {quiz.options.map((option, i) => <button key={option} disabled={picked !== null} className={`wide answer ${picked === null ? '' : i === quiz.answer ? 'good' : i === picked ? 'wrong' : ''}`} onClick={() => { setPicked(i); if (i === quiz.answer) setRight(value => value + 1) }}>{option}</button>)}
+        {picked !== null && <><p className="card">{quiz.why}</p><button className="wide primary" onClick={() => { if (step === total - 1 && right + (picked === quiz.answer ? 1 : 0) === lesson.quiz.length) onDone(); next() }}>Дальше</button></>}
       </div>
-      : <><p className={`card result ${right === lesson.quiz.length ? 'good' : ''}`}><b>{right} из {lesson.quiz.length}</b>{right === lesson.quiz.length ? 'Урок пройден!' : 'Чтобы засчитать урок, нужны все верные ответы.'}</p>
-        <button className="wide primary" onClick={right === lesson.quiz.length ? onBack : () => { setStep(0); setRight(0) }}>{right === lesson.quiz.length ? 'К урокам' : 'Пройти ещё раз'}</button></>}
+      : <><p className={`card result ${right === lesson.quiz.length ? 'good' : ''}`}><b>{right} из {lesson.quiz.length}</b>{right === lesson.quiz.length ? 'Урок пройден!' : 'Для зачёта повтори вопросы и попробуй ещё раз.'}</p>
+        <button className="wide primary" onClick={right === lesson.quiz.length ? onBack : () => { setStep(0); setRight(0) }}>{right === lesson.quiz.length ? 'К академии' : 'Повторить урок'}</button></>}
   </>
 }
 
@@ -45,7 +94,8 @@ export default function Lessons({ done, open, onOpen, onDone }: { done: string[]
   const lesson = LESSONS.find(l => l.id === open)
   if (lesson) return <Player key={lesson.id} lesson={lesson} onDone={() => onDone(lesson.id)} onBack={() => onOpen(null)} />
   return <>
-    <h1>Уроки</h1>
-    <div className="list">{LESSONS.map((l, i) => <button key={l.id} onClick={() => onOpen(l.id)}><i className={done.includes(l.id) ? 'done' : ''}>{done.includes(l.id) ? '✓' : i + 1}</i><span><b>{l.title}</b><small>{l.subtitle}</small></span><em>›</em></button>)}</div>
+    <h1>Академия</h1>
+    <p className="academy-intro">Последовательный маршрут: от понимания конструкции и чертежей к профессиональной терминологии и культуре безопасности.</p>
+    <div className="list">{LESSONS.map((l, i) => <button key={l.id} onClick={() => onOpen(l.id)}><i className={done.includes(l.id) ? 'done' : ''}>{done.includes(l.id) ? '✓' : String(i + 1).padStart(2, '0')}</i><span><b>{l.title}</b><small>{l.subtitle}</small></span><em>›</em></button>)}</div>
   </>
 }
