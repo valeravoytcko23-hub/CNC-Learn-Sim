@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-22
 Repository: https://github.com/valeravoytcko23-hub/CNC-Learn-Sim
-Current implementation PR: #12 — Precision Glass learning shell and interactive 3D study scene, draft, not merged.
+Current implementation PR: #12 — Precision Glass learning shell and interactive 3D study scene, draft, not merged. Latest included commit at handoff update: d52efaecf3757b36f684772d92f4a89f403f2754. PR now includes README refresh, product audit, 3D manifest and persistent handoff.
 Planning/audit PR: #11 — product and architecture audit, docs-only, draft, not merged.
 Current implementation branch: `feat/precision-glass-workshop-foundation`.
 Target device: POCO X6 Pro (Android).
@@ -21,7 +21,7 @@ Target device: POCO X6 Pro (Android).
 - Replaced operationally specific starter lessons with safe foundational topics: machine systems, coordinate concepts, drawings, measurement literacy, tool terminology, safety culture.
 - Removed the active default G-code command catalog and operating-oriented lesson examples from the new primary experience.
 - The current 3D scene is still procedural placeholder geometry, not a high-fidelity authored GLB and not a digital twin.
-- CI validation for PR #12 must be checked before merging. No merge has been performed.
+- CI validation for PR #12 is not yet visible for the latest head commit in the workflow-run lookup; do not treat the build as verified. Main's earlier CI runs were successful, but they do not validate this branch. No merge has been performed.
 
 ## Repository architecture baseline
 - Stack: React 19, TypeScript, Vite, Capacitor Android, Three.js, React Three Fiber, Drei. Keep this stack.
@@ -37,7 +37,7 @@ Target device: POCO X6 Pro (Android).
 - fal is connected and its live recommender selected `hunyuan-3d/v3.6/text-to-3d` for the hero asset.
 - The first fal submission was rejected before acceptance with `balance_exhausted`: account has zero credits. No job was accepted and no generation was charged. Do not retry automatically or switch accounts.
 - If user wants to generate the GLB, direct them once to add credits to the connected fal account: https://fal.ai/connect/credits?utm_medium=fal_mcp&utm_campaign=balance_exhausted&utm_content=openai . After user says balance is resolved, call the available account readiness check before generation.
-- Current procedural Three.js scene is the fallback until a generated GLB can be created, inspected, optimized and integrated.
+- Current procedural Three.js scene is the fallback until a generated GLB can be created, inspected, optimized and integrated. The app's active default shell no longer exposes the old program editor or command glossary.
 - Blender is a separate DCC workflow, not a ChatGPT plugin.
 
 ## Safety / learning scope
