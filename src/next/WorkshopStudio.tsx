@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { ContactShadows, Environment, OrbitControls } from '@react-three/drei'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import './studio.css'
 
@@ -135,7 +135,6 @@ export default function WorkshopStudio() {
         <Suspense fallback={null}>
           <Machine selected={selected} onSelect={setSelected} />
           <ContactShadows position={[0, -0.37, 0]} opacity={0.35} scale={12} blur={2.5} far={5} />
-          <Environment preset="city" />
         </Suspense>
         <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={5} maxDistance={17} maxPolarAngle={Math.PI * 0.49} />
       </Canvas>
